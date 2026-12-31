@@ -1094,11 +1094,20 @@
     const leftSec = Math.max(0, Math.ceil((adminUnlockedUntil - Date.now()) / 1000));
     badge.textContent = `Aktiv: ${leftSec}s`;
   }
-  function lockAdminSession() { adminUnlockedUntil = 0; if (adminCountdownInterval) { clearInterval(adminCountdownInterval); adminCountdownInterval = null; } closeModal("adminModal"); updateAdminButtonLabel(); }
+  function lockAdminSession() {
+    adminUnlockedUntil = 0;
+    if (adminCountdownInterval) { clearInterval(adminCountdownInterval); adminCountdownInterval = null; }
+    closeModal("adminModal");
+    updateAdminButtonLabel();
+    render();
+  }
   function startAdminCountdown() {
     if (adminCountdownInterval) clearInterval(adminCountdownInterval);
     updateAdminButtonLabel(); updateAdminModalTimer();
-    adminCountdownInterval = setInterval(() => { if (!isAdminSessionActive()) { lockAdminSession(); return; } updateAdminButtonLabel(); updateAdminModalTimer(); }, 500);
+    adminCountdownInterval = setInterval(() => {
+      if (!isAdminSessionActive()) { lockAdminSession(); return; }
+      updateAdminButtonLabel(); updateAdminModalTimer();
+    }, 500);
   }
   async function ensureAdminUnlocked(reasonText) {
     if (isAdminSessionActive()) return true;
@@ -1106,6 +1115,7 @@
     if (!ok) return false;
     adminUnlockedUntil = Date.now() + ADMIN_TIMEOUT_MS;
     startAdminCountdown();
+    render();
     return true;
   }
 
@@ -1135,7 +1145,6 @@
     a.href = url; a.download = `mvg-inventar-${todayIso()}.json`; a.click();
     URL.revokeObjectURL(url);
 
-    // Export-Status zurücksetzen
     hasUnexportedChanges = false;
     lastExportAt = nowStamp();
     await persist(false);
@@ -1312,6 +1321,7 @@
 
   function render() {
     renderStats();
+    const isAdmin = isAdminSessionActive();
     const q = document.getElementById("searchInput").value.toLowerCase();
     const cf = document.getElementById("catFilter").value;
     const mode = quickStatFilter || document.getElementById("statusFilter").value;
@@ -1345,6 +1355,14 @@
       const photoHtml = photos.length ? `<img src="${photos[0]}" alt="${i.name}" onclick="event.stopPropagation(); openLightbox('${i.id}', 0)" />` : `<span>📦</span>`;
       const countHtml = photos.length > 1 ? `<div class="photo-count-badge">📷 ${photos.length}</div>` : "";
       const loanSpan = (i.loanStart || i.returnDate) ? ` (${i.loanStart || "?"} → ${i.returnDate || "offen"})` : "";
+      const adminButtonsHtml = isAdmin
+        ? `<div style="display:flex; gap:6px;">
+              <button class="btn-outline btn-sm" style="color:var(--mvg-red);" onclick="deleteItemPrompt('${i.id}')">🗑️ Löschen</button>
+              ${!i.locked
+                ? `<button class="btn-outline btn-sm" style="color:var(--mvg-red);" onclick="openLockModal('${i.id}')">🔒 Sperren</button>`
+                : `<button class="btn-outline btn-sm" style="color:var(--ok);" onclick="openUnlockModal('${i.id}')">🔓 Entsperren</button>`}
+            </div>`
+        : "";
       return `
         <div class="item-card ${i.locked ? 'locked' : ''} ${isSelected ? 'selected' : ''}"
              onclick="openEditModal('${i.id}')"
@@ -1366,12 +1384,7 @@
           </div>
           <div class="item-actions" onclick="event.stopPropagation()">
             <button class="btn-outline btn-sm" onclick="printSingleLabel('${i.id}')">🏷️ Etikett</button>
-            <div style="display:flex; gap:6px;">
-              <button class="btn-outline btn-sm" style="color:var(--mvg-red);" onclick="deleteItemPrompt('${i.id}')">🗑️ Löschen</button>
-              ${!i.locked
-                ? `<button class="btn-outline btn-sm" style="color:var(--mvg-red);" onclick="openLockModal('${i.id}')">🔒 Sperren</button>`
-                : `<button class="btn-outline btn-sm" style="color:var(--ok);" onclick="openUnlockModal('${i.id}')">🔓 Entsperren</button>`}
-            </div>
+            ${adminButtonsHtml}
           </div>
         </div>`;
     }).join("");
