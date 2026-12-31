@@ -1,4 +1,4 @@
-const CACHE_NAME = "mvg-inventar-cache-v1";
+const CACHE_NAME = "mvg-inventar-cache-v2";
 const ASSETS = [
   "./index.html",
   "./manifest.json",

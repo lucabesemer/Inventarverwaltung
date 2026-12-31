@@ -572,6 +572,7 @@
       <button type="button" class="btn-outline" onclick="document.getElementById('importInput').click()">📂 Backup laden (.json)</button>
       <input type="file" id="importInput" accept="application/json,.json" style="display:none;" onchange="importBackup(event)" />
       <button type="button" class="btn-ok" onclick="exportExcelTextOnly()">📊 Excel-Export (nur Text, .csv)</button>
+      <button type="button" class="btn-primary" style="margin-top:8px;" onclick="resetAllInventory()">🗑️ Alles löschen &amp; Zähler auf 0001</button>
     </div>
     <div class="modal-footer">
       <button type="button" class="btn-outline" onclick="lockAdminSession()">🔒 Sofort sperren</button>
@@ -1195,6 +1196,45 @@
     URL.revokeObjectURL(url);
   }
 
+  // Einzelnen Artikel (z. B. Demo-Eintrag) mit PIN endgültig löschen
+  async function deleteItemPrompt(id) {
+    if (!(await ensureAdminUnlocked(`Artikel ${id} endgültig löschen`))) return;
+    const it = items.find(x => x.id === id);
+    if (!it) return;
+    if (!confirm(`„${it.name}“ (${it.id}) wirklich endgültig aus der Liste löschen?`)) return;
+
+    items = items.filter(x => x.id !== id);
+    selectedIds.delete(id);
+    await persist();
+    updateSelectionBar();
+    render();
+  }
+
+  // Alle Artikel löschen & Zähler auf 0 zurücksetzen (nächster Artikel = MVG-0001)
+  async function resetAllInventory() {
+    if (!(await ensureAdminUnlocked("Alle Inventare löschen & Zähler auf 0001"))) return;
+    const check = prompt(
+      "Achtung: Es werden ALLE Inventar-Einträge gelöscht und der Zähler auf 0 gesetzt (nächste Nummer: MVG-0001).\n" +
+      "Tippe zur Bestätigung LÖSCHEN ein:"
+    );
+    if (check !== "LÖSCHEN") return;
+
+    items = [];
+    seq = 0;
+    selectedIds.clear();
+    hasUnexportedChanges = false;
+    lastExportAt = nowStamp();
+    localStorage.setItem("mvg_inventory_reset_done", "1");
+
+    await saveStateToDb({ items, categories, seq, hasUnexportedChanges, lastExportAt });
+    updateSelectionBar();
+    updateAdminButtonLabel();
+    renderBackupStatusBanner();
+    closeModal("adminModal");
+    render();
+    alert("✅ Alles gelöscht. Der nächste neue Artikel bekommt automatisch die Nummer MVG-0001.");
+  }
+
   async function nextId() { seq += 1; await persist(); return "MVG-" + String(seq).padStart(4, "0"); }
 
   function populateCategories() {
@@ -1326,9 +1366,12 @@
           </div>
           <div class="item-actions" onclick="event.stopPropagation()">
             <button class="btn-outline btn-sm" onclick="printSingleLabel('${i.id}')">🏷️ Etikett</button>
-            ${!i.locked
-              ? `<button class="btn-outline btn-sm" style="color:var(--mvg-red);" onclick="openLockModal('${i.id}')">🔒 Sperren</button>`
-              : `<button class="btn-outline btn-sm" style="color:var(--ok);" onclick="openUnlockModal('${i.id}')">🔓 Entsperren</button>`}
+            <div style="display:flex; gap:6px;">
+              <button class="btn-outline btn-sm" style="color:var(--mvg-red);" onclick="deleteItemPrompt('${i.id}')">🗑️ Löschen</button>
+              ${!i.locked
+                ? `<button class="btn-outline btn-sm" style="color:var(--mvg-red);" onclick="openLockModal('${i.id}')">🔒 Sperren</button>`
+                : `<button class="btn-outline btn-sm" style="color:var(--ok);" onclick="openUnlockModal('${i.id}')">🔓 Entsperren</button>`}
+            </div>
           </div>
         </div>`;
     }).join("");
@@ -1616,7 +1659,9 @@
           seq = legacySeq || items.length;
           await saveStateToDb({ items, categories, seq, hasUnexportedChanges: false, lastExportAt: "" });
         } else {
-          items = defaultItems();
+          const wasReset = localStorage.getItem("mvg_inventory_reset_done") === "1";
+          items = wasReset ? [] : defaultItems();
+          seq = wasReset ? 0 : items.length;
           await saveStateToDb({ items, categories, seq, hasUnexportedChanges: false, lastExportAt: "" });
         }
       }
