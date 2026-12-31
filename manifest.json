@@ -2,7 +2,7 @@
   "name": "MVG Inventarverwaltung",
   "short_name": "MVG Inventar",
   "description": "Offline-fähige Inventarliste für das Vereinshandy des Musikverein Güglingen e.V.",
-  "start_url": "./inventar_mvg.html",
+  "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#111827",
   "theme_color": "#D90000",
