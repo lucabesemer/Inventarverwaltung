@@ -1,6 +1,6 @@
 const CACHE_NAME = "mvg-inventar-cache-v1";
 const ASSETS = [
-  "./inventar_mvg.html",
+  "./index.html",
   "./manifest.json",
   "./icon.svg",
   "./logo.jpg"
