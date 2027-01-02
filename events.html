@@ -206,6 +206,7 @@
     }
     .event-type.rehearsal { background: var(--info-bg); color: #0369A1; border-color: var(--info-border); }
     .event-type.cancelled-badge { background: var(--mvg-red); color: #FFFFFF; border-color: var(--mvg-red-dark); margin-left: 6px; }
+    .event-type.locked-badge { background: #FEF3C7; color: #92400E; border-color: #FCD34D; margin-left: 6px; }
     .event-title { margin: 0; font-size: 1.15rem; font-weight: 800; }
     .event-meta { color: var(--mvg-gray); font-size: 0.88rem; margin-top: 4px; display: flex; gap: 14px; flex-wrap: wrap; }
     .event-notes { margin: 10px 0 0; font-size: 0.9rem; color: #374151; }
@@ -300,9 +301,9 @@
     </div>
   </div>
   <div class="header-actions">
-    <a class="btn btn-outline" href="./">🏠 Startseite</a>
+    <a class="btn btn-outline" href="./">🏠 Home</a>
     <button type="button" class="btn btn-outline" id="pushPermBtn" onclick="requestPushPermission()">🔔 Push aktivieren</button>
-    <button type="button" class="btn btn-outline" onclick="syncFromSupabase(true)">🔄 Sync</button>
+    <button type="button" class="btn btn-outline" onclick="syncFromSupabase(false)">🔄 Sync</button>
     <button type="button" class="btn btn-primary" id="newEventBtn" style="display:none;" onclick="openNewEventModal()">➕ Neuer Termin</button>
   </div>
 </header>
@@ -396,6 +397,13 @@
         </div>
 
         <div class="field full">
+          <label style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-weight:700;">
+            <input type="checkbox" id="evLockMaybe" />
+            Vielleicht-Option sperren (nur Zusage oder Absage erlaubt)
+          </label>
+        </div>
+
+        <div class="field full">
           <label for="evLocation">Ort</label>
           <input type="text" id="evLocation" placeholder="z. B. Probelokal / Herzogskelter" />
         </div>
@@ -431,7 +439,7 @@
   const SUPABASE_URL = "https://fvbwiwgsjeqbqbcefxdm.supabase.co";
   const SUPABASE_KEY = "sb_publishable_O3CJE6pyM2OHPD6ymQcuCQ_A2WHaKW_";
   const AUTH_STORAGE_KEY = "mvg_auth_session";
-  const CACHE_KEY = "mvg_events_cache_v4";
+  const CACHE_KEY = "mvg_events_cache_v5";
   const HOME_URL = "./";
 
   let authSession = null;
@@ -449,7 +457,6 @@
     return String(currentUser?.role || "viewer").toLowerCase();
   }
 
-  // Nur Admin & Vorsitzender dürfen Termine anlegen, bearbeiten, absagen, löschen & Erinnerungen senden
   function canManageEvents() {
     return Boolean(currentUser && currentUser.approved && ["admin", "chairman"].includes(normalizedRole()));
   }
@@ -608,11 +615,12 @@
       const byEvent = {};
       const notesByEvent = {};
       for (const r of (respRows || [])) {
-        if (!r.event_id || !r.user_id) continue;
+        const uid = r.user_id || r.voter_key;
+        if (!r.event_id || !uid) continue;
         byEvent[r.event_id] = byEvent[r.event_id] || {};
         notesByEvent[r.event_id] = notesByEvent[r.event_id] || {};
-        byEvent[r.event_id][r.user_id] = r.status;
-        if (r.note) notesByEvent[r.event_id][r.user_id] = r.note;
+        byEvent[r.event_id][uid] = r.status;
+        if (r.note) notesByEvent[r.event_id][uid] = r.note;
       }
 
       events = (rows || []).map(row => ({
@@ -630,6 +638,7 @@
         notes: row.notes || "",
         cancelled: Boolean(row.cancelled),
         cancel_reason: row.cancel_reason || "",
+        allow_maybe: row.allow_maybe !== false,
         responses: byEvent[row.id] || {},
         response_notes: notesByEvent[row.id] || {}
       }));
@@ -674,6 +683,9 @@
     if (!currentUser?.id) return;
     const ev = events.find(e => e.id === eventId);
     if (!ev || ev.cancelled) return;
+    if (status === "maybe" && ev.allow_maybe === false) {
+      return alert("Für diesen Termin ist die Vielleicht-Option gesperrt.");
+    }
 
     ev.responses = ev.responses || {};
     ev.response_notes = ev.response_notes || {};
@@ -684,7 +696,7 @@
     if (next === "no") {
       const existing = ev.response_notes[currentUser.id] || "";
       const input = prompt("Bitte gib eine kurze Begründung für deine Absage an (Pflichtfeld):", existing);
-      if (input === null) return; // Abgebrochen
+      if (input === null) return;
       noteText = input.trim();
       if (!noteText) {
         return alert("⚠️ Für eine Absage ist eine Begründung erforderlich.");
@@ -705,6 +717,7 @@
           body: JSON.stringify({
             event_id: eventId,
             user_id: currentUser.id,
+            voter_key: `${eventId}:${currentUser.id}`,
             status: next,
             note: next === "no" ? noteText : "",
             updated_at: new Date().toISOString()
@@ -755,6 +768,7 @@
     document.getElementById("evEndDate").value = "";
     document.getElementById("evEndTime").value = "";
     toggleEndFields();
+    document.getElementById("evLockMaybe").checked = false;
     document.getElementById("evLocation").value = "";
     document.getElementById("evNotes").value = "";
     document.querySelectorAll("#evRegisters input[type=checkbox]").forEach(cb => cb.checked = true);
@@ -781,6 +795,7 @@
     document.getElementById("evEndTime").value = ev.end_time || "";
     toggleEndFields();
 
+    document.getElementById("evLockMaybe").checked = ev.allow_maybe === false;
     document.getElementById("evLocation").value = ev.location || "";
     document.getElementById("evNotes").value = ev.notes || "";
 
@@ -824,6 +839,7 @@
       end_date: endDateVal,
       end_time: endTimeVal,
       duration_minutes: durationMin,
+      allow_maybe: !document.getElementById("evLockMaybe").checked,
       location: document.getElementById("evLocation").value.trim(),
       registers: Array.from(document.querySelectorAll("#evRegisters input[type=checkbox]:checked")).map(cb => cb.value),
       notes: document.getElementById("evNotes").value.trim()
@@ -889,7 +905,7 @@
     }
 
     const reasonInput = prompt(`Termin „${ev.title}“ (${whenText}) absagen.\nOptionale Begründung für alle Teilnehmer:`, "");
-    if (reasonInput === null) return; // Abgebrochen
+    if (reasonInput === null) return;
     const reason = reasonInput.trim();
 
     try {
@@ -899,7 +915,6 @@
         body: JSON.stringify({ cancelled: true, cancel_reason: reason })
       });
 
-      // Nachricht an alle Teilnehmer
       const profiles = await sbRest("profiles?select=id,email&approved=eq.true&active=eq.true");
       const ts = Date.now();
       const bodyText = `Der Termin „${ev.title}“ am ${whenText}${ev.location ? " (" + ev.location + ")" : ""} wurde abgesagt.` +
@@ -1034,12 +1049,14 @@
       const cYes = vals.filter(v => v === "yes").length;
       const cMaybe = vals.filter(v => v === "maybe").length;
       const cNo = vals.filter(v => v === "no").length;
+      const maybeLocked = ev.allow_maybe === false;
 
       return `
         <div class="event-card ${ev.cancelled ? "cancelled" : ""}">
           <div class="event-top">
             <div>
               <span class="event-type ${ev.type === "Probe" ? "rehearsal" : ""}">${escapeHtml(ev.type)} · ${escapeHtml(ev.group)}</span>
+              ${maybeLocked ? `<span class="event-type locked-badge">🔒 Vielleicht gesperrt</span>` : ""}
               ${ev.cancelled ? `<span class="event-type cancelled-badge">ABGESAGT</span>` : ""}
               <h3 class="event-title">${escapeHtml(ev.title)}</h3>
               <div class="event-meta">
@@ -1063,7 +1080,7 @@
           ${my === "no" && myNote ? `<div class="my-note">📝 Deine Absage-Begründung: ${escapeHtml(myNote)}</div>` : ""}
           <div class="rsvp-bar">
             <button type="button" class="btn btn-sm ${my === "yes" ? "btn-ok" : "btn-outline"}" ${ev.cancelled ? "disabled" : ""} onclick="setRsvp('${escapeHtml(ev.id)}','yes')">✅ Zusage</button>
-            <button type="button" class="btn btn-sm ${my === "maybe" ? "btn-warn" : "btn-outline"}" ${ev.cancelled ? "disabled" : ""} onclick="setRsvp('${escapeHtml(ev.id)}','maybe')">🤔 Vielleicht</button>
+            <button type="button" class="btn btn-sm ${my === "maybe" ? "btn-warn" : "btn-outline"}" ${(ev.cancelled || maybeLocked) ? "disabled" : ""} title="${maybeLocked ? "Vielleicht-Option ist für diesen Termin gesperrt" : ""}" onclick="setRsvp('${escapeHtml(ev.id)}','maybe')">🤔 Vielleicht</button>
             <button type="button" class="btn btn-sm ${my === "no" ? "btn-primary" : "btn-outline"}" ${ev.cancelled ? "disabled" : ""} onclick="setRsvp('${escapeHtml(ev.id)}','no')">❌ Absage</button>
             <div class="rsvp-summary">
               <span class="chip-yes">✅ ${cYes}</span>
@@ -1084,3 +1101,4 @@
 </script>
 </body>
 </html>
+```[cite: 25]
