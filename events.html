@@ -73,7 +73,6 @@
     .btn-warn { background: var(--warn); color: #FFFFFF; }
     .btn-outline { background: #FFFFFF; border: 1px solid #D1D5DB; color: var(--mvg-black); }
     .btn-outline:hover { background: #F9FAFB; }
-    .btn-outline.active { border-color: var(--mvg-red); background: #FEF2F2; color: var(--mvg-red-dark); }
 
     .container { max-width: 1180px; margin: 22px auto; padding: 0 18px 52px; }
 
@@ -107,6 +106,7 @@
       border: 1px solid #FCD34D;
     }
     .status-pill.live { background: #DCFCE7; color: #166534; border-color: #86EFAC; }
+    .status-pill.err { background: #FEF2F2; color: var(--mvg-red-dark); border-color: #FCA5A5; }
 
     .stats {
       display: grid;
@@ -201,16 +201,6 @@
     .chip-maybe { color: #92400E; }
     .chip-no { color: var(--mvg-red-dark); }
 
-    .concept-box {
-      margin-top: 26px;
-      background: var(--info-bg);
-      border: 1px solid var(--info-border);
-      border-radius: 16px;
-      padding: 18px 20px;
-    }
-    .concept-box h3 { margin: 0 0 8px; font-size: 1.05rem; color: #0369A1; }
-    .concept-box ul { margin: 6px 0 0 18px; color: #1F2937; font-size: 0.9rem; line-height: 1.5; }
-
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -262,12 +252,13 @@
     <div class="brand-divider"></div>
     <div class="brand-title">
       <h1>Terminabfragen</h1>
-      <small id="userLabel">Name (Rolle)</small>
+      <small id="userLabel">Lade Profil…</small>
     </div>
   </div>
   <div class="header-actions">
     <a class="btn btn-outline" href="./">🏠 Startseite</a>
-    <button type="button" class="btn btn-primary" onclick="openNewEventModal()">➕ Neuer Termin</button>
+    <button type="button" class="btn btn-outline" onclick="syncFromSupabase(true)">🔄 Sync</button>
+    <button type="button" class="btn btn-primary" id="newEventBtn" style="display:none;" onclick="openNewEventModal()">➕ Neuer Termin</button>
   </div>
 </header>
 
@@ -275,11 +266,9 @@
   <div class="hero">
     <div>
       <h2>Proben, Auftritte &amp; Rückmeldungen</h2>
-      <p>
-        Übersicht über Proben, Auftritte, Sitzungen und Feste inklusive Besetzung, Dauer, Register und Rückmeldungen.
-      </p>
+      <p>Übersicht über Proben, Auftritte, Sitzungen und Feste inklusive Besetzung, Dauer, Register und Rückmeldungen.</p>
     </div>
-    <span class="status-pill" id="modePill">🧪 Lokal / Demo-Daten</span>
+    <span class="status-pill" id="modePill">⏳ Verbinde mit Supabase…</span>
   </div>
 
   <div class="stats" id="statsBar"></div>
@@ -300,19 +289,9 @@
       <option value="no">Nur Abgesagt</option>
       <option value="open">Noch offen</option>
     </select>
-    <button type="button" class="btn btn-outline btn-sm" onclick="resetDemoData()">↺ Demo zurücksetzen</button>
   </div>
 
   <div class="events-list" id="eventsList"></div>
-
-  <div class="concept-box">
-    <h3>Geplante Anbindung (Spond / Konzertmeister / Supabase)</h3>
-    <ul>
-      <li><b>Datenbank:</b> Tabellen <code>events</code> (Titel, Typ, Datum, Uhrzeit, Ort, Frist, Register) und <code>event_responses</code> (event_id, user_id, status, note).</li>
-      <li><b>Import / Sync:</b> CSV- oder iCal-Import für bestehende Probenpläne; optionaler Export als <code>.ics</code> für Kalender-Apps.</li>
-      <li><b>Rollen:</b> Dirigent / Vorstand legt Termine &amp; Fristen an; Mitglieder melden Zu-/Absage inkl. Kommentar (z. B. „15 Min. später“).</li>
-    </ul>
-  </div>
 </div>
 
 <div class="modal-backdrop" id="eventModal">
@@ -389,227 +368,175 @@
 <script>
   const SUPABASE_URL = "https://fvbwiwgsjeqbqbcefxdm.supabase.co";
   const SUPABASE_KEY = "sb_publishable_O3CJE6pyM2OHPD6ymQcuCQ_A2WHaKW_";
-  const STORAGE_KEY = "mvg_events_demo_v1";
   const AUTH_STORAGE_KEY = "mvg_auth_session";
-  const DEFAULT_EVENTS = [
-    {
-      id: "ev-1",
-      title: "Gesamtprobe Frühjahrskonzert",
-      type: "Probe",
-      group: "Aktive Kapelle",
-      date: "2027-03-12",
-      time: "19:30",
-      location: "Probelokal Güglingen",
-      duration_minutes: 120,
-      registers: ["Querflöte", "Klarinette", "Saxophon", "Trompete / Flügelhorn", "Horn", "Posaune", "Tenorhorn / Bariton", "Tuba", "Schlagwerk"],
-      notes: "Satz 1 & 2 komplett, bitte Mappe mitbringen.",
-      responses: { "ich": "yes", "m1": "yes", "m2": "maybe", "m3": "no" }
-    },
-    {
-      id: "ev-2",
-      title: "Frühjahrskonzert Herzogskelter",
-      type: "Auftritt",
-      group: "Aktive Kapelle",
-      date: "2027-04-17",
-      time: "19:00",
-      location: "Herzogskelter Güglingen",
-      duration_minutes: 180,
-      registers: ["Alle"],
-      notes: "Einspielen ab 18:00 Uhr, Konzertkleidung.",
-      responses: { "ich": "yes", "m1": "yes", "m2": "yes" }
-    },
-    {
-      id: "ev-3",
-      title: "Vorstandssitzung & Helferplan",
-      type: "Sitzung",
-      group: "Vorstand / Ausschuss",
-      date: "2027-02-18",
-      time: "19:00",
-      location: "Nebenzimmer",
-      duration_minutes: 90,
-      registers: [],
-      notes: "Tagesordnung folgt per E-Mail.",
-      responses: { "m1": "yes", "m3": "no" }
-    }
-  ];
+  const CACHE_KEY = "mvg_events_cache_v2";
+  const HOME_URL = "./";
 
+  let authSession = null;
+  let currentUser = null;
+  let events = [];
 
-  function getAuthSession() {
-    try {
-      const raw = localStorage.getItem(AUTH_STORAGE_KEY);
-      return raw ? JSON.parse(raw) : null;
-    } catch { return null; }
+  function setStatusPill(state, text) {
+    const pill = document.getElementById("modePill");
+    if (!pill) return;
+    pill.className = "status-pill" + (state === "live" ? " live" : state === "err" ? " err" : "");
+    pill.textContent = text;
   }
 
-  function getAuthHeaders(extra = {}) {
-    const session = getAuthSession();
-    const token = session?.access_token || SUPABASE_KEY;
+  function normalizedRole() {
+    const r = String(currentUser?.role || "viewer").toLowerCase();
+    return r === "editor" ? "manager" : r;
+  }
+
+  function canManageEvents() {
+    return Boolean(currentUser && currentUser.approved && ["admin", "chairman", "manager"].includes(normalizedRole()));
+  }
+
+  function updateUserUi() {
+    const label = document.getElementById("userLabel");
+    if (label && currentUser) {
+      const name = `${currentUser.first_name || ""} ${currentUser.last_name || ""}`.trim() || currentUser.display_name || currentUser.email || "Mitglied";
+      const roleMap = { admin: "Admin", chairman: "Vorsitzender", manager: "Verwalter", viewer: "Betrachter" };
+      label.textContent = `${name} (${roleMap[normalizedRole()] || "Betrachter"})`;
+    }
+    const newBtn = document.getElementById("newEventBtn");
+    if (newBtn) newBtn.style.display = canManageEvents() ? "inline-flex" : "none";
+  }
+
+  function sbHeaders(extra = {}) {
     return {
       apikey: SUPABASE_KEY,
-      Authorization: `Bearer ${token}`,
+      Authorization: `Bearer ${authSession?.access_token || SUPABASE_KEY}`,
       "Content-Type": "application/json",
       ...extra
     };
   }
 
-  function updateModePill(mode, labelText) {
-    const pill = document.getElementById("modePill");
-    const userLabel = document.getElementById("userLabel");
-    if (pill) {
-      pill.classList.toggle("live", mode === "live");
-      pill.textContent = mode === "live" ? "☁️ Supabase verbunden" : "🧪 Lokal / Demo-Daten";
-    }
-    const session = getAuthSession();
-    if (userLabel) {
-      const name = session?.user?.user_metadata?.display_name || session?.user?.user_metadata?.full_name || session?.user?.email || "Gast";
-      const role = session?.user?.user_metadata?.role || session?.user?.app_metadata?.role || "Mitglied";
-      userLabel.textContent = `${name} (${role})`;
+  async function refreshAuthSession() {
+    const rt = authSession?.refresh_token;
+    if (!rt) return false;
+    try {
+      const res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=refresh_token`, {
+        method: "POST",
+        headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json" },
+        body: JSON.stringify({ refresh_token: rt })
+      });
+      if (!res.ok) return false;
+      const data = await res.json();
+      authSession = {
+        access_token: data.access_token,
+        refresh_token: data.refresh_token || rt,
+        user: data.user || authSession.user
+      };
+      localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(authSession));
+      return true;
+    } catch {
+      return false;
     }
   }
 
-  async function fetchEventsFromSupabase() {
-    if (!SUPABASE_URL || !SUPABASE_KEY) return null;
-    try {
-      const res = await fetch(`${SUPABASE_URL}/rest/v1/events?select=*&order=date.asc,time.asc`, {
-        headers: getAuthHeaders()
-      });
-      if (!res.ok) return null;
-      const rows = await res.json();
-      if (!Array.isArray(rows)) return null;
+  async function sbRest(path, opts = {}, retryAuth = true) {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
+      ...opts,
+      headers: sbHeaders(opts.headers || {})
+    });
+    if (res.status === 401 && retryAuth && (await refreshAuthSession())) {
+      return sbRest(path, opts, false);
+    }
+    if (!res.ok) {
+      const msg = await res.text().catch(() => `HTTP ${res.status}`);
+      throw new Error(msg || `HTTP ${res.status}`);
+    }
+    if (res.status === 204) return null;
+    const txt = await res.text();
+    return txt ? JSON.parse(txt) : null;
+  }
 
-      let responsesRows = [];
-      try {
-        const rRes = await fetch(`${SUPABASE_URL}/rest/v1/event_responses?select=*`, {
-          headers: getAuthHeaders()
-        });
-        if (rRes.ok) {
-          const rData = await rRes.json();
-          if (Array.isArray(rData)) responsesRows = rData;
-        }
-      } catch {}
+  async function initSession() {
+    const raw = localStorage.getItem(AUTH_STORAGE_KEY);
+    if (!raw) {
+      window.location.replace(HOME_URL);
+      return false;
+    }
+    try {
+      authSession = JSON.parse(raw);
+      if (!authSession?.access_token || !authSession?.user?.id) {
+        localStorage.removeItem(AUTH_STORAGE_KEY);
+        window.location.replace(HOME_URL);
+        return false;
+      }
+      const rows = await sbRest(`profiles?id=eq.${encodeURIComponent(authSession.user.id)}&select=id,email,first_name,last_name,display_name,role,approved,active`);
+      if (rows && rows[0]) {
+        currentUser = { ...rows[0], approved: rows[0].approved !== false };
+      } else {
+        currentUser = { id: authSession.user.id, email: authSession.user.email, role: "viewer", approved: true };
+      }
+      if (!currentUser.approved) {
+        alert("⏳ Dein Konto ist noch nicht freigegeben.");
+        window.location.replace(HOME_URL);
+        return false;
+      }
+      updateUserUi();
+      return true;
+    } catch (err) {
+      setStatusPill("err", "Auth-Fehler");
+      console.error(err);
+      return false;
+    }
+  }
+
+  function saveCache() {
+    try { localStorage.setItem(CACHE_KEY, JSON.stringify(events)); } catch {}
+  }
+
+  function loadCache() {
+    try {
+      const raw = localStorage.getItem(CACHE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) events = parsed;
+      }
+    } catch {}
+  }
+
+  async function syncFromSupabase(showNotice = false) {
+    try {
+      const [rows, respRows] = await Promise.all([
+        sbRest("events?select=*&order=date.asc,time.asc"),
+        sbRest("event_responses?select=*")
+      ]);
 
       const byEvent = {};
-      for (const r of responsesRows) {
-        const eid = r.event_id;
-        if (!eid) continue;
-        byEvent[eid] = byEvent[eid] || {};
-        const key = r.user_id || r.member_key || "ich";
-        byEvent[eid][key] = r.status;
+      for (const r of (respRows || [])) {
+        if (!r.event_id || !r.user_id) continue;
+        byEvent[r.event_id] = byEvent[r.event_id] || {};
+        byEvent[r.event_id][r.user_id] = r.status;
       }
 
-      return rows.map(row => ({
+      events = (rows || []).map(row => ({
         id: String(row.id),
         title: row.title || "",
         type: row.type || "Probe",
-        group: row.group_name || row.group || "Aktive Kapelle",
+        group: row.group_name || "Aktive Kapelle",
         date: row.date || "",
-        time: (row.time || "19:30").slice(0, 5),
+        time: String(row.time || "19:30").slice(0, 5),
         location: row.location || "",
-        duration_minutes: Number(row.duration_minutes || row.duration || 120),
+        duration_minutes: Number(row.duration_minutes || 120),
         registers: Array.isArray(row.registers) ? row.registers : [],
         notes: row.notes || "",
-        responses: byEvent[row.id] || (typeof row.responses === "object" && row.responses ? row.responses : {})
+        responses: byEvent[row.id] || {}
       }));
-    } catch {
-      return null;
-    }
-  }
 
-  async function upsertEventToSupabase(ev) {
-    const session = getAuthSession();
-    if (!session?.access_token) return false;
-    try {
-      const payload = {
-        id: ev.id,
-        title: ev.title,
-        type: ev.type,
-        group_name: ev.group,
-        date: ev.date,
-        time: ev.time,
-        location: ev.location,
-        duration_minutes: ev.duration_minutes || 120,
-        registers: ev.registers || [],
-        notes: ev.notes
-      };
-      const res = await fetch(`${SUPABASE_URL}/rest/v1/events`, {
-        method: "POST",
-        headers: getAuthHeaders({ Prefer: "resolution=merge-duplicates,return=representation" }),
-        body: JSON.stringify(payload)
-      });
-      return res.ok;
-    } catch {
-      return false;
-    }
-  }
-
-  async function upsertRsvpToSupabase(eventId, statusOrNull) {
-    const session = getAuthSession();
-    const userId = session?.user?.id;
-    if (!session?.access_token || !userId) return false;
-    try {
-      if (!statusOrNull) {
-        const res = await fetch(
-          `${SUPABASE_URL}/rest/v1/event_responses?event_id=eq.${encodeURIComponent(eventId)}&user_id=eq.${encodeURIComponent(userId)}`,
-          { method: "DELETE", headers: getAuthHeaders() }
-        );
-        return res.ok;
-      }
-      const res = await fetch(`${SUPABASE_URL}/rest/v1/event_responses?on_conflict=event_id,user_id`, {
-        method: "POST",
-        headers: getAuthHeaders({ Prefer: "resolution=merge-duplicates,return=representation" }),
-        body: JSON.stringify({ event_id: eventId, user_id: userId, status: statusOrNull })
-      });
-      return res.ok;
-    } catch {
-      return false;
-    }
-  }
-
-  async function deleteEventFromSupabase(id) {
-    const session = getAuthSession();
-    if (!session?.access_token) return false;
-    try {
-      const res = await fetch(`${SUPABASE_URL}/rest/v1/events?id=eq.${encodeURIComponent(id)}`, {
-        method: "DELETE",
-        headers: getAuthHeaders()
-      });
-      return res.ok;
-    } catch {
-      return false;
-    }
-  }
-
-  let events = loadEvents();
-
-  function loadEvents() {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed)) return parsed;
-      }
-    } catch {}
-    return structuredClone(DEFAULT_EVENTS);
-  }
-
-  function saveEvents() {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(events));
-  }
-
-  function resetDemoData() {
-    events = structuredClone(DEFAULT_EVENTS);
-    saveEvents();
-    (async function initEvents() {
-    updateModePill("local");
-    renderEvents();
-    const remote = await fetchEventsFromSupabase();
-    if (Array.isArray(remote) && remote.length > 0) {
-      events = remote;
-      saveEvents();
-      updateModePill("live");
+      saveCache();
+      const t = new Date().toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
+      setStatusPill("live", `☁️ Supabase Live · ${t}`);
       renderEvents();
+      if (showNotice) alert(`✅ Synchronisiert (${events.length} Termine).`);
+    } catch (err) {
+      setStatusPill("err", "⚠️ Sync-Fehler (Cache)");
+      console.error("Supabase-Fehler:", err);
+      if (showNotice) alert("❌ Supabase-Sync fehlgeschlagen:\n" + err.message);
     }
-  })();
   }
 
   function escapeHtml(s) {
@@ -624,34 +551,42 @@
   }
 
   async function setRsvp(eventId, status) {
+    if (!currentUser?.id) return;
     const ev = events.find(e => e.id === eventId);
     if (!ev) return;
-    const session = getAuthSession();
-    const key = session?.user?.id || "ich";
+
     ev.responses = ev.responses || {};
-    let nextStatus = status;
-    if (ev.responses[key] === status) {
-      delete ev.responses[key];
-      nextStatus = null;
-    } else {
-      ev.responses[key] = status;
-    }
-    saveEvents();
-    (async function initEvents() {
-    updateModePill("local");
-    renderEvents();
-    const remote = await fetchEventsFromSupabase();
-    if (Array.isArray(remote) && remote.length > 0) {
-      events = remote;
-      saveEvents();
-      updateModePill("live");
+    const prev = ev.responses[currentUser.id] || null;
+    const next = prev === status ? null : status;
+
+    try {
+      if (!next) {
+        await sbRest(`event_responses?event_id=eq.${encodeURIComponent(eventId)}&user_id=eq.${encodeURIComponent(currentUser.id)}`, {
+          method: "DELETE"
+        });
+        delete ev.responses[currentUser.id];
+      } else {
+        await sbRest("event_responses?on_conflict=event_id,user_id", {
+          method: "POST",
+          headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
+          body: JSON.stringify({
+            event_id: eventId,
+            user_id: currentUser.id,
+            status: next,
+            updated_at: new Date().toISOString()
+          })
+        });
+        ev.responses[currentUser.id] = next;
+      }
+      saveCache();
       renderEvents();
+    } catch (err) {
+      alert("❌ Rückmeldung konnte nicht gespeichert werden:\n" + err.message);
     }
-  })();
-    await upsertRsvpToSupabase(eventId, nextStatus);
   }
 
   function openNewEventModal() {
+    if (!canManageEvents()) return alert("Nur Admin, Vorsitzender oder Verwalter dürfen Termine anlegen.");
     document.getElementById("evTitle").value = "";
     document.getElementById("evGroup").value = "Aktive Kapelle";
     document.getElementById("evDuration").value = "120";
@@ -670,51 +605,44 @@
 
   async function saveEvent(e) {
     e.preventDefault();
+    if (!canManageEvents()) return alert("Keine Berechtigung.");
+
     const newEv = {
       id: "ev-" + Date.now(),
       title: document.getElementById("evTitle").value.trim(),
       type: document.getElementById("evType").value,
-      group: document.getElementById("evGroup").value.trim() || "Alle",
+      group_name: document.getElementById("evGroup").value.trim() || "Alle",
       date: document.getElementById("evDate").value,
       time: document.getElementById("evTime").value,
       location: document.getElementById("evLocation").value.trim(),
       duration_minutes: Number(document.getElementById("evDuration").value || 120),
       registers: Array.from(document.querySelectorAll("#evRegisters input[type=checkbox]:checked")).map(cb => cb.value),
       notes: document.getElementById("evNotes").value.trim(),
-      responses: {}
+      created_by: currentUser?.id || null
     };
-    events.unshift(newEv);
-    saveEvents();
-    closeEventModal();
-    (async function initEvents() {
-    updateModePill("local");
-    renderEvents();
-    const remote = await fetchEventsFromSupabase();
-    if (Array.isArray(remote) && remote.length > 0) {
-      events = remote;
-      saveEvents();
-      updateModePill("live");
-      renderEvents();
+
+    try {
+      await sbRest("events", {
+        method: "POST",
+        headers: { Prefer: "return=minimal" },
+        body: JSON.stringify(newEv)
+      });
+      closeEventModal();
+      await syncFromSupabase(false);
+    } catch (err) {
+      alert("❌ Termin konnte nicht in Supabase gespeichert werden:\n" + err.message);
     }
-  })();
-    await upsertEventToSupabase(newEv);
   }
 
   async function deleteEvent(id) {
-    events = events.filter(e => e.id !== id);
-    saveEvents();
-    (async function initEvents() {
-    updateModePill("local");
-    renderEvents();
-    const remote = await fetchEventsFromSupabase();
-    if (Array.isArray(remote) && remote.length > 0) {
-      events = remote;
-      saveEvents();
-      updateModePill("live");
-      renderEvents();
+    if (!canManageEvents()) return alert("Keine Berechtigung.");
+    if (!confirm("Termin wirklich endgültig löschen?")) return;
+    try {
+      await sbRest(`events?id=eq.${encodeURIComponent(id)}`, { method: "DELETE" });
+      await syncFromSupabase(false);
+    } catch (err) {
+      alert("❌ Termin konnte nicht gelöscht werden:\n" + err.message);
     }
-  })();
-    await deleteEventFromSupabase(id);
   }
 
   function renderEvents() {
@@ -722,7 +650,7 @@
     const typeF = document.getElementById("typeFilter").value;
     const rsvpF = document.getElementById("myRsvpFilter").value;
 
-    const meKey = getAuthSession()?.user?.id || "ich";
+    const meKey = currentUser?.id || "";
     const yesTotal = events.filter(e => e.responses?.[meKey] === "yes").length;
     const maybeTotal = events.filter(e => e.responses?.[meKey] === "maybe").length;
     const noTotal = events.filter(e => e.responses?.[meKey] === "no").length;
@@ -741,7 +669,7 @@
       if (typeF && ev.type !== typeF) return false;
       if (rsvpF && my !== rsvpF) return false;
       if (q) {
-        const hay = `${ev.title} ${ev.type} ${ev.group} ${ev.location} ${ev.notes}`.toLowerCase();
+        const hay = `${ev.title} ${ev.type} ${ev.group} ${ev.location} ${(ev.registers || []).join(" ")} ${ev.notes}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
@@ -749,13 +677,14 @@
 
     const list = document.getElementById("eventsList");
     if (!filtered.length) {
-      list.innerHTML = `<div class="event-card" style="color:var(--mvg-gray);">Keine passenden Termine gefunden.</div>`;
+      list.innerHTML = `<div class="event-card" style="color:var(--mvg-gray);">Keine Termine vorhanden.</div>`;
       return;
     }
 
+    const allowManage = canManageEvents();
     list.innerHTML = filtered.map(ev => {
       const resp = ev.responses || {};
-      const my = resp[meKey] || resp["ich"] || "";
+      const my = resp[meKey] || "";
       const vals = Object.values(resp);
       const cYes = vals.filter(v => v === "yes").length;
       const cMaybe = vals.filter(v => v === "maybe").length;
@@ -775,13 +704,13 @@
                 ${Array.isArray(ev.registers) && ev.registers.length ? `<span>🎺 ${escapeHtml(ev.registers.join(", "))}</span>` : ""}
               </div>
             </div>
-            <button type="button" class="btn btn-outline btn-sm" onclick="deleteEvent('${ev.id}')">🗑️ Löschen</button>
+            ${allowManage ? `<button type="button" class="btn btn-outline btn-sm" onclick="deleteEvent('${escapeHtml(ev.id)}')">🗑️ Löschen</button>` : ""}
           </div>
           ${ev.notes ? `<p class="event-notes">${escapeHtml(ev.notes)}</p>` : ""}
           <div class="rsvp-bar">
-            <button type="button" class="btn btn-sm ${my === "yes" ? "btn-ok" : "btn-outline"}" onclick="setRsvp('${ev.id}','yes')">✅ Zusage</button>
-            <button type="button" class="btn btn-sm ${my === "maybe" ? "btn-warn" : "btn-outline"}" onclick="setRsvp('${ev.id}','maybe')">🤔 Vielleicht</button>
-            <button type="button" class="btn btn-sm ${my === "no" ? "btn-primary" : "btn-outline"}" onclick="setRsvp('${ev.id}','no')">❌ Absage</button>
+            <button type="button" class="btn btn-sm ${my === "yes" ? "btn-ok" : "btn-outline"}" onclick="setRsvp('${escapeHtml(ev.id)}','yes')">✅ Zusage</button>
+            <button type="button" class="btn btn-sm ${my === "maybe" ? "btn-warn" : "btn-outline"}" onclick="setRsvp('${escapeHtml(ev.id)}','maybe')">🤔 Vielleicht</button>
+            <button type="button" class="btn btn-sm ${my === "no" ? "btn-primary" : "btn-outline"}" onclick="setRsvp('${escapeHtml(ev.id)}','no')">❌ Absage</button>
             <div class="rsvp-summary">
               <span class="chip-yes">✅ ${cYes}</span>
               <span class="chip-maybe">🤔 ${cMaybe}</span>
@@ -792,16 +721,11 @@
     }).join("");
   }
 
-  (async function initEvents() {
-    updateModePill("local");
+  (async function init() {
+    loadCache();
     renderEvents();
-    const remote = await fetchEventsFromSupabase();
-    if (Array.isArray(remote) && remote.length > 0) {
-      events = remote;
-      saveEvents();
-      updateModePill("live");
-      renderEvents();
-    }
+    const ok = await initSession();
+    if (ok) await syncFromSupabase(false);
   })();
 </script>
 </body>
