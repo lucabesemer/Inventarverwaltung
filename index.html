@@ -339,7 +339,7 @@
     .qr-video-wrap video { width: 100%; max-height: 300px; object-fit: cover; display: block; }
     .qr-status { margin-top: 10px; font-size: 0.84rem; color: var(--mvg-gray); }
 
-    /* Ausleih-Pflichtfelder (nur bei Status "Ausgeliehen") */
+    /* Ausleih-Pflichtfelder */
     .loan-box {
       grid-column: 1 / -1;
       background: #FFFBEB;
@@ -352,7 +352,7 @@
     .loan-box-title { font-size: 0.86rem; font-weight: 700; color: #92400E; margin-bottom: 10px; }
     .loan-hint { font-size: 0.78rem; color: #92400E; margin-top: 2px; line-height: 1.35; }
 
-    /* Defekt-/Reparatur-Box (nur bei Status "Defekt / Reparatur") */
+    /* Defekt-/Reparatur-Box */
     .defect-box {
       grid-column: 1 / -1;
       background: #FEF2F2;
@@ -398,16 +398,8 @@
       flex-direction: column;
       gap: 2px;
     }
-    .backup-banner.warn {
-      background: #FFFBEB;
-      border: 1px solid #FCD34D;
-      color: #92400E;
-    }
-    .backup-banner.ok {
-      background: #DCFCE7;
-      border: 1px solid #86EFAC;
-      color: #166534;
-    }
+    .backup-banner.warn { background: #FFFBEB; border: 1px solid #FCD34D; color: #92400E; }
+    .backup-banner.ok { background: #DCFCE7; border: 1px solid #86EFAC; color: #166534; }
 
     /* Mehrfach-Fotos */
     .photo-actions { display: flex; gap: 8px; flex-wrap: wrap; }
@@ -432,31 +424,15 @@
       cursor: pointer;
     }
 
-    .modal-footer { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--mvg-silver); }
+    .modal-footer { display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--mvg-silver); }
 
     /* Historie + Inline-Editor */
     .history-box { background: #F9FAFB; border: 1px solid var(--mvg-silver); border-radius: 10px; padding: 10px 12px; margin-top: 6px; max-height: 260px; overflow-y: auto; }
     .history-item { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--mvg-silver); font-size: 0.84rem; }
     .history-item:last-child { border-bottom: none; }
     .history-meta { color: var(--mvg-gray); font-size: 0.78rem; margin-bottom: 2px; }
-    .history-edit-panel {
-      width: 100%;
-      background: #FFFFFF;
-      border: 1px solid #CBD5E1;
-      border-radius: 10px;
-      padding: 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .history-edit-panel input, .history-edit-panel textarea {
-      width: 100%;
-      padding: 8px 10px;
-      border: 1px solid #D1D5DB;
-      border-radius: 8px;
-      font-size: 0.86rem;
-      font-family: inherit;
-    }
+    .history-edit-panel { width: 100%; background: #FFFFFF; border: 1px solid #CBD5E1; border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+    .history-edit-panel input, .history-edit-panel textarea { width: 100%; padding: 8px 10px; border: 1px solid #D1D5DB; border-radius: 8px; font-size: 0.86rem; font-family: inherit; }
     .history-edit-actions { display: flex; justify-content: flex-end; gap: 6px; }
 
     /* Lightbox */
@@ -484,7 +460,7 @@
     .lb-next { right: 16px; top: 50%; transform: translateY(-50%); }
     .lb-counter { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); color: #FFFFFF; background: rgba(0,0,0,0.55); padding: 5px 12px; border-radius: 999px; font-size: 0.85rem; font-weight: 600; }
 
-    /* Druckansicht für QR-Etiketten (für PDF-Export & PC-Druck) */
+    /* Druckansicht für QR-Etiketten */
     #printSheet { display: none; }
     .label-grid { display: flex; flex-wrap: wrap; gap: 6mm; padding: 6mm; align-content: flex-start; }
     .qr-label { width: 58mm; border: 0.5pt dashed #333; border-radius: 3mm; padding: 2.5mm; display: flex; align-items: center; gap: 3mm; page-break-inside: avoid; background: #FFFFFF; }
@@ -510,15 +486,16 @@
     <div class="brand-divider"></div>
     <div class="brand-title">
       <h1>Inventarliste <span class="sync-dot" id="syncBadge">Sync…</span></h1>
-      <small>Vereinshandy · Musikverein Güglingen e.V.</small>
+      <small id="headerSub">Musikverein Güglingen e.V.</small>
     </div>
   </div>
   <div class="header-actions">
     <button class="btn-dark" onclick="openQrScannerModal()">📷 QR-Scan</button>
-    <button class="btn-outline" onclick="syncFromSupabase(true)">🔄 Sync</button>
-    <button class="btn-outline" id="adminBtn" onclick="openAdminModal()">⚙️ Admin (PIN)</button>
+    <button class="btn-outline" onclick="syncFromSupabase(false)">🔄 Sync</button>
+    <button class="btn-outline" id="adminBtn" onclick="openAdminModal()">⚙️ Admin</button>
     <button class="btn-outline" onclick="printAllLabels()">📄 Etiketten (PDF)</button>
-    <button class="btn-primary" onclick="openNewModal()">➕ Neues Inventar</button>
+    <button class="btn-outline" id="logoutBtn" onclick="logoutUser()">🚪 Abmelden</button>
+    <button class="btn-primary" id="newItemBtn" onclick="openNewModal()">➕ Neues Inventar</button>
   </div>
 </header>
 
@@ -548,7 +525,7 @@
   <div class="grid" id="itemGrid"></div>
 </div>
 
-<!-- Modal: Offline QR-Scanner (Live-Kamera + Foto-Fallback + Manuell) -->
+<!-- Modal: Offline QR-Scanner -->
 <div class="modal-backdrop" id="qrModal" style="z-index:130;">
   <div class="modal" style="max-width:480px;">
     <h2>📷 QR-Code scannen</h2>
@@ -571,35 +548,7 @@
   </div>
 </div>
 
-<!-- Modal: Wiederverwendbare PIN-Abfrage -->
-<div class="modal-backdrop" id="pinModal" style="z-index:140;">
-  <div class="modal" style="max-width:380px;">
-    <h2>🔐 PIN erforderlich</h2>
-    <p id="pinActionText" style="font-size:0.88rem; color:var(--mvg-gray); margin-top:0;"></p>
-    <form onsubmit="submitPinModal(event)">
-      <div class="field">
-        <label for="pinInput">Master-PIN</label>
-        <input
-          type="password"
-          id="pinInput"
-          class="pin-input"
-          inputmode="numeric"
-          pattern="[0-9]*"
-          autocomplete="off"
-          maxlength="8"
-          placeholder="••••"
-          required
-        />
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn-outline" onclick="cancelPinModal()">Abbrechen</button>
-        <button type="submit" class="btn-primary">Bestätigen</button>
-      </div>
-    </form>
-  </div>
-</div>
-
-<!-- Modal: PIN-geschütztes Admin-Menü (Auto-Lock nach 60 Sekunden) -->
+<!-- Modal: Admin-Menü (Auto-Lock nach 60 Sekunden) -->
 <div class="modal-backdrop" id="adminModal">
   <div class="modal" style="max-width:480px;">
     <h2>⚙️ Admin-Bereich</h2>
@@ -617,6 +566,7 @@
       <button type="button" class="btn-primary" style="margin-top:8px;" onclick="resetAllInventory()">🗑️ Alles löschen &amp; Zähler auf 0001</button>
     </div>
     <div class="modal-footer">
+      <button type="button" class="btn-outline" onclick="logoutUser()">🚪 Abmelden</button>
       <button type="button" class="btn-outline" onclick="lockAdminSession()">🔒 Sofort sperren</button>
       <button type="button" class="btn-outline" onclick="closeModal('adminModal')">Schließen</button>
     </div>
@@ -639,7 +589,7 @@
           <label>Kategorie <span class="req">*</span></label>
           <div class="inline-row">
             <select id="fCategory" required></select>
-            <button type="button" class="btn-outline btn-sm" title="Neue Kategorie (PIN)" onclick="addCategoryPrompt()">+</button>
+            <button type="button" class="btn-outline btn-sm" title="Neue Kategorie (Admin)" onclick="addCategoryPrompt()">+</button>
           </div>
         </div>
         <div class="field">
@@ -651,7 +601,6 @@
           </select>
         </div>
 
-        <!-- Pflichtfelder nur sichtbar, wenn Status "Ausgeliehen" gewählt ist -->
         <div class="loan-box" id="loanFieldsBox">
           <div class="loan-box-title">🤝 Ausleihdaten (Pflichtfelder bei Status „Ausgeliehen“)</div>
           <div class="form-grid">
@@ -671,7 +620,6 @@
           </div>
         </div>
 
-        <!-- Defekt-/Reparatur-Box nur sichtbar, wenn Status "Defekt / Reparatur" gewählt ist -->
         <div class="defect-box" id="defectFieldsBox">
           <div class="defect-box-title">🛠️ Defekt- / Reparaturbeschreibung (Pflichtfeld)</div>
           <div class="field">
@@ -700,7 +648,6 @@
         <div class="field"><label>Ersteller / Käufer-Name</label><input type="text" id="fBuyer" placeholder="z. B. Luca / Kassier" /></div>
         <div class="field"><label>Preis (€)</label><input type="number" step="0.01" id="fPrice" placeholder="0.00" /></div>
 
-        <!-- Kamera (Rückkamera) & Galerie -->
         <div class="field full">
           <label>Fotos (optional, mehrere möglich)</label>
           <div class="photo-actions">
@@ -716,7 +663,7 @@
       </div>
 
       <div id="historySection" style="display:none; margin-top:16px;">
-        <label style="font-size:0.88rem; font-weight:700; color:var(--mvg-black);">📋 Inventar-Historie (alle Änderungen · Bearbeiten/Löschen nur mit PIN)</label>
+        <label style="font-size:0.88rem; font-weight:700; color:var(--mvg-black);">📋 Inventar-Historie (alle Änderungen · Bearbeiten/Löschen nur für Admins)</label>
         <div class="history-box" id="historyList"></div>
       </div>
 
@@ -729,24 +676,6 @@
   </div>
 </div>
 
-<!-- Modal: Pflichtabfrage Bearbeiter beim Ändern bestehender Artikel -->
-<div class="modal-backdrop" id="editorModal" style="z-index:120;">
-  <div class="modal" style="max-width:420px;">
-    <h2>✍️ Bearbeiter angeben</h2>
-    <p style="font-size:0.88rem; color:var(--mvg-gray); margin-top:0;">
-      Bitte trage deinen Namen ein, damit die Änderung in der Inventar-Historie nachvollzogen werden kann.
-    </p>
-    <div class="field">
-      <label>Bearbeiter / Name <span class="req">*</span></label>
-      <input type="text" id="editorNameInput" placeholder="z. B. Luca" onkeydown="if(event.key==='Enter'){event.preventDefault();confirmEditorSave();}" />
-    </div>
-    <div class="modal-footer">
-      <button type="button" class="btn-outline" onclick="closeModal('editorModal')">Abbrechen</button>
-      <button type="button" class="btn-primary" onclick="confirmEditorSave()">💾 Speichern</button>
-    </div>
-  </div>
-</div>
-
 <!-- Modal: Sperren -->
 <div class="modal-backdrop" id="lockModal">
   <div class="modal" style="max-width:460px;">
@@ -756,8 +685,7 @@
     </p>
     <input type="hidden" id="lockId" />
     <div class="field" style="margin-bottom:10px;"><label>Grund für Sperrung <span class="req">*</span></label><textarea id="lockReason" rows="2" required></textarea></div>
-    <div class="field" style="margin-bottom:10px;"><label>Name der 2. autorisierten Person <span class="req">*</span></label><input type="text" id="lockApprover" required /></div>
-    <div class="field"><label>Freigabe-PIN <span class="req">*</span></label><input type="password" id="lockPin" inputmode="numeric" pattern="[0-9]*" autocomplete="off" /></div>
+    <div class="field"><label>Name der 2. autorisierten Person <span class="req">*</span></label><input type="text" id="lockApprover" required /></div>
     <div class="modal-footer">
       <button type="button" class="btn-outline" onclick="closeModal('lockModal')">Abbrechen</button>
       <button type="button" class="btn-primary" onclick="confirmLock()">🔒 Endgültig sperren</button>
@@ -774,12 +702,57 @@
     </p>
     <input type="hidden" id="unlockId" />
     <div class="field" style="margin-bottom:10px;"><label>Grund / Bemerkung (optional)</label><textarea id="unlockReason" rows="2" placeholder="z. B. Repariert / wiedergefunden"></textarea></div>
-    <div class="field" style="margin-bottom:10px;"><label>Name der autorisierten Person <span class="req">*</span></label><input type="text" id="unlockApprover" required /></div>
-    <div class="field"><label>Freigabe-PIN <span class="req">*</span></label><input type="password" id="unlockPin" inputmode="numeric" pattern="[0-9]*" autocomplete="off" /></div>
+    <div class="field"><label>Name der autorisierten Person <span class="req">*</span></label><input type="text" id="unlockApprover" required /></div>
     <div class="modal-footer">
       <button type="button" class="btn-outline" onclick="closeModal('unlockModal')">Abbrechen</button>
       <button type="button" class="btn-ok" onclick="confirmUnlock()">🔓 Entsperren</button>
     </div>
+  </div>
+</div>
+
+<!-- Modal: Supabase Auth Login (E-Mail + Passwort + Reset) -->
+<div class="modal-backdrop" id="authModal" style="z-index:250;">
+  <div class="modal" style="max-width:400px;">
+    <h2>🔐 MVG Inventar – Anmeldung</h2>
+    <p style="font-size:0.86rem; color:var(--mvg-gray); margin-top:0;">
+      Melde dich mit deiner E-Mail-Adresse und deinem Passwort an.
+    </p>
+
+    <form id="authLoginForm" onsubmit="submitAuthLogin(event)">
+      <div class="field" style="margin-bottom:10px;">
+        <label for="authEmail">E-Mail-Adresse</label>
+        <input type="email" id="authEmail" required autocomplete="username" placeholder="name@beispiel.de" />
+      </div>
+      <div class="field">
+        <label for="authPassword">Passwort</label>
+        <input type="password" id="authPassword" required autocomplete="current-password" placeholder="••••••••" />
+      </div>
+      <div class="modal-footer" style="justify-content:space-between;">
+        <button type="button" class="btn-outline btn-sm" onclick="toggleAuthMode('reset')">Passwort vergessen?</button>
+        <button type="submit" class="btn-primary">Anmelden</button>
+      </div>
+    </form>
+
+    <form id="authResetForm" onsubmit="submitAuthReset(event)" style="display:none;">
+      <div class="field">
+        <label for="resetEmail">E-Mail-Adresse für Reset-Link</label>
+        <input type="email" id="resetEmail" required placeholder="name@beispiel.de" />
+      </div>
+      <div class="modal-footer" style="justify-content:space-between;">
+        <button type="button" class="btn-outline btn-sm" onclick="toggleAuthMode('login')">Zurück</button>
+        <button type="submit" class="btn-primary">Reset-Link senden</button>
+      </div>
+    </form>
+
+    <form id="authNewPwForm" onsubmit="submitNewPassword(event)" style="display:none;">
+      <div class="field">
+        <label for="newPwInput">Neues Passwort vergeben</label>
+        <input type="password" id="newPwInput" required minlength="6" placeholder="Mindestens 6 Zeichen" />
+      </div>
+      <div class="modal-footer">
+        <button type="submit" class="btn-primary">Passwort speichern</button>
+      </div>
+    </form>
   </div>
 </div>
 
@@ -801,17 +774,11 @@
   const STORAGE_BUCKET = "inventar-fotos";
   const CHECKOUT_MINUTES = 5;
 
-  // Konfiguration & PIN
-  const MASTER_PIN = "1966";
   const ADMIN_TIMEOUT_MS = 60 * 1000;
   const DEFAULT_CATEGORIES = ["Bewirtung", "Kleidung", "Bühne", "Elektrik/Technik", "Werkzeug", "Instrument", "Noten", "Sonstiges"];
 
-  // IndexedDB-Cache (Offline-Fallback)
   const DB_NAME = "mvg_inventar_db";
   const DB_STORE = "state";
-  const LEGACY_DATA_KEY = "mvg_inventar_data_v4";
-  const LEGACY_CAT_KEY = "mvg_inventar_categories_v4";
-  const LEGACY_SEQ_KEY = "mvg_inventar_seq_v4";
 
   const DEVICE_ID = (() => {
     const k = "mvg_device_label";
@@ -823,14 +790,15 @@
     return v;
   })();
 
+  let authSession = null;
+  let currentUser = null;
+
   let categories = [...DEFAULT_CATEGORIES];
-  let seq = 3;
+  let seq = 0;
   let items = [];
   let selectedIds = new Set();
   let pressTimer = null;
   let pendingPhotos = [];
-  let pendingEditPayload = null;
-  let pinResolver = null;
   let lbPhotos = [];
   let lbIndex = 0;
 
@@ -843,21 +811,170 @@
   let adminCountdownInterval = null;
   let editingHistoryState = null;
 
-  // Checkout-Heartbeat
   let activeCheckoutId = null;
   let checkoutHeartbeatTimer = null;
   let supabaseOnline = false;
 
-  // QR-Scanner-Zustand
   let qrStream = null;
   let qrRafId = null;
   let qrDetector = null;
   let qrCanvas = null;
 
-  function defaultItems() {
-    return [
-      { id: "MVG-0001", name: "Crêpes-Gerät Doppelplatte", category: "Bewirtung", status: "Einsatzbereit", elec: "ja", elecDate: "", elecNever: true, location: "Vereinsraum Schrank A", buyDate: "2021-05-12", buyer: "Kassier MVG", price: 349.00, lentTo: "", loanStart: "", returnDate: "", loanPersisted: false, defectDesc: "", comment: "Inkl. 2 Teigverteiler", photos: [], locked: false, lockReason: "", lockBy: "", checkedOutBy: "", checkedOutUntil: "", history: [{ date: "2026-01-10 10:00", user: "System", text: "Artikel angelegt (MVG-0001)" }] }
-    ];
+  function canEdit() { return currentUser && (currentUser.role === "admin" || currentUser.role === "editor"); }
+  function isUserAdmin() { return currentUser && currentUser.role === "admin"; }
+  function getAuthToken() { return authSession?.access_token || SUPABASE_KEY; }
+
+  function sbHeaders(extra = {}) {
+    return {
+      apikey: SUPABASE_KEY,
+      Authorization: "Bearer " + getAuthToken(),
+      "Content-Type": "application/json",
+      ...extra
+    };
+  }
+
+  function applyUserRoleToUi() {
+    const sub = document.getElementById("headerSub");
+    const roleLabel = currentUser?.role === "admin" ? "Admin" : currentUser?.role === "editor" ? "Bearbeiter" : "Betrachter";
+    if (sub) {
+      sub.textContent = currentUser
+        ? `Musikverein Güglingen e.V. · ${currentUser.display_name} (${roleLabel})`
+        : "Musikverein Güglingen e.V.";
+    }
+    const newBtn = document.getElementById("newItemBtn");
+    if (newBtn) newBtn.style.display = canEdit() ? "inline-flex" : "none";
+    const adminBtn = document.getElementById("adminBtn");
+    if (adminBtn) adminBtn.style.display = isUserAdmin() ? "inline-flex" : "none";
+    const logoutBtn = document.getElementById("logoutBtn");
+    if (logoutBtn) logoutBtn.style.display = currentUser ? "inline-flex" : "none";
+  }
+
+  function toggleAuthMode(mode) {
+    document.getElementById("authLoginForm").style.display = mode === "login" ? "block" : "none";
+    document.getElementById("authResetForm").style.display = mode === "reset" ? "block" : "none";
+    document.getElementById("authNewPwForm").style.display = mode === "newpw" ? "block" : "none";
+  }
+
+  async function loadUserProfile() {
+    if (!authSession?.user?.id) return;
+    try {
+      const rows = await sbRest(`profiles?id=eq.${encodeURIComponent(authSession.user.id)}&select=id,email,display_name,role,active`);
+      if (rows && rows[0] && rows[0].active) {
+        currentUser = rows[0];
+        applyUserRoleToUi();
+        return;
+      }
+    } catch {}
+    currentUser = {
+      id: authSession.user.id,
+      email: authSession.user.email,
+      display_name: (authSession.user.email || "Mitglied").split("@")[0],
+      role: "viewer"
+    };
+    applyUserRoleToUi();
+  }
+
+  async function initAuthFromStorageOrUrl() {
+    const hash = window.location.hash || "";
+    if (hash.includes("access_token=")) {
+      const params = new URLSearchParams(hash.slice(1));
+      const token = params.get("access_token");
+      const type = params.get("type");
+      if (token) {
+        const res = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
+          headers: { apikey: SUPABASE_KEY, Authorization: "Bearer " + token }
+        });
+        if (res.ok) {
+          const user = await res.json();
+          authSession = { access_token: token, user };
+          localStorage.setItem("mvg_auth_session", JSON.stringify(authSession));
+          history.replaceState(null, "", window.location.pathname + window.location.search);
+          if (type === "recovery" || type === "invite") {
+            toggleAuthMode("newpw");
+            document.getElementById("authModal").classList.add("open");
+            return false;
+          }
+        }
+      }
+    }
+
+    const saved = localStorage.getItem("mvg_auth_session");
+    if (saved) {
+      try {
+        authSession = JSON.parse(saved);
+        await loadUserProfile();
+        return true;
+      } catch {
+        localStorage.removeItem("mvg_auth_session");
+      }
+    }
+    toggleAuthMode("login");
+    document.getElementById("authModal").classList.add("open");
+    return false;
+  }
+
+  async function submitAuthLogin(e) {
+    e.preventDefault();
+    const email = document.getElementById("authEmail").value.trim();
+    const password = document.getElementById("authPassword").value;
+    const res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, {
+      method: "POST",
+      headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json" },
+      body: JSON.stringify({ email, password })
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      alert("❌ Anmeldung fehlgeschlagen: " + (data.error_description || data.msg || "Falsche Zugangsdaten"));
+      return;
+    }
+    authSession = { access_token: data.access_token, user: data.user };
+    localStorage.setItem("mvg_auth_session", JSON.stringify(authSession));
+    await loadUserProfile();
+    document.getElementById("authModal").classList.remove("open");
+    await syncFromSupabase(false);
+  }
+
+  async function submitAuthReset(e) {
+    e.preventDefault();
+    const email = document.getElementById("resetEmail").value.trim();
+    const res = await fetch(`${SUPABASE_URL}/auth/v1/recover`, {
+      method: "POST",
+      headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json" },
+      body: JSON.stringify({ email, redirect_to: window.location.origin + window.location.pathname })
+    });
+    if (!res.ok) {
+      alert("❌ Konnte Reset-Mail nicht senden.");
+      return;
+    }
+    alert("✅ Falls die E-Mail bekannt ist, wurde ein Link zum Zurücksetzen verschickt.");
+    toggleAuthMode("login");
+  }
+
+  async function submitNewPassword(e) {
+    e.preventDefault();
+    const password = document.getElementById("newPwInput").value;
+    const res = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
+      method: "PUT",
+      headers: sbHeaders(),
+      body: JSON.stringify({ password })
+    });
+    if (!res.ok) {
+      alert("❌ Passwort konnte nicht gespeichert werden.");
+      return;
+    }
+    await loadUserProfile();
+    document.getElementById("authModal").classList.remove("open");
+    await syncFromSupabase(false);
+  }
+
+  function logoutUser() {
+    lockAdminSession();
+    localStorage.removeItem("mvg_auth_session");
+    authSession = null;
+    currentUser = null;
+    applyUserRoleToUi();
+    toggleAuthMode("login");
+    document.getElementById("authModal").classList.add("open");
   }
 
   function setSyncBadge(ok, text) {
@@ -866,15 +983,6 @@
     if (!el) return;
     el.textContent = text;
     el.className = "sync-dot " + (ok ? "ok" : "err");
-  }
-
-  function sbHeaders(extra = {}) {
-    return {
-      apikey: SUPABASE_KEY,
-      Authorization: "Bearer " + SUPABASE_KEY,
-      "Content-Type": "application/json",
-      ...extra
-    };
   }
 
   async function sbRest(path, opts = {}) {
@@ -977,7 +1085,7 @@
             method: "POST",
             headers: {
               apikey: SUPABASE_KEY,
-              Authorization: "Bearer " + SUPABASE_KEY,
+              Authorization: "Bearer " + getAuthToken(),
               "Content-Type": blob.type || "image/jpeg",
               "x-upsert": "true"
             },
@@ -998,21 +1106,23 @@
     if (!it || !it.checkedOutBy || !it.checkedOutUntil) return false;
     const t = new Date(it.checkedOutUntil).getTime();
     if (Number.isNaN(t) || t <= Date.now()) return false;
-    return it.checkedOutBy !== DEVICE_ID;
+    const myLabel = currentUser?.display_name || DEVICE_ID;
+    return it.checkedOutBy !== myLabel && it.checkedOutBy !== DEVICE_ID;
   }
 
   async function acquireCheckoutLock(id) {
     if (!supabaseOnline) return true;
+    const holder = currentUser?.display_name || DEVICE_ID;
     const until = new Date(Date.now() + CHECKOUT_MINUTES * 60 * 1000).toISOString();
     const rows = await sbRest(`items?id=eq.${encodeURIComponent(id)}&select=checked_out_by,checked_out_until`);
     const cur = rows?.[0];
-    if (cur && cur.checked_out_by && cur.checked_out_by !== DEVICE_ID && new Date(cur.checked_out_until).getTime() > Date.now()) {
+    if (cur && cur.checked_out_by && cur.checked_out_by !== holder && cur.checked_out_by !== DEVICE_ID && new Date(cur.checked_out_until).getTime() > Date.now()) {
       return false;
     }
     await sbRest(`items?id=eq.${encodeURIComponent(id)}`, {
       method: "PATCH",
       headers: { Prefer: "return=minimal" },
-      body: JSON.stringify({ checked_out_by: DEVICE_ID, checked_out_until: until })
+      body: JSON.stringify({ checked_out_by: holder, checked_out_until: until })
     });
     return true;
   }
@@ -1057,13 +1167,13 @@
       }, 0);
       if (maxNum > seq) seq = maxNum;
       await saveStateToDb({ items, categories, seq, hasUnexportedChanges, lastExportAt });
-      setSyncBadge(true, "Supabase Live");
+      const timeStr = new Date().toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
+      setSyncBadge(true, `Live · ${timeStr}`);
       populateCategories();
       render();
       if (showNotice) alert(`✅ Synchronisiert (${items.length} Artikel).`);
-    } catch (err) {
+    } catch {
       setSyncBadge(false, "Offline / Cache");
-      if (showNotice) alert("⚠️ Supabase gerade nicht erreichbar – zeige lokalen Cache.");
     }
   }
 
@@ -1123,9 +1233,7 @@
       await saveStateToDb({ items, categories, seq, hasUnexportedChanges, lastExportAt });
       updateAdminButtonLabel();
       renderBackupStatusBanner();
-    } catch {
-      alert("❌ Speichern im lokalen Cache fehlgeschlagen.");
-    }
+    } catch {}
 
     if (supabaseOnline) {
       try {
@@ -1138,7 +1246,7 @@
             body: JSON.stringify(itemToRow(syncItem))
           });
         }
-        setSyncBadge(true, "Supabase Live");
+        setSyncBadge(true, `Live · ${new Date().toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" })}`);
       } catch (err) {
         setSyncBadge(false, "Sync-Fehler");
         alert("⚠️ Lokal gespeichert, aber Supabase-Sync fehlgeschlagen: " + err.message);
@@ -1168,7 +1276,7 @@
     item.history.unshift({ date: nowStamp(), user: user || "Unbekannt", text });
   }
 
-  // Offline QR-Scanner
+  // QR-Scanner
   async function openQrScannerModal() {
     document.getElementById("qrManualInput").value = "";
     document.getElementById("qrFileInput").value = "";
@@ -1181,21 +1289,18 @@
     const placeholder = document.getElementById("qrPlaceholder");
     const status = document.getElementById("qrStatus");
     stopLiveQrCamera();
-
     if (!("BarcodeDetector" in window)) {
       video.style.display = "none"; placeholder.style.display = "block";
-      placeholder.textContent = "Live-Scanner auf diesem Gerät nicht verfügbar – nutze „QR-Foto scannen“ oder die Nummern-Suche.";
+      placeholder.textContent = "Live-Scanner nicht verfügbar – nutze „QR-Foto scannen“ oder die Nummer.";
       status.textContent = "Tipp: Foto vom Etikett aufnehmen oder MVG-Nummer eingeben.";
       return;
     }
-
     try { qrDetector = new BarcodeDetector({ formats: ["qr_code"] }); } catch { qrDetector = null; }
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
       video.style.display = "none"; placeholder.style.display = "block";
-      placeholder.textContent = "Kamera-Zugriff blockiert – nutze „QR-Foto scannen“.";
+      placeholder.textContent = "Kamera blockiert – nutze „QR-Foto scannen“.";
       return;
     }
-
     try {
       qrStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } }, audio: false });
       video.srcObject = qrStream; video.style.display = "block"; placeholder.style.display = "none";
@@ -1204,8 +1309,7 @@
       scanQrFrameLoop();
     } catch {
       video.style.display = "none"; placeholder.style.display = "block";
-      placeholder.textContent = "Kamera nicht freigegeben – nutze „QR-Foto scannen“ oder die Nummern-Suche.";
-      status.textContent = "Kein Live-Stream möglich.";
+      placeholder.textContent = "Kamera nicht freigegeben – nutze „QR-Foto scannen“.";
     }
   }
 
@@ -1243,9 +1347,9 @@
       if (!qrCanvas) qrCanvas = document.createElement("canvas");
       qrCanvas.width = bitmap.width; qrCanvas.height = bitmap.height;
       qrCanvas.getContext("2d").drawImage(bitmap, 0, 0);
-      status.textContent = "QR-Code im Foto nicht erkannt – bitte näher/schärfer fotografieren oder Nummer eingeben.";
+      status.textContent = "QR-Code im Foto nicht erkannt – bitte Nummer eingeben.";
     } catch {
-      status.textContent = "Foto konnte nicht gelesen werden – bitte Nummer eingeben.";
+      status.textContent = "Foto konnte nicht gelesen werden.";
     }
     event.target.value = "";
   }
@@ -1260,10 +1364,10 @@
     document.getElementById("searchInput").value = id;
     render();
     if (found) openEditModal(found.id);
-    else alert(`QR-Code gelesen (${trimmed}), aber kein passender Artikel in der Liste gefunden.`);
+    else alert(`QR-Code gelesen (${trimmed}), aber kein passender Artikel gefunden.`);
   }
 
-  // Fotos verkleinern
+  // Fotos
   function compressImageFile(file, maxSide = 1280, quality = 0.72) {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
@@ -1287,6 +1391,7 @@
   }
 
   function handlePhotoSelect(event) {
+    if (!canEdit()) return;
     const files = Array.from(event.target.files || []);
     if (!files.length) return;
     Promise.all(files.map(f => compressImageFile(f))).then(compressedList => { pendingPhotos.push(...compressedList); renderPhotoGallery(); }).catch(() => alert("❌ Foto konnte nicht verarbeitet werden."));
@@ -1298,11 +1403,11 @@
     gal.innerHTML = pendingPhotos.map((src, idx) => `
       <div class="photo-thumb">
         <img src="${src}" alt="Foto ${idx + 1}" onclick="openLightboxArray(pendingPhotos, ${idx})" />
-        <button type="button" class="remove-btn" onclick="removePendingPhoto(${idx})" title="Foto entfernen">×</button>
+        ${canEdit() ? `<button type="button" class="remove-btn" onclick="removePendingPhoto(${idx})" title="Foto entfernen">×</button>` : ""}
       </div>
     `).join("");
   }
-  function removePendingPhoto(idx) { pendingPhotos.splice(idx, 1); renderPhotoGallery(); }
+  function removePendingPhoto(idx) { if (!canEdit()) return; pendingPhotos.splice(idx, 1); renderPhotoGallery(); }
 
   // Lightbox
   function openLightbox(itemId, idx = 0) { const it = items.find(x => x.id === itemId); if (!it) return; const list = getPhotos(it); if (list.length) openLightboxArray(list, idx); }
@@ -1324,38 +1429,14 @@
     if (e.key === "ArrowRight") shiftLightbox(1);
   });
 
-  // PIN-Modal
-  function askPin(actionText) {
-    return new Promise(resolve => {
-      pinResolver = resolve;
-      document.getElementById("pinActionText").textContent = `Aktion: ${actionText}`;
-      const inp = document.getElementById("pinInput");
-      inp.value = ""; document.getElementById("pinModal").classList.add("open");
-      setTimeout(() => inp.focus(), 60);
-    });
-  }
-  function finishPinModal(result) {
-    const inp = document.getElementById("pinInput");
-    inp.blur(); inp.value = "";
-    document.getElementById("pinModal").classList.remove("open");
-    if (pinResolver) { const resolve = pinResolver; pinResolver = null; resolve(result); }
-  }
-  function submitPinModal(e) {
-    e.preventDefault();
-    const entered = document.getElementById("pinInput").value.trim();
-    if (entered !== MASTER_PIN) { alert("❌ Falsche PIN!"); const inp = document.getElementById("pinInput"); inp.value = ""; inp.focus(); return; }
-    finishPinModal(true);
-  }
-  function cancelPinModal() { finishPinModal(false); }
-
   // Admin-Session
-  function isAdminSessionActive() { return Date.now() < adminUnlockedUntil; }
+  function isAdminSessionActive() { return isUserAdmin() && Date.now() < adminUnlockedUntil; }
   function updateAdminButtonLabel() {
     const btn = document.getElementById("adminBtn");
     if (!btn) return;
     btn.classList.toggle("has-warning", hasUnexportedChanges);
     const suffix = hasUnexportedChanges ? " • !" : "";
-    if (!isAdminSessionActive()) { btn.textContent = `⚙️ Admin (PIN)${suffix}`; return; }
+    if (!isAdminSessionActive()) { btn.textContent = `⚙️ Admin${suffix}`; return; }
     const leftSec = Math.max(0, Math.ceil((adminUnlockedUntil - Date.now()) / 1000));
     btn.textContent = `⚙️ Admin (${leftSec}s)${suffix}`;
   }
@@ -1380,20 +1461,16 @@
       updateAdminButtonLabel(); updateAdminModalTimer();
     }, 500);
   }
-  async function ensureAdminUnlocked(reasonText) {
-    if (isAdminSessionActive()) return true;
-    const ok = await askPin(reasonText);
-    if (!ok) return false;
+  async function ensureAdminUnlocked() {
+    if (!isUserAdmin()) { alert("Nur Admins haben Zugriff auf diese Funktion."); return false; }
     adminUnlockedUntil = Date.now() + ADMIN_TIMEOUT_MS;
     startAdminCountdown();
-    render();
     return true;
   }
 
   async function openAdminModal() {
-    if (!(await ensureAdminUnlocked("Admin-Bereich"))) return;
-    let infoText = `Speicher: ${supabaseOnline ? "Supabase + Cache" : "IndexedDB"} (${items.length} Artikel)`;
-    document.getElementById("adminStorageInfo").textContent = infoText;
+    if (!(await ensureAdminUnlocked())) return;
+    document.getElementById("adminStorageInfo").textContent = `Speicher: ${supabaseOnline ? "Supabase Live" : "Cache"} · ${items.length} Artikel`;
     renderBackupStatusBanner();
     updateAdminModalTimer();
     document.getElementById("adminModal").classList.add("open");
@@ -1401,7 +1478,7 @@
 
   // Backup & CSV
   async function exportBackup() {
-    const payload = { version: 14, exportedAt: new Date().toISOString(), seq, categories, items };
+    const payload = { version: 15, exportedAt: new Date().toISOString(), seq, categories, items };
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
@@ -1469,10 +1546,10 @@
   }
 
   async function deleteItemPrompt(id) {
-    if (!(await ensureAdminUnlocked(`Artikel ${id} endgültig löschen`))) return;
+    if (!(await ensureAdminUnlocked())) return;
     const it = items.find(x => x.id === id);
     if (!it) return;
-    if (!confirm(`„${it.name}“ (${it.id}) wirklich endgültig aus der Liste löschen?`)) return;
+    if (!confirm(`„${it.name}“ (${it.id}) wirklich endgültig löschen?`)) return;
     items = items.filter(x => x.id !== id);
     selectedIds.delete(id);
     await persist(true, null, id);
@@ -1481,20 +1558,13 @@
   }
 
   async function resetAllInventory() {
-    if (!(await ensureAdminUnlocked("Alle Inventare löschen & Zähler auf 0001"))) return;
-    const check = prompt(
-      "Achtung: Es werden ALLE Inventar-Einträge gelöscht und der Zähler auf 0 gesetzt (nächste Nummer: MVG-0001).\n" +
-      "Tippe zur Bestätigung LÖSCHEN ein:"
-    );
+    if (!(await ensureAdminUnlocked())) return;
+    const check = prompt("Tippe zur Bestätigung LÖSCHEN ein (alle Artikel werden gelöscht, Zähler auf 0001):");
     if (check !== "LÖSCHEN") return;
     items = []; seq = 0; selectedIds.clear(); hasUnexportedChanges = false; lastExportAt = nowStamp();
-    localStorage.setItem("mvg_inventory_reset_done", "1");
     await saveStateToDb({ items, categories, seq, hasUnexportedChanges, lastExportAt });
-    if (supabaseOnline) {
-      await sbRest("items?id=neq.__none__", { method: "DELETE" });
-    }
+    if (supabaseOnline) await sbRest("items?id=neq.__none__", { method: "DELETE" });
     updateSelectionBar(); updateAdminButtonLabel(); renderBackupStatusBanner(); closeModal("adminModal"); render();
-    alert("✅ Alles gelöscht. Der nächste neue Artikel bekommt automatisch die Nummer MVG-0001.");
   }
 
   async function nextId() {
@@ -1509,7 +1579,6 @@
       } catch {}
     }
     seq += 1;
-    await saveStateToDb({ items, categories, seq, hasUnexportedChanges, lastExportAt });
     return "MVG-" + String(seq).padStart(4, "0");
   }
 
@@ -1523,7 +1592,7 @@
   }
 
   async function addCategoryPrompt() {
-    if (!(await ensureAdminUnlocked("Neue Kategorie anlegen"))) return;
+    if (!(await ensureAdminUnlocked())) return;
     const name = prompt("Name der neuen Kategorie:");
     if (!name || !name.trim()) return;
     const clean = name.trim();
@@ -1583,7 +1652,7 @@
 
   function render() {
     renderStats();
-    const isAdmin = isAdminSessionActive();
+    const adminActive = isUserAdmin();
     const q = document.getElementById("searchInput").value.toLowerCase();
     const cf = document.getElementById("catFilter").value;
     const mode = quickStatFilter || document.getElementById("statusFilter").value;
@@ -1618,7 +1687,7 @@
       const photoHtml = photos.length ? `<img src="${photos[0]}" alt="${escapeHtml(i.name)}" onclick="event.stopPropagation(); openLightbox('${i.id}', 0)" />` : `<span>📦</span>`;
       const countHtml = photos.length > 1 ? `<div class="photo-count-badge">📷 ${photos.length}</div>` : "";
       const loanSpan = (i.loanStart || i.returnDate) ? ` (${i.loanStart || "?"} → ${i.returnDate || "offen"})` : "";
-      const adminButtonsHtml = isAdmin
+      const adminButtonsHtml = adminActive
         ? `<div style="display:flex; gap:6px;">
               <button class="btn-outline btn-sm" style="color:var(--mvg-red);" onclick="deleteItemPrompt('${i.id}')">🗑️ Löschen</button>
               ${!i.locked
@@ -1664,7 +1733,7 @@
     const lentTo = document.getElementById("fLentTo").value.trim();
     const loanStart = document.getElementById("fLoanStart").value;
     const currentKey = buildLoanKey(lentTo, loanStart);
-    const unlocked = Boolean(lentTo && loanStart && loanSavedForKey && currentKey === activeLoanKey);
+    const unlocked = Boolean(canEdit() && lentTo && loanStart && loanSavedForKey && currentKey === activeLoanKey);
     returnDate.disabled = !unlocked; returnDate.required = unlocked;
     if (!unlocked) { returnDate.value = ""; hint.textContent = "Erst nach Zwischen-Speichern von Ausleiher & Beginn eintragbar."; }
     else { if (loanStart) returnDate.min = loanStart; hint.textContent = "Ausleihe zwischengespeichert – Rückgabedatum kann jetzt eingetragen werden."; }
@@ -1693,17 +1762,27 @@
   function toggleElecDate() { document.getElementById("elecDateField").style.display = document.getElementById("fElec").value === "ja" ? "flex" : "none"; }
   function toggleElecNever() { const never = document.getElementById("fElecNever").checked; const dateInp = document.getElementById("fElecDate"); dateInp.disabled = never; if (never) dateInp.value = ""; }
 
+  function setFormDisabled(disabled) {
+    document.querySelectorAll("#itemForm input, #itemForm select, #itemForm textarea").forEach(el => {
+      if (el.id === "fReturnDate" && disabled) { el.disabled = true; return; }
+      el.disabled = disabled;
+    });
+    document.getElementById("btnSaveItem").disabled = disabled;
+  }
+
   function openNewModal() {
+    if (!canEdit()) return alert("Betrachter dürfen keine neuen Artikel anlegen.");
     stopCheckoutHeartbeat();
     editingHistoryState = null; activeLoanKey = ""; loanSavedForKey = false;
     document.getElementById("modalTitle").textContent = "Neues Inventar anlegen";
     document.getElementById("checkoutBanner").style.display = "none";
-    document.getElementById("btnSaveItem").disabled = false;
     document.getElementById("btnForceCheckoutRelease").style.display = "none";
     document.getElementById("itemForm").reset(); document.getElementById("editId").value = "";
+    document.getElementById("fBuyer").value = currentUser?.display_name || "";
     document.getElementById("fElecNever").checked = false; document.getElementById("fElecDate").disabled = false;
-    pendingPhotos = []; pendingEditPayload = null; renderPhotoGallery();
+    pendingPhotos = []; renderPhotoGallery();
     document.getElementById("historySection").style.display = "none";
+    setFormDisabled(false);
     onStatusChange(); toggleElecDate();
     document.getElementById("itemModal").classList.add("open");
   }
@@ -1740,23 +1819,30 @@
     document.getElementById("fBuyer").value = it.buyer || ""; document.getElementById("fPrice").value = it.price || "";
     document.getElementById("fComment").value = it.comment || "";
     document.getElementById("fPhoto").value = ""; document.getElementById("fCamera").value = "";
-    pendingPhotos = [...getPhotos(it)]; pendingEditPayload = null;
+    pendingPhotos = [...getPhotos(it)];
     renderPhotoGallery(); toggleElecDate(); renderHistory(it);
     document.getElementById("historySection").style.display = "block";
 
     const otherLock = isCheckedOutByOther(it);
+    const readOnly = !canEdit() || otherLock;
     const banner = document.getElementById("checkoutBanner");
-    const saveBtn = document.getElementById("btnSaveItem");
     const forceBtn = document.getElementById("btnForceCheckoutRelease");
-    if (otherLock) {
+
+    if (!canEdit()) {
+      banner.textContent = "👁️ Betrachter-Modus: Artikel ist schreibgeschützt.";
+      banner.style.display = "block";
+      forceBtn.style.display = "none";
+      setFormDisabled(true);
+    } else if (otherLock) {
       banner.textContent = `⏳ Dieser Artikel wird gerade von ${it.checkedOutBy} bearbeitet (Speichern gesperrt).`;
       banner.style.display = "block";
-      saveBtn.disabled = true;
-      forceBtn.style.display = isAdminSessionActive() ? "inline-flex" : "none";
+      forceBtn.style.display = isUserAdmin() ? "inline-flex" : "none";
+      setFormDisabled(true);
     } else {
       banner.style.display = "none";
-      saveBtn.disabled = false;
       forceBtn.style.display = "none";
+      setFormDisabled(false);
+      syncReturnDateLock();
       try { await acquireCheckoutLock(id); startCheckoutHeartbeat(id); } catch {}
     }
 
@@ -1765,13 +1851,14 @@
 
   async function forceReleaseCurrentCheckout() {
     const id = document.getElementById("editId").value;
-    if (!id || !isAdminSessionActive()) return;
+    if (!id || !isUserAdmin()) return;
     await releaseCheckoutLock(id);
     const it = items.find(x => x.id === id);
     if (it) { it.checkedOutBy = ""; it.checkedOutUntil = ""; }
     document.getElementById("checkoutBanner").style.display = "none";
-    document.getElementById("btnSaveItem").disabled = false;
     document.getElementById("btnForceCheckoutRelease").style.display = "none";
+    setFormDisabled(false);
+    syncReturnDateLock();
     await acquireCheckoutLock(id);
     startCheckoutHeartbeat(id);
     render();
@@ -1779,7 +1866,7 @@
 
   async function cancelItemModal() {
     const id = document.getElementById("editId").value;
-    if (id) await releaseCheckoutLock(id);
+    if (id && canEdit()) await releaseCheckoutLock(id);
     closeModal("itemModal");
     await syncFromSupabase(false);
   }
@@ -1792,22 +1879,25 @@
       if (isEditing) {
         return `<div class="history-item"><div class="history-edit-panel"><div class="history-meta"><b>${escapeHtml(h.date)}</b> · Eintrag bearbeiten</div><input type="text" id="histUserInput" value="${escapeHtml(h.user || "")}" placeholder="Bearbeiter" /><textarea id="histTextInput" rows="2">${escapeHtml(h.text || "")}</textarea><div class="history-edit-actions"><button type="button" class="btn-outline btn-sm" onclick="cancelHistoryEdit('${it.id}')">Abbrechen</button><button type="button" class="btn-primary btn-sm" onclick="saveHistoryEdit('${it.id}', ${idx})">💾 Übernehmen</button></div></div></div>`;
       }
-      return `<div class="history-item"><div><div class="history-meta"><b>${escapeHtml(h.date)}</b>${h.user ? ` · Bearbeiter: <b>${escapeHtml(h.user)}</b>` : ""}</div><div>${escapeHtml(h.text)}</div></div><div style="display:flex; gap:4px; flex-shrink:0;"><button type="button" class="btn-outline btn-sm" onclick="startHistoryEdit('${it.id}', ${idx})">✏️</button><button type="button" class="btn-outline btn-sm" style="color:var(--mvg-red);" onclick="deleteHistory('${it.id}', ${idx})">🗑️</button></div></div>`;
+      const adminCols = isUserAdmin()
+        ? `<div style="display:flex; gap:4px; flex-shrink:0;"><button type="button" class="btn-outline btn-sm" onclick="startHistoryEdit('${it.id}', ${idx})">✏️</button><button type="button" class="btn-outline btn-sm" style="color:var(--mvg-red);" onclick="deleteHistory('${it.id}', ${idx})">🗑️</button></div>`
+        : "";
+      return `<div class="history-item"><div><div class="history-meta"><b>${escapeHtml(h.date)}</b>${h.user ? ` · Bearbeiter: <b>${escapeHtml(h.user)}</b>` : ""}</div><div>${escapeHtml(h.text)}</div></div>${adminCols}</div>`;
     }).join("");
   }
 
-  async function startHistoryEdit(itemId, idx) { if (!(await ensureAdminUnlocked("Historien-Eintrag bearbeiten"))) return; editingHistoryState = { itemId, index: idx }; const it = items.find(x => x.id === itemId); if (it) renderHistory(it); setTimeout(() => { const el = document.getElementById("histTextInput"); if (el) el.focus(); }, 40); }
+  async function startHistoryEdit(itemId, idx) { if (!(await ensureAdminUnlocked())) return; editingHistoryState = { itemId, index: idx }; const it = items.find(x => x.id === itemId); if (it) renderHistory(it); }
   function cancelHistoryEdit(itemId) { editingHistoryState = null; const it = items.find(x => x.id === itemId); if (it) renderHistory(it); }
   async function saveHistoryEdit(itemId, idx) {
     const it = items.find(x => x.id === itemId); if (!it || !it.history[idx]) return;
     const newText = (document.getElementById("histTextInput")?.value || "").trim();
-    const newUser = (document.getElementById("histUserInput")?.value || "").trim() || "Unbekannt";
+    const newUser = (document.getElementById("histUserInput")?.value || "").trim() || (currentUser?.display_name || "Admin");
     if (!newText) return alert("Bitte einen Historientext eingeben.");
     it.history[idx].user = newUser; it.history[idx].text = newText;
     editingHistoryState = null; await persist(true, it); renderHistory(it);
   }
   async function deleteHistory(itemId, idx) {
-    if (!(await ensureAdminUnlocked("Historien-Eintrag löschen"))) return;
+    if (!(await ensureAdminUnlocked())) return;
     const it = items.find(x => x.id === itemId); if (!it) return;
     it.history.splice(idx, 1); editingHistoryState = null; await persist(true, it); renderHistory(it);
   }
@@ -1832,7 +1922,7 @@
       elecDate: (elec === "ja" && !elecNever) ? document.getElementById("fElecDate").value : "",
       location: document.getElementById("fLocation").value.trim(),
       buyDate: document.getElementById("fBuyDate").value,
-      buyer: document.getElementById("fBuyer").value.trim(),
+      buyer: document.getElementById("fBuyer").value.trim() || (currentUser?.display_name || ""),
       price: parseFloat(document.getElementById("fPrice").value || 0),
       comment: document.getElementById("fComment").value.trim(),
       photos: [...pendingPhotos]
@@ -1841,6 +1931,7 @@
 
   async function saveItem(e) {
     e.preventDefault();
+    if (!canEdit()) return alert("Betrachter dürfen keine Änderungen speichern.");
     const editId = document.getElementById("editId").value;
     const payload = collectFormPayload();
 
@@ -1850,37 +1941,24 @@
     }
     if (payload.status === "Defekt / Reparatur" && !payload.defectDesc) return alert("Bei Status „Defekt / Reparatur“ ist eine Defekt-Beschreibung Pflicht.");
 
-    if (editId) {
-      pendingEditPayload = { editId, payload };
-      document.getElementById("editorNameInput").value = "";
-      document.getElementById("editorModal").classList.add("open");
-      setTimeout(() => document.getElementById("editorNameInput").focus(), 60);
+    const actor = currentUser?.display_name || "Unbekannt";
+
+    if (!editId) {
+      const newId = await nextId();
+      if (supabaseOnline) payload.photos = await uploadPendingPhotosToStorage(newId, payload.photos);
+      const newItem = { id: newId, ...payload, locked: false, lockReason: "", lockBy: "", checkedOutBy: "", checkedOutUntil: "", history: [] };
+      const parts = [`Artikel angelegt (${newId}, Kategorie: ${payload.category})`];
+      if (payload.status === "Ausgeliehen") parts.push(`Ausgeliehen an ${payload.lentTo} (ab ${payload.loanStart}, Rückgabe noch offen)`);
+      else if (payload.status === "Defekt / Reparatur") parts.push(`Defekt: ${payload.defectDesc}`);
+      addLog(newItem, actor, parts.join(" · "));
+      items.unshift(newItem);
+      await persist(true, newItem);
+      pendingPhotos = []; closeModal("itemModal"); render();
       return;
     }
 
-    const newId = await nextId();
-    if (supabaseOnline) payload.photos = await uploadPendingPhotosToStorage(newId, payload.photos);
-    const creator = payload.buyer || "Unbekannt";
-    const newItem = { id: newId, ...payload, locked: false, lockReason: "", lockBy: "", checkedOutBy: "", checkedOutUntil: "", history: [] };
-    const parts = [`Artikel angelegt (${newId}, Kategorie: ${payload.category})`];
-    if (payload.status === "Ausgeliehen") parts.push(`Ausgeliehen an ${payload.lentTo} (ab ${payload.loanStart}, Rückgabe noch offen)`);
-    else if (payload.status === "Defekt / Reparatur") parts.push(`Defekt: ${payload.defectDesc}`);
-    addLog(newItem, creator, parts.join(" · "));
-
-    items.unshift(newItem);
-    await persist(true, newItem);
-    pendingPhotos = []; closeModal("itemModal"); render();
-  }
-
-  async function confirmEditorSave() {
-    const editor = document.getElementById("editorNameInput").value.trim();
-    if (!editor) return alert("Bitte den Namen des Bearbeiters angeben.");
-    if (!pendingEditPayload) { closeModal("editorModal"); return; }
-
-    const { editId, payload } = pendingEditPayload;
     const it = items.find(x => x.id === editId);
-    if (!it) { pendingEditPayload = null; closeModal("editorModal"); return; }
-
+    if (!it) return;
     if (supabaseOnline) payload.photos = await uploadPendingPhotosToStorage(editId, payload.photos);
 
     const parts = [];
@@ -1909,41 +1987,41 @@
     }
 
     Object.assign(it, payload, { checkedOutBy: "", checkedOutUntil: "" });
-    if (parts.length) addLog(it, editor, parts.join(" · "));
+    if (parts.length) addLog(it, actor, parts.join(" · "));
 
     stopCheckoutHeartbeat();
     await persist(true, it);
-    pendingEditPayload = null; pendingPhotos = [];
-    closeModal("editorModal"); closeModal("itemModal"); render();
+    pendingPhotos = [];
+    closeModal("itemModal"); render();
   }
 
   // Sperren & Entsperren
-  function openLockModal(id) { document.getElementById("lockId").value = id; document.getElementById("lockReason").value = ""; document.getElementById("lockApprover").value = ""; document.getElementById("lockPin").value = ""; document.getElementById("lockModal").classList.add("open"); }
+  function openLockModal(id) { if (!isUserAdmin()) return; document.getElementById("lockId").value = id; document.getElementById("lockReason").value = ""; document.getElementById("lockApprover").value = ""; document.getElementById("lockModal").classList.add("open"); }
   async function confirmLock() {
-    const id = document.getElementById("lockId").value, reason = document.getElementById("lockReason").value.trim(), approver = document.getElementById("lockApprover").value.trim(), pin = document.getElementById("lockPin").value;
+    if (!isUserAdmin()) return;
+    const id = document.getElementById("lockId").value, reason = document.getElementById("lockReason").value.trim(), approver = document.getElementById("lockApprover").value.trim();
     if (!reason || !approver) return alert("Bitte Grund und Name der 2. Person angeben.");
-    if (pin !== MASTER_PIN) return alert("❌ Falsche Freigabe-PIN!");
     const it = items.find(x => x.id === id);
     if (it) {
       it.locked = true; it.lockReason = reason; it.lockBy = approver;
-      addLog(it, approver, `🔒 Gesperrt (Grund: ${reason})`);
+      addLog(it, currentUser?.display_name || "Admin", `🔒 Gesperrt (Grund: ${reason}, Freigabe: ${approver})`);
       await persist(true, it);
     }
-    document.getElementById("lockPin").blur(); closeModal("lockModal"); render();
+    closeModal("lockModal"); render();
   }
 
-  function openUnlockModal(id) { document.getElementById("unlockId").value = id; document.getElementById("unlockReason").value = ""; document.getElementById("unlockApprover").value = ""; document.getElementById("unlockPin").value = ""; document.getElementById("unlockModal").classList.add("open"); }
+  function openUnlockModal(id) { if (!isUserAdmin()) return; document.getElementById("unlockId").value = id; document.getElementById("unlockReason").value = ""; document.getElementById("unlockApprover").value = ""; document.getElementById("unlockModal").classList.add("open"); }
   async function confirmUnlock() {
-    const id = document.getElementById("unlockId").value, reason = document.getElementById("unlockReason").value.trim(), approver = document.getElementById("unlockApprover").value.trim(), pin = document.getElementById("unlockPin").value;
+    if (!isUserAdmin()) return;
+    const id = document.getElementById("unlockId").value, reason = document.getElementById("unlockReason").value.trim(), approver = document.getElementById("unlockApprover").value.trim();
     if (!approver) return alert("Bitte Namen der autorisierten Person angeben.");
-    if (pin !== MASTER_PIN) return alert("❌ Falsche Freigabe-PIN!");
     const it = items.find(x => x.id === id);
     if (it) {
       it.locked = false; it.lockReason = ""; it.lockBy = "";
-      addLog(it, approver, `🔓 Sperrung aufgehoben${reason ? ` (${reason})` : ""}`);
+      addLog(it, currentUser?.display_name || "Admin", `🔓 Sperrung aufgehoben durch ${approver}${reason ? ` (${reason})` : ""}`);
       await persist(true, it);
     }
-    document.getElementById("unlockPin").blur(); closeModal("unlockModal"); render();
+    closeModal("unlockModal"); render();
   }
 
   function closeModal(id) {
@@ -1953,7 +2031,7 @@
     modal.classList.remove("open");
   }
 
-  // Etiketten-Druckansicht
+  // Etiketten
   function renderAndPrintLabels(list) {
     if (!list.length) return alert("Keine Etiketten zum Drucken ausgewählt.");
     const grid = document.getElementById("labelGrid");
@@ -1987,26 +2065,14 @@
         seq = Number.isFinite(saved.seq) ? saved.seq : items.length;
         hasUnexportedChanges = Boolean(saved.hasUnexportedChanges);
         lastExportAt = saved.lastExportAt || "";
-      } else {
-        const legacyItems = localStorage.getItem(LEGACY_DATA_KEY);
-        if (legacyItems) {
-          items = normalizeItems(JSON.parse(legacyItems));
-          const legacyCats = localStorage.getItem(LEGACY_CAT_KEY);
-          categories = legacyCats ? JSON.parse(legacyCats) : [...DEFAULT_CATEGORIES];
-          const legacySeq = parseInt(localStorage.getItem(LEGACY_SEQ_KEY) || "0", 10);
-          seq = legacySeq || items.length;
-          await saveStateToDb({ items, categories, seq, hasUnexportedChanges: false, lastExportAt: "" });
-        } else {
-          const wasReset = localStorage.getItem("mvg_inventory_reset_done") === "1";
-          items = wasReset ? [] : defaultItems();
-          seq = wasReset ? 0 : items.length;
-        }
       }
-    } catch {
-      items = defaultItems();
-    }
-    populateCategories(); updateAdminButtonLabel(); render();
-    await syncFromSupabase(false);
+    } catch {}
+    populateCategories();
+    applyUserRoleToUi();
+    updateAdminButtonLabel();
+    render();
+    const loggedIn = await initAuthFromStorageOrUrl();
+    if (loggedIn) await syncFromSupabase(false);
   })();
 </script>
 </body>
