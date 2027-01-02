@@ -3,783 +3,2011 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MVG Inventar – Supabase Live</title>
-  <link rel="manifest" href="./manifest.json" />
-  <meta name="theme-color" content="#0f172a" />
+  <title>Inventarliste – Musikverein Güglingen e.V.</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <meta name="theme-color" content="#D90000" />
   <style>
+    /* Vereinsfarben Musikverein Güglingen e.V. */
     :root {
-      --bg: #0f172a;
-      --panel: #1e293b;
-      --panel-2: #0b1220;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --border: #334155;
-      --accent: #38bdf8;
-      --ok: #22c55e;
-      --warn: #f59e0b;
-      --err: #ef4444;
+      --mvg-red: #D90000;
+      --mvg-red-dark: #B00000;
+      --mvg-black: #111827;
+      --mvg-gray: #6B7280;
+      --mvg-silver: #E5E7EB;
+      --bg: #F3F4F6;
+      --card: #FFFFFF;
+      --ok: #16A34A;
+      --warn: #D97706;
+      --elec-blue: #0284C7;
+      --elec-blue-dark: #0369A1;
     }
+
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
-      color: var(--text);
+      color: var(--mvg-black);
     }
+
+    /* Kopfzeile mit Vereinslogo */
     header {
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      background: rgba(15, 23, 42, 0.95);
-      backdrop-filter: blur(8px);
-      border-bottom: 1px solid var(--border);
-      padding: 12px 16px;
+      background: #FFFFFF;
+      border-bottom: 4px solid var(--mvg-red);
+      padding: 12px 24px;
       display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
       align-items: center;
       justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+      position: sticky;
+      top: 0;
+      z-index: 50;
     }
-    .brand { display: flex; align-items: center; gap: 10px; }
-    .brand h1 { margin: 0; font-size: 1.05rem; }
-    .pill {
+    .brand { display: flex; align-items: center; gap: 14px; }
+    .brand img { height: 52px; width: auto; display: block; }
+    .brand-divider { width: 2px; height: 36px; background: var(--mvg-silver); }
+    .brand-title h1 { margin: 0; font-size: 1.15rem; font-weight: 800; letter-spacing: 0.3px; color: var(--mvg-black); }
+    .brand-title small { color: var(--mvg-gray); font-size: 0.82rem; font-weight: 500; }
+    .sync-dot {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--mvg-silver);
+      background: #F9FAFB;
+      color: #374151;
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+    .sync-dot.ok { border-color: #86EFAC; background: #DCFCE7; color: #166534; }
+    .sync-dot.err { border-color: #FCA5A5; background: #FEF2F2; color: var(--mvg-red-dark); }
+    .header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    /* Buttons */
+    button {
+      border: none;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+    button:active { transform: scale(0.97); }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: var(--mvg-red); color: #FFFFFF; box-shadow: 0 2px 6px rgba(217, 0, 0, 0.25); }
+    .btn-primary:hover:not(:disabled) { background: var(--mvg-red-dark); }
+    .btn-dark { background: var(--mvg-black); color: #FFFFFF; }
+    .btn-dark:hover:not(:disabled) { background: #1F2937; }
+    .btn-ok { background: var(--ok); color: #FFFFFF; }
+    .btn-ok:hover:not(:disabled) { opacity: 0.92; }
+    .btn-outline { background: #FFFFFF; border: 1px solid #D1D5DB; color: var(--mvg-black); }
+    .btn-outline:hover:not(:disabled) { background: #F9FAFB; border-color: #9CA3AF; }
+    .btn-outline.has-warning { border-color: var(--warn); background: #FFFBEB; color: #92400E; }
+    .btn-sm { padding: 6px 10px; font-size: 0.82rem; border-radius: 8px; }
+
+    /* Hauptbereich */
+    .container { max-width: 1240px; margin: 22px auto; padding: 0 18px 48px; }
+    .selection-bar {
+      display: none;
+      background: var(--mvg-black);
+      color: #FFFFFF;
+      border-radius: 12px;
+      padding: 10px 16px;
+      margin-bottom: 16px;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+    .selection-bar.active { display: flex; }
+
+    /* Kennzahlen */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .stat-card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 14px 16px;
+      border: 1px solid var(--mvg-silver);
+      border-left: 5px solid var(--mvg-black);
+      box-shadow: 0 1px 4px rgba(0,0,0,0.03);
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease;
+    }
+    .stat-card:hover { transform: translateY(-1px); box-shadow: 0 5px 12px rgba(0,0,0,0.06); }
+    .stat-card.active-filter { border-color: var(--mvg-red); box-shadow: 0 0 0 3px rgba(217, 0, 0, 0.14); }
+    .stat-card.ok { border-left-color: var(--ok); }
+    .stat-card.red { border-left-color: var(--mvg-red); }
+    .stat-card.warn { border-left-color: var(--warn); }
+    .stat-card.elec { border-left-color: var(--elec-blue); }
+    .stat-card.gray { border-left-color: #9CA3AF; }
+    .stat-card .num { font-size: 1.65rem; font-weight: 800; line-height: 1.1; }
+    .stat-card .lbl { font-size: 0.82rem; color: var(--mvg-gray); margin-top: 4px; font-weight: 600; }
+
+    /* Such- und Filterleiste */
+    .toolbar {
+      background: var(--card);
+      border: 1px solid var(--mvg-silver);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 20px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.03);
+    }
+    .toolbar input, .toolbar select {
+      padding: 9px 12px;
+      border: 1px solid #D1D5DB;
+      border-radius: 9px;
+      font-size: 0.92rem;
+      background: #FFFFFF;
+      color: var(--mvg-black);
+    }
+    .toolbar input:focus, .toolbar select:focus {
+      outline: none;
+      border-color: var(--mvg-red);
+      box-shadow: 0 0 0 3px rgba(217, 0, 0, 0.12);
+    }
+    .toolbar input[type="search"] { flex: 1; min-width: 220px; }
+
+    /* Inventar-Karten */
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+    .item-card {
+      background: var(--card);
+      border: 2px solid var(--mvg-silver);
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+      transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease;
+      user-select: none;
+      cursor: pointer;
+    }
+    .item-card:hover { transform: translateY(-2px); box-shadow: 0 8px 18px rgba(0,0,0,0.08); border-color: #CBD5E1; }
+    .item-card.selected { border-color: var(--mvg-red); box-shadow: 0 0 0 3px rgba(217, 0, 0, 0.18); }
+    .item-card.locked { opacity: 0.78; border-style: dashed; background: #F9FAFB; }
+    .item-card.checked-out { border-color: var(--warn); }
+
+    .item-photo {
+      height: 165px;
+      background: linear-gradient(135deg, #F3F4F6, #E5E7EB);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3rem;
+      color: #9CA3AF;
+      position: relative;
+      overflow: hidden;
+    }
+    .item-photo img { width: 100%; height: 100%; object-fit: cover; cursor: zoom-in; }
+    .photo-count-badge {
+      position: absolute;
+      bottom: 8px;
+      right: 8px;
+      background: rgba(17, 24, 39, 0.78);
+      color: #FFFFFF;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 7px;
+      border-radius: 6px;
+    }
+    .select-check {
+      position: absolute;
+      bottom: 8px;
+      left: 8px;
+      background: rgba(255,255,255,0.92);
+      border-radius: 6px;
+      padding: 4px 7px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid #D1D5DB;
+    }
+    .select-check input { width: 15px; height: 15px; cursor: pointer; accent-color: var(--mvg-red); }
+    .id-badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: var(--mvg-black);
+      color: #FFFFFF;
+      font-weight: 700;
       font-size: 0.78rem;
+      padding: 4px 9px;
+      border-radius: 7px;
+      letter-spacing: 0.5px;
+    }
+    .status-badge {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      color: #FFFFFF;
+    }
+    .st-ok { background: var(--ok); }
+    .st-warn { background: var(--warn); }
+    .st-danger { background: var(--mvg-red); }
+    .st-locked { background: #6B7280; }
+
+    .item-body { padding: 14px 16px; flex: 1; display: flex; flex-direction: column; gap: 6px; user-select: text; }
+    .item-title { font-size: 1.08rem; font-weight: 700; margin: 0; color: var(--mvg-black); }
+    .item-cat { display: inline-block; align-self: flex-start; background: #F3F4F6; color: #374151; font-size: 0.76rem; font-weight: 700; padding: 3px 8px; border-radius: 6px; }
+    .item-meta { font-size: 0.86rem; color: #374151; }
+    .checkout-pill {
+      display: inline-block;
+      align-self: flex-start;
+      background: #FEF3C7;
+      border: 1px solid #F59E0B;
+      color: #92400E;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 6px;
+    }
+    .elec-pill { display: inline-block; align-self: flex-start; font-size: 0.76rem; font-weight: 700; padding: 3px 9px; border-radius: 6px; margin-top: 2px; }
+    .elec-ok { background: #DCFCE7; color: #166534; }
+    .elec-due { background: #E0F2FE; color: var(--elec-blue-dark); }
+    .item-actions { padding: 10px 12px; border-top: 1px solid var(--mvg-silver); display: flex; gap: 6px; flex-wrap: wrap; justify-content: space-between; background: #FAFAFA; }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(17, 24, 39, 0.55);
+      backdrop-filter: blur(2px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #FFFFFF;
+      border-radius: 16px;
+      width: 100%;
+      max-width: 680px;
+      max-height: 92vh;
+      overflow-y: auto;
+      padding: 22px;
+      box-shadow: 0 25px 50px rgba(0,0,0,0.25);
+      border-top: 5px solid var(--mvg-red);
+    }
+    .modal h2 { margin: 0 0 16px; font-size: 1.25rem; color: var(--mvg-black); }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 580px) { .form-grid { grid-template-columns: 1fr; } }
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field.full { grid-column: 1 / -1; }
+    .field label { font-size: 0.84rem; font-weight: 600; color: #374151; }
+    .req { color: var(--mvg-red); }
+    .field input, .field select, .field textarea { padding: 9px 11px; border: 1px solid #D1D5DB; border-radius: 9px; font-size: 0.92rem; font-family: inherit; }
+    .field input:disabled, .field textarea:disabled { background: #F3F4F6; color: #6B7280; cursor: not-allowed; }
+    .pin-input { font-size: 1.35rem !important; letter-spacing: 0.45em; text-align: center; font-weight: 700; }
+    .inline-row { display: flex; gap: 6px; }
+    .inline-row select { flex: 1; }
+
+    .checkout-banner {
+      background: #FFFBEB;
+      border: 1px solid #F59E0B;
+      color: #92400E;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      margin-bottom: 12px;
+      display: none;
+    }
+
+    /* QR-Scanner */
+    .qr-video-wrap {
+      position: relative;
+      background: #111827;
+      border-radius: 12px;
+      overflow: hidden;
+      min-height: 220px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #E5E7EB;
+      font-size: 0.88rem;
+      text-align: center;
+      padding: 12px;
+    }
+    .qr-video-wrap video { width: 100%; max-height: 300px; object-fit: cover; display: block; }
+    .qr-status { margin-top: 10px; font-size: 0.84rem; color: var(--mvg-gray); }
+
+    /* Ausleih-Pflichtfelder (nur bei Status "Ausgeliehen") */
+    .loan-box {
+      grid-column: 1 / -1;
+      background: #FFFBEB;
+      border: 1px solid #FCD34D;
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: none;
+    }
+    .loan-box.active { display: block; }
+    .loan-box-title { font-size: 0.86rem; font-weight: 700; color: #92400E; margin-bottom: 10px; }
+    .loan-hint { font-size: 0.78rem; color: #92400E; margin-top: 2px; line-height: 1.35; }
+
+    /* Defekt-/Reparatur-Box (nur bei Status "Defekt / Reparatur") */
+    .defect-box {
+      grid-column: 1 / -1;
+      background: #FEF2F2;
+      border: 1px solid #FCA5A5;
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: none;
+    }
+    .defect-box.active { display: block; }
+    .defect-box-title { font-size: 0.86rem; font-weight: 700; color: var(--mvg-red-dark); margin-bottom: 10px; }
+
+    /* Admin-Menü */
+    .admin-grid { display: flex; flex-direction: column; gap: 10px; }
+    .admin-info {
+      background: #F9FAFB;
+      border: 1px solid var(--mvg-silver);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.84rem;
+      color: #374151;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .admin-timer {
+      background: #FEE2E2;
+      color: var(--mvg-red-dark);
+      font-weight: 700;
       padding: 3px 9px;
       border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--panel);
+      font-size: 0.78rem;
+      white-space: nowrap;
     }
-    .pill.ok { border-color: var(--ok); color: #86efac; }
-    .pill.err { border-color: var(--err); color: #fca5a5; }
-    .actions { display: flex; flex-wrap: wrap; gap: 8px; }
-    button, input, select, textarea {
-      font: inherit;
-      color: var(--text);
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px 11px;
+    .backup-banner {
+      margin-top: 10px;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.84rem;
+      line-height: 1.35;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
     }
-    button { cursor: pointer; font-weight: 600; }
-    button:hover { border-color: var(--accent); }
-    button.primary { background: #0284c7; border-color: #0284c7; }
-    button.danger { background: #7f1d1d; border-color: #ef4444; }
-    button.warn { background: #78350f; border-color: #f59e0b; }
-    button:disabled { opacity: 0.5; cursor: not-allowed; }
-    main { max-width: 1200px; margin: 0 auto; padding: 16px; }
-    .toolbar {
-      display: grid;
-      grid-template-columns: 2fr 1fr 1fr auto;
-      gap: 10px;
-      margin-bottom: 14px;
+    .backup-banner.warn {
+      background: #FFFBEB;
+      border: 1px solid #FCD34D;
+      color: #92400E;
     }
-    @media (max-width: 800px) {
-      .toolbar { grid-template-columns: 1fr; }
+    .backup-banner.ok {
+      background: #DCFCE7;
+      border: 1px solid #86EFAC;
+      color: #166534;
     }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
-      gap: 12px;
+
+    /* Mehrfach-Fotos */
+    .photo-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .photo-gallery { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+    .photo-thumb { position: relative; width: 92px; height: 92px; border-radius: 10px; overflow: hidden; border: 1px solid var(--mvg-silver); background: #F3F4F6; }
+    .photo-thumb img { width: 100%; height: 100%; object-fit: cover; cursor: zoom-in; display: block; }
+    .photo-thumb .remove-btn {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      background: rgba(17, 24, 39, 0.8);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 50%;
+      width: 22px;
+      height: 22px;
+      padding: 0;
+      font-size: 0.78rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
     }
-    .card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
+
+    .modal-footer { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--mvg-silver); }
+
+    /* Historie + Inline-Editor */
+    .history-box { background: #F9FAFB; border: 1px solid var(--mvg-silver); border-radius: 10px; padding: 10px 12px; margin-top: 6px; max-height: 260px; overflow-y: auto; }
+    .history-item { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--mvg-silver); font-size: 0.84rem; }
+    .history-item:last-child { border-bottom: none; }
+    .history-meta { color: var(--mvg-gray); font-size: 0.78rem; margin-bottom: 2px; }
+    .history-edit-panel {
+      width: 100%;
+      background: #FFFFFF;
+      border: 1px solid #CBD5E1;
+      border-radius: 10px;
+      padding: 10px;
       display: flex;
       flex-direction: column;
       gap: 8px;
     }
-    .card-top { display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; }
-    .id-badge { font-family: ui-monospace, monospace; font-size: 0.85rem; color: var(--accent); font-weight: 700; }
-    .muted { color: var(--muted); font-size: 0.88rem; }
-    .thumbs { display: flex; gap: 6px; flex-wrap: wrap; }
-    .thumbs img { width: 64px; height: 64px; object-fit: cover; border-radius: 6px; border: 1px solid var(--border); }
-    .lock-banner {
-      background: rgba(245, 158, 11, 0.16);
-      border: 1px solid var(--warn);
-      color: #fde68a;
+    .history-edit-panel input, .history-edit-panel textarea {
+      width: 100%;
       padding: 8px 10px;
+      border: 1px solid #D1D5DB;
       border-radius: 8px;
       font-size: 0.86rem;
+      font-family: inherit;
     }
-    .card-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; padding-top: 6px; }
-    dialog {
-      width: min(760px, 96vw);
-      background: var(--panel-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 18px;
-    }
-    dialog::backdrop { background: rgba(0, 0, 0, 0.7); }
-    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
-    label { display: flex; flex-direction: column; gap: 4px; font-size: 0.86rem; color: var(--muted); }
-    .history-box {
-      max-height: 190px;
-      overflow: auto;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px;
-      font-size: 0.84rem;
-    }
-    .history-row { display: flex; gap: 6px; margin-bottom: 6px; align-items: center; }
-    .toast {
+    .history-edit-actions { display: flex; justify-content: flex-end; gap: 6px; }
+
+    /* Lightbox */
+    .lightbox { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.92); display: none; align-items: center; justify-content: center; z-index: 200; padding: 18px; }
+    .lightbox.open { display: flex; }
+    .lightbox img { max-width: 96vw; max-height: 88vh; border-radius: 10px; box-shadow: 0 10px 40px rgba(0,0,0,0.6); object-fit: contain; }
+    .lb-btn {
       position: fixed;
-      bottom: 16px;
-      right: 16px;
-      z-index: 50;
-      background: var(--panel-2);
-      border: 1px solid var(--accent);
-      padding: 10px 14px;
-      border-radius: 10px;
-      max-width: 380px;
-      display: none;
+      background: rgba(255,255,255,0.16);
+      color: #FFFFFF;
+      border: 1px solid rgba(255,255,255,0.28);
+      border-radius: 50%;
+      width: 44px;
+      height: 44px;
+      padding: 0;
+      font-size: 1.4rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .lb-btn:hover { background: rgba(255,255,255,0.28); }
+    .lb-close { top: 16px; right: 16px; }
+    .lb-prev { left: 16px; top: 50%; transform: translateY(-50%); }
+    .lb-next { right: 16px; top: 50%; transform: translateY(-50%); }
+    .lb-counter { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); color: #FFFFFF; background: rgba(0,0,0,0.55); padding: 5px 12px; border-radius: 999px; font-size: 0.85rem; font-weight: 600; }
+
+    /* Druckansicht für QR-Etiketten (für PDF-Export & PC-Druck) */
+    #printSheet { display: none; }
+    .label-grid { display: flex; flex-wrap: wrap; gap: 6mm; padding: 6mm; align-content: flex-start; }
+    .qr-label { width: 58mm; border: 0.5pt dashed #333; border-radius: 3mm; padding: 2.5mm; display: flex; align-items: center; gap: 3mm; page-break-inside: avoid; background: #FFFFFF; }
+    .qr-label img { width: 18mm; height: 18mm; flex-shrink: 0; display: block; }
+    .qr-info { overflow: hidden; line-height: 1.2; }
+    .qr-label .l-id { font-weight: 800; font-size: 10pt; color: #D90000; letter-spacing: 0.3px; }
+    .qr-label .l-name { font-weight: 700; font-size: 8pt; color: #111827; margin-top: 1mm; word-break: break-word; }
+    .qr-label .l-org { font-size: 6.5pt; color: #6B7280; margin-top: 1mm; }
+
+    @media print {
+      @page { margin: 8mm; }
+      body > *:not(#printSheet) { display: none !important; }
+      #printSheet { display: block !important; }
+      body { background: #FFFFFF !important; margin: 0 !important; }
     }
   </style>
 </head>
 <body>
-  <header>
-    <div class="brand">
-      <h1>MVG Inventar</h1>
-      <span id="connPill" class="pill">Verbinde…</span>
-      <span id="adminPill" class="pill">Gast</span>
+
+<header>
+  <div class="brand">
+    <img src="logo.jpg" alt="Musikverein Güglingen e.V." onerror="this.style.display='none';" />
+    <div class="brand-divider"></div>
+    <div class="brand-title">
+      <h1>Inventarliste <span class="sync-dot" id="syncBadge">Sync…</span></h1>
+      <small>Vereinshandy · Musikverein Güglingen e.V.</small>
     </div>
-    <div class="actions">
-      <button id="btnNew" class="primary">+ Neuer Artikel</button>
-      <button id="btnRefresh">Aktualisieren</button>
-      <button id="btnExportJson">JSON-Backup</button>
-      <button id="btnExportCsv">CSV</button>
-      <button id="btnImportJson">JSON-Import</button>
-      <input id="fileImportJson" type="file" accept="application/json" hidden />
-      <button id="btnAdmin">⚙️ Admin (PIN)</button>
+  </div>
+  <div class="header-actions">
+    <button class="btn-dark" onclick="openQrScannerModal()">📷 QR-Scan</button>
+    <button class="btn-outline" onclick="syncFromSupabase(true)">🔄 Sync</button>
+    <button class="btn-outline" id="adminBtn" onclick="openAdminModal()">⚙️ Admin (PIN)</button>
+    <button class="btn-outline" onclick="printAllLabels()">📄 Etiketten (PDF)</button>
+    <button class="btn-primary" onclick="openNewModal()">➕ Neues Inventar</button>
+  </div>
+</header>
+
+<div class="container">
+  <div class="selection-bar" id="selectionBar">
+    <span><b id="selectedCount">0</b> Artikel ausgewählt (Tipp: Karte gedrückt halten oder Haken setzen)</span>
+    <div style="display:flex; gap:8px;">
+      <button class="btn-primary btn-sm" onclick="printSelectedLabels()">📄 Ausgewählte (PDF)</button>
+      <button class="btn-outline btn-sm" onclick="clearSelection()">Auswahl aufheben</button>
     </div>
-  </header>
+  </div>
 
-  <main>
-    <div class="toolbar">
-      <input id="searchInput" type="search" placeholder="Suche nach MVG-XXXX, Name, Lagerort, Ausleihe…" />
-      <select id="catFilter"><option value="">Alle Kategorien</option></select>
-      <select id="statusFilter">
-        <option value="">Alle Status</option>
-        <option value="Einsatzbereit">Einsatzbereit</option>
-        <option value="Verliehen">Verliehen</option>
-        <option value="Defekt">Defekt</option>
-        <option value="In Prüfung">In Prüfung</option>
-      </select>
-      <div class="pill" id="countBadge">0 Artikel</div>
+  <div class="stats" id="statsBar"></div>
+
+  <div class="toolbar">
+    <input type="search" id="searchInput" placeholder="🔎 Suchen (Name, Nummer, Lagerort, Ausgeliehen...)" oninput="render()" />
+    <select id="catFilter" onchange="render()"></select>
+    <select id="statusFilter" onchange="onStatusFilterDropdownChange()">
+      <option value="">Alle Status</option>
+      <option value="Einsatzbereit">Einsatzbereit</option>
+      <option value="Ausgeliehen">Ausgeliehen</option>
+      <option value="Defekt / Reparatur">Defekt / Reparatur</option>
+      <option value="Gesperrt">Gesperrt (Archiv)</option>
+    </select>
+  </div>
+
+  <div class="grid" id="itemGrid"></div>
+</div>
+
+<!-- Modal: Offline QR-Scanner (Live-Kamera + Foto-Fallback + Manuell) -->
+<div class="modal-backdrop" id="qrModal" style="z-index:130;">
+  <div class="modal" style="max-width:480px;">
+    <h2>📷 QR-Code scannen</h2>
+    <div class="qr-video-wrap" id="qrVideoWrap">
+      <video id="qrVideo" playsinline muted></video>
+      <div id="qrPlaceholder">Kamera wird geprüft …</div>
     </div>
+    <div class="qr-status" id="qrStatus">Halte den QR-Code vor die Kamera oder nutze den Foto-Scan.</div>
+    <div class="photo-actions" style="margin-top:12px;">
+      <button type="button" class="btn-dark btn-sm" onclick="document.getElementById('qrFileInput').click()">🖼️ QR-Foto scannen</button>
+      <input type="file" id="qrFileInput" accept="image/*" capture="environment" style="display:none;" onchange="handleQrFileScan(event)" />
+    </div>
+    <div class="inline-row" style="margin-top:12px;">
+      <input type="text" id="qrManualInput" placeholder="Oder Nummer eingeben (z. B. MVG-0001)" style="flex:1; padding:9px 11px; border:1px solid #D1D5DB; border-radius:9px;" onkeydown="if(event.key==='Enter'){event.preventDefault();applyScannedQrCode(this.value);}" />
+      <button type="button" class="btn-primary btn-sm" onclick="applyScannedQrCode(document.getElementById('qrManualInput').value)">Öffnen</button>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn-outline" onclick="closeQrScannerModal()">Schließen</button>
+    </div>
+  </div>
+</div>
 
-    <div id="itemsGrid" class="grid"></div>
-  </main>
-
-  <!-- Artikel-Dialog -->
-  <dialog id="itemDialog">
-    <form method="dialog" id="itemForm">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
-        <h2 id="dialogTitle" style="margin:0;font-size:1.15rem;">Artikel</h2>
-        <span id="dialogIdBadge" class="id-badge"></span>
+<!-- Modal: Wiederverwendbare PIN-Abfrage -->
+<div class="modal-backdrop" id="pinModal" style="z-index:140;">
+  <div class="modal" style="max-width:380px;">
+    <h2>🔐 PIN erforderlich</h2>
+    <p id="pinActionText" style="font-size:0.88rem; color:var(--mvg-gray); margin-top:0;"></p>
+    <form onsubmit="submitPinModal(event)">
+      <div class="field">
+        <label for="pinInput">Master-PIN</label>
+        <input
+          type="password"
+          id="pinInput"
+          class="pin-input"
+          inputmode="numeric"
+          pattern="[0-9]*"
+          autocomplete="off"
+          maxlength="8"
+          placeholder="••••"
+          required
+        />
       </div>
-
-      <div id="checkoutBanner" class="lock-banner" style="display:none;margin-bottom:10px;"></div>
-
-      <div class="form-grid">
-        <label>Name *<input id="fName" required /></label>
-        <label>Kategorie *<select id="fCategory"></select></label>
-        <label>Status
-          <select id="fStatus">
-            <option>Einsatzbereit</option>
-            <option>Verliehen</option>
-            <option>Defekt</option>
-            <option>In Prüfung</option>
-          </select>
-        </label>
-        <label>Lagerort<input id="fLocation" placeholder="z. B. Regal B2" /></label>
-        <label>Elektroprüfung
-          <select id="fElec">
-            <option value="nein">nein</option>
-            <option value="ja">ja</option>
-          </select>
-        </label>
-        <label>Prüfdatum<input id="fElecDate" type="date" /></label>
-        <label style="flex-direction:row;align-items:center;gap:8px;padding-top:20px;">
-          <input id="fElecNever" type="checkbox" /> Keine Prüfung nötig
-        </label>
-        <label>Kaufdatum<input id="fBuyDate" type="date" /></label>
-        <label>Gekauft von<input id="fBuyer" /></label>
-        <label>Preis (€)<input id="fPrice" type="number" step="0.01" /></label>
-        <label>Verliehen an<input id="fLentTo" /></label>
-        <label>Ausleihe ab<input id="fLoanStart" type="date" /></label>
-        <label>Rückgabe bis<input id="fReturnDate" type="date" /></label>
-        <label>Defektbeschreibung<input id="fDefectDesc" /></label>
-        <label>Bearbeiter (für Historie)<input id="fActor" placeholder="z. B. Luca" /></label>
-      </div>
-
-      <label style="margin-top:10px;">Kommentar<textarea id="fComment" rows="2"></textarea></label>
-
-      <div style="margin-top:10px;">
-        <label>Fotos hochladen (Bucket: inventar-fotos)
-          <input id="fPhotos" type="file" accept="image/*" multiple />
-        </label>
-        <div id="editThumbs" class="thumbs" style="margin-top:6px;"></div>
-      </div>
-
-      <div style="margin-top:10px;">
-        <div class="muted" style="margin-bottom:4px;">Historie</div>
-        <div id="historyBox" class="history-box"></div>
-      </div>
-
-      <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:14px;">
-        <button type="button" id="btnCancelEdit">Abbrechen</button>
-        <button type="submit" id="btnSaveItem" class="primary">Speichern</button>
+      <div class="modal-footer">
+        <button type="button" class="btn-outline" onclick="cancelPinModal()">Abbrechen</button>
+        <button type="submit" class="btn-primary">Bestätigen</button>
       </div>
     </form>
-  </dialog>
+  </div>
+</div>
 
-  <!-- Admin-Dialog -->
-  <dialog id="adminDialog">
-    <h2 style="margin-top:0;">Admin-Bereich (PIN 1966)</h2>
-    <div id="adminLoginBox">
-      <label>PIN eingeben<input id="pinInput" type="password" inputmode="numeric" maxlength="6" /></label>
-      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px;">
-        <button type="button" id="btnCloseAdmin">Schließen</button>
-        <button type="button" id="btnConfirmPin" class="primary">Freischalten</button>
-      </div>
+<!-- Modal: PIN-geschütztes Admin-Menü (Auto-Lock nach 60 Sekunden) -->
+<div class="modal-backdrop" id="adminModal">
+  <div class="modal" style="max-width:480px;">
+    <h2>⚙️ Admin-Bereich</h2>
+    <div class="admin-info">
+      <span id="adminStorageInfo">Speicherstatus wird ermittelt …</span>
+      <span class="admin-timer" id="adminTimerBadge">Aktiv: 60s</span>
     </div>
-    <div id="adminActionsBox" style="display:none;">
-      <p class="muted">Admin aktiv: Löschen, Sperren/Entsperren, fremde Checkout-Sperren lösen und Voll-Reset sind freigeschaltet.</p>
-      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;">
-        <button type="button" id="btnLogoutAdmin">Admin beenden</button>
-        <button type="button" id="btnResetAll" class="danger">Alle Artikel löschen (Reset)</button>
-        <button type="button" id="btnCloseAdmin2">Schließen</button>
-      </div>
+    <div id="backupStatusBanner"></div>
+    <div class="admin-grid" style="margin-top:12px;">
+      <button type="button" class="btn-dark" onclick="addCategoryPrompt()">➕ Neue Kategorie anlegen</button>
+      <button type="button" class="btn-outline" onclick="exportBackup()">💾 Voll-Backup exportieren (.json)</button>
+      <button type="button" class="btn-outline" onclick="document.getElementById('importInput').click()">📂 Backup laden (.json)</button>
+      <input type="file" id="importInput" accept="application/json,.json" style="display:none;" onchange="importBackup(event)" />
+      <button type="button" class="btn-ok" onclick="exportExcelTextOnly()">📊 Excel-Export (nur Text, .csv)</button>
+      <button type="button" class="btn-primary" style="margin-top:8px;" onclick="resetAllInventory()">🗑️ Alles löschen &amp; Zähler auf 0001</button>
     </div>
-  </dialog>
+    <div class="modal-footer">
+      <button type="button" class="btn-outline" onclick="lockAdminSession()">🔒 Sofort sperren</button>
+      <button type="button" class="btn-outline" onclick="closeModal('adminModal')">Schließen</button>
+    </div>
+  </div>
+</div>
 
-  <div id="toast" class="toast"></div>
-
-  <script>
-    const SUPABASE_URL = "https://fvbwiwgsjeqbqbcefxdm.supabase.co";
-    const SUPABASE_KEY = "sb_publishable_O3CJE6pyM2OHPD6ymQcuCQ_A2WHaKW_";
-    const BUCKET = "inventar-fotos";
-    const ADMIN_PIN = "1966";
-    const CHECKOUT_MINUTES = 5;
-    const LOCAL_BACKUP_KEY = "mvg_inventar_cache_v1";
-
-    const DEVICE_ID = (() => {
-      const k = "mvg_device_id";
-      let v = localStorage.getItem(k);
-      if (!v) {
-        v = "dev-" + Math.random().toString(36).slice(2, 8);
-        localStorage.setItem(k, v);
-      }
-      return v;
-    })();
-
-    let state = {
-      items: [],
-      categories: [],
-      isAdmin: false,
-      editingId: null,
-      editingPhotos: [],
-      editingHistory: [],
-      heartbeatTimer: null
-    };
-
-    const $ = (id) => document.getElementById(id);
-
-    function showToast(msg, isErr = false) {
-      const t = $("toast");
-      t.textContent = msg;
-      t.style.borderColor = isErr ? "var(--err)" : "var(--accent)";
-      t.style.display = "block";
-      clearTimeout(showToast._timer);
-      showToast._timer = setTimeout(() => { t.style.display = "none"; }, 3500);
-    }
-
-    function setConnStatus(ok, text) {
-      const el = $("connPill");
-      el.textContent = text;
-      el.className = "pill " + (ok ? "ok" : "err");
-    }
-
-    function headers(extra = {}) {
-      return {
-        apikey: SUPABASE_KEY,
-        Authorization: "Bearer " + SUPABASE_KEY,
-        "Content-Type": "application/json",
-        ...extra
-      };
-    }
-
-    async function sbRest(path, opts = {}) {
-      const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
-        ...opts,
-        headers: headers(opts.headers || {})
-      });
-      if (!res.ok) {
-        const txt = await res.text();
-        throw new Error(txt || `HTTP ${res.status}`);
-      }
-      if (res.status === 204) return null;
-      const txt = await res.text();
-      return txt ? JSON.parse(txt) : null;
-    }
-
-    async function sbRpc(fnName, body = {}) {
-      const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fnName}`, {
-        method: "POST",
-        headers: headers(),
-        body: JSON.stringify(body)
-      });
-      if (!res.ok) throw new Error(await res.text());
-      return res.json();
-    }
-
-    function isCheckedOutByOther(item) {
-      if (!item.checked_out_by || !item.checked_out_until) return false;
-      const until = new Date(item.checked_out_until).getTime();
-      if (Number.isNaN(until) || until <= Date.now()) return false;
-      return item.checked_out_by !== DEVICE_ID;
-    }
-
-    function isCheckedOutByMe(item) {
-      if (!item.checked_out_by || !item.checked_out_until) return false;
-      return item.checked_out_by === DEVICE_ID && new Date(item.checked_out_until).getTime() > Date.now();
-    }
-
-    async function loadAll() {
-      try {
-        const [cats, items] = await Promise.all([
-          sbRest("categories?select=name&order=name.asc"),
-          sbRest("items?select=*&order=id.asc")
-        ]);
-        state.categories = (cats || []).map((c) => c.name);
-        state.items = items || [];
-        localStorage.setItem(LOCAL_BACKUP_KEY, JSON.stringify({ items: state.items, categories: state.categories, savedAt: new Date().toISOString() }));
-        setConnStatus(true, "Supabase verbunden");
-        renderFilters();
-        renderGrid();
-      } catch (err) {
-        setConnStatus(false, "Offline / Fehler");
-        const cached = localStorage.getItem(LOCAL_BACKUP_KEY);
-        if (cached) {
-          const parsed = JSON.parse(cached);
-          state.items = parsed.items || [];
-          state.categories = parsed.categories || [];
-          renderFilters();
-          renderGrid();
-        }
-        showToast("Sync-Fehler: " + err.message, true);
-      }
-    }
-
-    function renderFilters() {
-      const catFilter = $("catFilter");
-      const fCategory = $("fCategory");
-      const prevFilter = catFilter.value;
-      catFilter.innerHTML = '<option value="">Alle Kategorien</option>' +
-        state.categories.map((c) => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
-      catFilter.value = prevFilter;
-
-      fCategory.innerHTML = state.categories.map((c) => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
-    }
-
-    function esc(s) {
-      return String(s ?? "").replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
-    }
-
-    function renderGrid() {
-      const q = $("searchInput").value.trim().toLowerCase();
-      const cat = $("catFilter").value;
-      const st = $("statusFilter").value;
-
-      const filtered = state.items.filter((it) => {
-        if (cat && it.category !== cat) return false;
-        if (st && it.status !== st) return false;
-        if (!q) return true;
-        const hay = `${it.id} ${it.name} ${it.category} ${it.location || ""} ${it.lent_to || ""} ${it.comment || ""}`.toLowerCase();
-        return hay.includes(q);
-      });
-
-      $("countBadge").textContent = `${filtered.length} / ${state.items.length} Artikel`;
-
-      $("itemsGrid").innerHTML = filtered.map((it) => {
-        const otherLock = isCheckedOutByOther(it);
-        const myLock = isCheckedOutByMe(it);
-        const photos = Array.isArray(it.photos) ? it.photos : [];
-        return `
-          <article class="card">
-            <div class="card-top">
-              <div>
-                <div class="id-badge">${esc(it.id)}</div>
-                <strong>${esc(it.name)}</strong>
-              </div>
-              <span class="pill">${esc(it.status)}</span>
-            </div>
-            <div class="muted">${esc(it.category)} · ${esc(it.location || "kein Lagerort")}</div>
-            ${it.locked ? `<div class="lock-banner">🔒 Gesperrt: ${esc(it.lock_reason || "ohne Grund")}</div>` : ""}
-            ${otherLock ? `<div class="lock-banner">⏳ In Bearbeitung durch ${esc(it.checked_out_by)}</div>` : ""}
-            ${myLock ? `<div class="pill ok">Eigener Checkout aktiv</div>` : ""}
-            ${photos.length ? `<div class="thumbs">${photos.map((u) => `<img src="${esc(u)}" alt="" />`).join("")}</div>` : ""}
-            <div class="card-actions">
-              <button type="button" onclick="openEdit('${esc(it.id)}')">${otherLock && !state.isAdmin ? "Ansehen (gesperrt)" : "Bearbeiten"}</button>
-              ${state.isAdmin ? `
-                <button type="button" class="warn" onclick="toggleItemLock('${esc(it.id)}')">${it.locked ? "Entsperren" : "Sperren"}</button>
-                ${it.checked_out_by ? `<button type="button" class="warn" onclick="forceReleaseCheckout('${esc(it.id)}')">Checkout lösen</button>` : ""}
-                <button type="button" class="danger" onclick="deleteItem('${esc(it.id)}')">Löschen</button>
-              ` : ""}
-            </div>
-          </article>
-        `;
-      }).join("");
-    }
-
-    async function acquireCheckout(id) {
-      const until = new Date(Date.now() + CHECKOUT_MINUTES * 60 * 1000).toISOString();
-      const rows = await sbRest(`items?id=eq.${encodeURIComponent(id)}&select=checked_out_by,checked_out_until`);
-      const current = rows?.[0];
-      if (current && current.checked_out_by && current.checked_out_by !== DEVICE_ID && new Date(current.checked_out_until).getTime() > Date.now()) {
-        if (!state.isAdmin) return false;
-      }
-      await sbRest(`items?id=eq.${encodeURIComponent(id)}`, {
-        method: "PATCH",
-        headers: { Prefer: "return=minimal" },
-        body: JSON.stringify({ checked_out_by: DEVICE_ID, checked_out_until: until })
-      });
-      return true;
-    }
-
-    async function releaseCheckout(id) {
-      if (!id) return;
-      try {
-        await sbRest(`items?id=eq.${encodeURIComponent(id)}`, {
-          method: "PATCH",
-          headers: { Prefer: "return=minimal" },
-          body: JSON.stringify({ checked_out_by: null, checked_out_until: null })
-        });
-      } catch (_) {}
-    }
-
-    window.forceReleaseCheckout = async (id) => {
-      if (!state.isAdmin) return;
-      await releaseCheckout(id);
-      showToast(`Checkout für ${id} gelöst.`);
-      await loadAll();
-    };
-
-    window.toggleItemLock = async (id) => {
-      if (!state.isAdmin) return;
-      const it = state.items.find((x) => x.id === id);
-      if (!it) return;
-      const nextLocked = !it.locked;
-      const reason = nextLocked ? (prompt("Sperrgrund (optional):") || "Manuell gesperrt") : "";
-      await sbRest(`items?id=eq.${encodeURIComponent(id)}`, {
-        method: "PATCH",
-        headers: { Prefer: "return=minimal" },
-        body: JSON.stringify({ locked: nextLocked, lock_reason: reason, lock_by: nextLocked ? "Admin" : "" })
-      });
-      showToast(nextLocked ? `${id} gesperrt.` : `${id} entsperrt.`);
-      await loadAll();
-    };
-
-    window.deleteItem = async (id) => {
-      if (!state.isAdmin) return;
-      if (!confirm(`Artikel ${id} wirklich endgültig löschen?`)) return;
-      await sbRest(`items?id=eq.${encodeURIComponent(id)}`, { method: "DELETE" });
-      showToast(`${id} gelöscht.`);
-      await loadAll();
-    };
-
-    function stopHeartbeat() {
-      clearInterval(state.heartbeatTimer);
-      state.heartbeatTimer = null;
-    }
-
-    function startHeartbeat(id) {
-      stopHeartbeat();
-      state.heartbeatTimer = setInterval(() => {
-        acquireCheckout(id).catch(() => {});
-      }, 60 * 1000);
-    }
-
-    function renderHistoryBox() {
-      const box = $("historyBox");
-      box.innerHTML = (state.editingHistory || []).map((h, idx) => `
-        <div class="history-row">
-          <span class="muted">${esc(h.at || "")}</span>
-          <input value="${esc(h.text || "")}" onchange="updateHistoryRow(${idx}, this.value)" style="flex:1;padding:4px 8px;" />
+<!-- Modal: Artikel anlegen / bearbeiten -->
+<div class="modal-backdrop" id="itemModal">
+  <div class="modal">
+    <h2 id="modalTitle">Neues Inventar anlegen</h2>
+    <div class="checkout-banner" id="checkoutBanner"></div>
+    <form id="itemForm" onsubmit="saveItem(event)">
+      <input type="hidden" id="editId" />
+      <div class="form-grid">
+        <div class="field full">
+          <label>Bezeichnung / Name <span class="req">*</span></label>
+          <input type="text" id="fName" required placeholder="z. B. Crêpes-Gerät Doppelplatte" />
         </div>
-      `).join("") || '<div class="muted">Noch keine Einträge.</div>';
-    }
-
-    window.updateHistoryRow = (idx, val) => {
-      state.editingHistory[idx].text = val;
-    };
-
-    function renderEditThumbs() {
-      $("editThumbs").innerHTML = (state.editingPhotos || []).map((url, idx) => `
-        <div style="position:relative;">
-          <img src="${esc(url)}" alt="" />
-          ${state.isAdmin ? `<button type="button" onclick="removePhoto(${idx})" style="position:absolute;top:0;right:0;padding:1px 5px;font-size:0.75rem;">×</button>` : ""}
+        <div class="field">
+          <label>Kategorie <span class="req">*</span></label>
+          <div class="inline-row">
+            <select id="fCategory" required></select>
+            <button type="button" class="btn-outline btn-sm" title="Neue Kategorie (PIN)" onclick="addCategoryPrompt()">+</button>
+          </div>
         </div>
-      `).join("");
+        <div class="field">
+          <label>Zustand / Status <span class="req">*</span></label>
+          <select id="fStatus" required onchange="onStatusChange()">
+            <option value="Einsatzbereit">Einsatzbereit</option>
+            <option value="Ausgeliehen">Ausgeliehen</option>
+            <option value="Defekt / Reparatur">Defekt / Reparatur</option>
+          </select>
+        </div>
+
+        <!-- Pflichtfelder nur sichtbar, wenn Status "Ausgeliehen" gewählt ist -->
+        <div class="loan-box" id="loanFieldsBox">
+          <div class="loan-box-title">🤝 Ausleihdaten (Pflichtfelder bei Status „Ausgeliehen“)</div>
+          <div class="form-grid">
+            <div class="field full">
+              <label for="fLentTo">Name des Ausleihers <span class="req">*</span></label>
+              <input type="text" id="fLentTo" placeholder="Vor- und Nachname" oninput="syncReturnDateLock()" />
+            </div>
+            <div class="field">
+              <label for="fLoanStart">Beginn Ausleihung <span class="req">*</span></label>
+              <input type="date" id="fLoanStart" onchange="syncReturnDateLock()" />
+            </div>
+            <div class="field">
+              <label for="fReturnDate">Rückgabedatum <span class="req">*</span></label>
+              <input type="date" id="fReturnDate" disabled />
+              <div class="loan-hint" id="returnDateHint">Erst nach Zwischen-Speichern der Ausleihe eintragbar.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Defekt-/Reparatur-Box nur sichtbar, wenn Status "Defekt / Reparatur" gewählt ist -->
+        <div class="defect-box" id="defectFieldsBox">
+          <div class="defect-box-title">🛠️ Defekt- / Reparaturbeschreibung (Pflichtfeld)</div>
+          <div class="field">
+            <label for="fDefectDesc">Was ist defekt oder muss repariert werden? <span class="req">*</span></label>
+            <textarea id="fDefectDesc" rows="2" placeholder="z. B. Heizplatte links ohne Funktion, Kabelbruch am Stecker..."></textarea>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Elektrische Prüfung nötig? <span class="req">*</span></label>
+          <select id="fElec" onchange="toggleElecDate()">
+            <option value="nein">Nein</option>
+            <option value="ja">Ja (DGUV V3)</option>
+          </select>
+        </div>
+        <div class="field" id="elecDateField" style="display:none;">
+          <label>Letzte E-Prüfung am</label>
+          <input type="date" id="fElecDate" />
+          <label style="display:flex; align-items:center; gap:6px; font-weight:500; margin-top:4px; cursor:pointer;">
+            <input type="checkbox" id="fElecNever" onchange="toggleElecNever()" />
+            Noch nie geprüft
+          </label>
+        </div>
+        <div class="field"><label>Lagerort / Kiste</label><input type="text" id="fLocation" placeholder="z. B. Probelokal Schrank B" /></div>
+        <div class="field"><label>Kaufdatum</label><input type="date" id="fBuyDate" /></div>
+        <div class="field"><label>Ersteller / Käufer-Name</label><input type="text" id="fBuyer" placeholder="z. B. Luca / Kassier" /></div>
+        <div class="field"><label>Preis (€)</label><input type="number" step="0.01" id="fPrice" placeholder="0.00" /></div>
+
+        <!-- Kamera (Rückkamera) & Galerie -->
+        <div class="field full">
+          <label>Fotos (optional, mehrere möglich)</label>
+          <div class="photo-actions">
+            <button type="button" class="btn-dark btn-sm" onclick="document.getElementById('fCamera').click()">📷 Foto aufnehmen</button>
+            <button type="button" class="btn-outline btn-sm" onclick="document.getElementById('fPhoto').click()">🖼️ Aus Galerie wählen</button>
+          </div>
+          <input type="file" id="fCamera" accept="image/*" capture="environment" style="display:none;" onchange="handlePhotoSelect(event)" />
+          <input type="file" id="fPhoto" accept="image/*" multiple style="display:none;" onchange="handlePhotoSelect(event)" />
+          <div class="photo-gallery" id="photoGallery"></div>
+        </div>
+
+        <div class="field full"><label>Kommentar</label><textarea id="fComment" rows="2" placeholder="Zubehör, Besonderheiten, Hinweise..."></textarea></div>
+      </div>
+
+      <div id="historySection" style="display:none; margin-top:16px;">
+        <label style="font-size:0.88rem; font-weight:700; color:var(--mvg-black);">📋 Inventar-Historie (alle Änderungen · Bearbeiten/Löschen nur mit PIN)</label>
+        <div class="history-box" id="historyList"></div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn-outline" id="btnForceCheckoutRelease" style="display:none; color:var(--warn);" onclick="forceReleaseCurrentCheckout()">🔓 Checkout lösen (Admin)</button>
+        <button type="button" class="btn-outline" onclick="cancelItemModal()">Abbrechen</button>
+        <button type="submit" class="btn-primary" id="btnSaveItem">💾 Speichern</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal: Pflichtabfrage Bearbeiter beim Ändern bestehender Artikel -->
+<div class="modal-backdrop" id="editorModal" style="z-index:120;">
+  <div class="modal" style="max-width:420px;">
+    <h2>✍️ Bearbeiter angeben</h2>
+    <p style="font-size:0.88rem; color:var(--mvg-gray); margin-top:0;">
+      Bitte trage deinen Namen ein, damit die Änderung in der Inventar-Historie nachvollzogen werden kann.
+    </p>
+    <div class="field">
+      <label>Bearbeiter / Name <span class="req">*</span></label>
+      <input type="text" id="editorNameInput" placeholder="z. B. Luca" onkeydown="if(event.key==='Enter'){event.preventDefault();confirmEditorSave();}" />
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn-outline" onclick="closeModal('editorModal')">Abbrechen</button>
+      <button type="button" class="btn-primary" onclick="confirmEditorSave()">💾 Speichern</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Sperren -->
+<div class="modal-backdrop" id="lockModal">
+  <div class="modal" style="max-width:460px;">
+    <h2>🔒 Inventar sperren (Archiv)</h2>
+    <p style="font-size:0.88rem; color:var(--mvg-gray); margin-top:0;">
+      Gegenstände werden nicht gelöscht, sondern dauerhaft gesperrt. Die Inventarnummer wird niemals doppelt vergeben.
+    </p>
+    <input type="hidden" id="lockId" />
+    <div class="field" style="margin-bottom:10px;"><label>Grund für Sperrung <span class="req">*</span></label><textarea id="lockReason" rows="2" required></textarea></div>
+    <div class="field" style="margin-bottom:10px;"><label>Name der 2. autorisierten Person <span class="req">*</span></label><input type="text" id="lockApprover" required /></div>
+    <div class="field"><label>Freigabe-PIN <span class="req">*</span></label><input type="password" id="lockPin" inputmode="numeric" pattern="[0-9]*" autocomplete="off" /></div>
+    <div class="modal-footer">
+      <button type="button" class="btn-outline" onclick="closeModal('lockModal')">Abbrechen</button>
+      <button type="button" class="btn-primary" onclick="confirmLock()">🔒 Endgültig sperren</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Entsperren -->
+<div class="modal-backdrop" id="unlockModal">
+  <div class="modal" style="max-width:460px;">
+    <h2>🔓 Sperrung aufheben</h2>
+    <p style="font-size:0.88rem; color:var(--mvg-gray); margin-top:0;">
+      Der Artikel wird wieder in die aktive Inventarliste übernommen. Dieser Vorgang wird in der Historie gespeichert.
+    </p>
+    <input type="hidden" id="unlockId" />
+    <div class="field" style="margin-bottom:10px;"><label>Grund / Bemerkung (optional)</label><textarea id="unlockReason" rows="2" placeholder="z. B. Repariert / wiedergefunden"></textarea></div>
+    <div class="field" style="margin-bottom:10px;"><label>Name der autorisierten Person <span class="req">*</span></label><input type="text" id="unlockApprover" required /></div>
+    <div class="field"><label>Freigabe-PIN <span class="req">*</span></label><input type="password" id="unlockPin" inputmode="numeric" pattern="[0-9]*" autocomplete="off" /></div>
+    <div class="modal-footer">
+      <button type="button" class="btn-outline" onclick="closeModal('unlockModal')">Abbrechen</button>
+      <button type="button" class="btn-ok" onclick="confirmUnlock()">🔓 Entsperren</button>
+    </div>
+  </div>
+</div>
+
+<!-- Lightbox Vollbild -->
+<div class="lightbox" id="lightbox" onclick="if(event.target===this) closeLightbox()">
+  <button type="button" class="lb-btn lb-close" onclick="closeLightbox()" aria-label="Schließen">×</button>
+  <button type="button" class="lb-btn lb-prev" id="lbPrev" onclick="shiftLightbox(-1)" aria-label="Vorheriges Bild">‹</button>
+  <img id="lbImg" src="" alt="Vollbild" />
+  <button type="button" class="lb-btn lb-next" id="lbNext" onclick="shiftLightbox(1)" aria-label="Nächstes Bild">›</button>
+  <div class="lb-counter" id="lbCounter"></div>
+</div>
+
+<div id="printSheet"><div class="label-grid" id="labelGrid"></div></div>
+
+<script>
+  // Supabase-Konfiguration
+  const SUPABASE_URL = "https://fvbwiwgsjeqbqbcefxdm.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_O3CJE6pyM2OHPD6ymQcuCQ_A2WHaKW_";
+  const STORAGE_BUCKET = "inventar-fotos";
+  const CHECKOUT_MINUTES = 5;
+
+  // Konfiguration & PIN
+  const MASTER_PIN = "1966";
+  const ADMIN_TIMEOUT_MS = 60 * 1000;
+  const DEFAULT_CATEGORIES = ["Bewirtung", "Kleidung", "Bühne", "Elektrik/Technik", "Werkzeug", "Instrument", "Noten", "Sonstiges"];
+
+  // IndexedDB-Cache (Offline-Fallback)
+  const DB_NAME = "mvg_inventar_db";
+  const DB_STORE = "state";
+  const LEGACY_DATA_KEY = "mvg_inventar_data_v4";
+  const LEGACY_CAT_KEY = "mvg_inventar_categories_v4";
+  const LEGACY_SEQ_KEY = "mvg_inventar_seq_v4";
+
+  const DEVICE_ID = (() => {
+    const k = "mvg_device_label";
+    let v = localStorage.getItem(k);
+    if (!v) {
+      v = "Gerät-" + Math.random().toString(36).slice(2, 6).toUpperCase();
+      localStorage.setItem(k, v);
     }
+    return v;
+  })();
 
-    window.removePhoto = (idx) => {
-      state.editingPhotos.splice(idx, 1);
-      renderEditThumbs();
+  let categories = [...DEFAULT_CATEGORIES];
+  let seq = 3;
+  let items = [];
+  let selectedIds = new Set();
+  let pressTimer = null;
+  let pendingPhotos = [];
+  let pendingEditPayload = null;
+  let pinResolver = null;
+  let lbPhotos = [];
+  let lbIndex = 0;
+
+  let hasUnexportedChanges = false;
+  let lastExportAt = "";
+  let quickStatFilter = "";
+  let activeLoanKey = "";
+  let loanSavedForKey = false;
+  let adminUnlockedUntil = 0;
+  let adminCountdownInterval = null;
+  let editingHistoryState = null;
+
+  // Checkout-Heartbeat
+  let activeCheckoutId = null;
+  let checkoutHeartbeatTimer = null;
+  let supabaseOnline = false;
+
+  // QR-Scanner-Zustand
+  let qrStream = null;
+  let qrRafId = null;
+  let qrDetector = null;
+  let qrCanvas = null;
+
+  function defaultItems() {
+    return [
+      { id: "MVG-0001", name: "Crêpes-Gerät Doppelplatte", category: "Bewirtung", status: "Einsatzbereit", elec: "ja", elecDate: "", elecNever: true, location: "Vereinsraum Schrank A", buyDate: "2021-05-12", buyer: "Kassier MVG", price: 349.00, lentTo: "", loanStart: "", returnDate: "", loanPersisted: false, defectDesc: "", comment: "Inkl. 2 Teigverteiler", photos: [], locked: false, lockReason: "", lockBy: "", checkedOutBy: "", checkedOutUntil: "", history: [{ date: "2026-01-10 10:00", user: "System", text: "Artikel angelegt (MVG-0001)" }] }
+    ];
+  }
+
+  function setSyncBadge(ok, text) {
+    supabaseOnline = ok;
+    const el = document.getElementById("syncBadge");
+    if (!el) return;
+    el.textContent = text;
+    el.className = "sync-dot " + (ok ? "ok" : "err");
+  }
+
+  function sbHeaders(extra = {}) {
+    return {
+      apikey: SUPABASE_KEY,
+      Authorization: "Bearer " + SUPABASE_KEY,
+      "Content-Type": "application/json",
+      ...extra
     };
+  }
 
-    async function openNew() {
-      state.editingId = null;
-      state.editingPhotos = [];
-      state.editingHistory = [];
-      $("dialogTitle").textContent = "Neuer Artikel";
-      $("dialogIdBadge").textContent = "wird vergeben";
-      $("checkoutBanner").style.display = "none";
-      $("btnSaveItem").disabled = false;
-      $("itemForm").reset();
-      $("fCategory").value = state.categories[0] || "Sonstiges";
-      renderEditThumbs();
-      renderHistoryBox();
-      $("itemDialog").showModal();
-    }
+  async function sbRest(path, opts = {}) {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
+      ...opts,
+      headers: sbHeaders(opts.headers || {})
+    });
+    if (!res.ok) throw new Error(await res.text() || `HTTP ${res.status}`);
+    if (res.status === 204) return null;
+    const txt = await res.text();
+    return txt ? JSON.parse(txt) : null;
+  }
 
-    window.openEdit = async (id) => {
-      const it = state.items.find((x) => x.id === id);
-      if (!it) return;
-      state.editingId = id;
-      state.editingPhotos = Array.isArray(it.photos) ? [...it.photos] : [];
-      state.editingHistory = Array.isArray(it.history) ? [...it.history] : [];
+  async function sbRpc(fnName, body = {}) {
+    const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fnName}`, {
+      method: "POST",
+      headers: sbHeaders(),
+      body: JSON.stringify(body)
+    });
+    if (!res.ok) throw new Error(await res.text());
+    return res.json();
+  }
 
-      const ok = await acquireCheckout(id);
-      const readOnly = !ok && !state.isAdmin;
-
-      $("dialogTitle").textContent = readOnly ? "Artikel (schreibgeschützt)" : "Artikel bearbeiten";
-      $("dialogIdBadge").textContent = it.id;
-      $("fName").value = it.name || "";
-      $("fCategory").value = it.category || "Sonstiges";
-      $("fStatus").value = it.status || "Einsatzbereit";
-      $("fLocation").value = it.location || "";
-      $("fElec").value = it.elec || "nein";
-      $("fElecDate").value = it.elec_date || "";
-      $("fElecNever").checked = !!it.elec_never;
-      $("fBuyDate").value = it.buy_date || "";
-      $("fBuyer").value = it.buyer || "";
-      $("fPrice").value = it.price ?? 0;
-      $("fLentTo").value = it.lent_to || "";
-      $("fLoanStart").value = it.loan_start || "";
-      $("fReturnDate").value = it.return_date || "";
-      $("fDefectDesc").value = it.defect_desc || "";
-      $("fComment").value = it.comment || "";
-      $("fPhotos").value = "";
-
-      if (readOnly) {
-        $("checkoutBanner").textContent = `Dieser Artikel wird gerade von ${it.checked_out_by} bearbeitet (Timeout in wenigen Minuten).`;
-        $("checkoutBanner").style.display = "block";
-        $("btnSaveItem").disabled = true;
-      } else {
-        $("checkoutBanner").style.display = "none";
-        $("btnSaveItem").disabled = false;
-        startHeartbeat(id);
-      }
-
-      renderEditThumbs();
-      renderHistoryBox();
-      $("itemDialog").showModal();
+  function itemToRow(it) {
+    return {
+      id: it.id,
+      name: it.name,
+      category: it.category,
+      status: it.status,
+      elec: it.elec || "nein",
+      elec_date: it.elecDate || "",
+      elec_never: Boolean(it.elecNever),
+      location: it.location || "",
+      buy_date: it.buyDate || "",
+      buyer: it.buyer || "",
+      price: Number(it.price || 0),
+      lent_to: it.lentTo || "",
+      loan_start: it.loanStart || "",
+      return_date: it.returnDate || "",
+      loan_persisted: Boolean(it.loanPersisted),
+      defect_desc: it.defectDesc || "",
+      comment: it.comment || "",
+      photos: getPhotos(it),
+      locked: Boolean(it.locked),
+      lock_reason: it.lockReason || "",
+      lock_by: it.lockBy || "",
+      history: Array.isArray(it.history) ? it.history : [],
+      checked_out_by: it.checkedOutBy || null,
+      checked_out_until: it.checkedOutUntil || null,
+      updated_at: new Date().toISOString()
     };
+  }
 
-    async function uploadFiles(files, itemId) {
-      const urls = [];
-      for (const file of files) {
-        const safeName = `${itemId}/${Date.now()}-${Math.random().toString(36).slice(2, 7)}-${file.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
-        const res = await fetch(`${SUPABASE_URL}/storage/v1/object/${BUCKET}/${safeName}`, {
-          method: "POST",
-          headers: {
-            apikey: SUPABASE_KEY,
-            Authorization: "Bearer " + SUPABASE_KEY,
-            "Content-Type": file.type || "application/octet-stream",
-            "x-upsert": "true"
-          },
-          body: file
-        });
-        if (!res.ok) throw new Error("Foto-Upload fehlgeschlagen: " + (await res.text()));
-        urls.push(`${SUPABASE_URL}/storage/v1/object/public/${BUCKET}/${safeName}`);
-      }
-      return urls;
-    }
-
-    $("btnCancelEdit").onclick = async () => {
-      stopHeartbeat();
-      if (state.editingId) await releaseCheckout(state.editingId);
-      $("itemDialog").close();
-      await loadAll();
+  function rowToItem(row) {
+    return {
+      id: row.id,
+      name: row.name,
+      category: row.category,
+      status: row.status || "Einsatzbereit",
+      elec: row.elec || "nein",
+      elecDate: row.elec_date || "",
+      elecNever: Boolean(row.elec_never),
+      location: row.location || "",
+      buyDate: row.buy_date || "",
+      buyer: row.buyer || "",
+      price: Number(row.price || 0),
+      lentTo: row.lent_to || "",
+      loanStart: row.loan_start || "",
+      returnDate: row.return_date || "",
+      loanPersisted: Boolean(row.loan_persisted),
+      defectDesc: row.defect_desc || "",
+      comment: row.comment || "",
+      photos: Array.isArray(row.photos) ? row.photos : [],
+      locked: Boolean(row.locked),
+      lockReason: row.lock_reason || "",
+      lockBy: row.lock_by || "",
+      history: Array.isArray(row.history) ? row.history : [],
+      checkedOutBy: row.checked_out_by || "",
+      checkedOutUntil: row.checked_out_until || ""
     };
+  }
 
-    $("itemForm").onsubmit = async (e) => {
-      e.preventDefault();
-      stopHeartbeat();
-      $("btnSaveItem").disabled = true;
-      try {
-        let itemId = state.editingId;
-        if (!itemId) {
-          itemId = await sbRpc("next_mvg_id");
-        }
-        const files = Array.from($("fPhotos").files || []);
-        const uploaded = files.length ? await uploadFiles(files, itemId) : [];
-        const photos = [...state.editingPhotos, ...uploaded];
+  function dataUrlToBlob(dataUrl) {
+    const [meta, b64] = dataUrl.split(",");
+    const mime = (meta.match(/data:(.*?);base64/) || [])[1] || "image/jpeg";
+    const bin = atob(b64);
+    const arr = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+    return new Blob([arr], { type: mime });
+  }
 
-        const actor = $("fActor").value.trim() || DEVICE_ID;
-        const nowStr = new Date().toLocaleString("de-DE");
-        const history = [
-          ...state.editingHistory,
-          { at: nowStr, text: state.editingId ? `Bearbeitet von ${actor}` : `Angelegt von ${actor}` }
-        ];
-
-        const payload = {
-          id: itemId,
-          name: $("fName").value.trim(),
-          category: $("fCategory").value,
-          status: $("fStatus").value,
-          location: $("fLocation").value.trim(),
-          elec: $("fElec").value,
-          elec_date: $("fElecDate").value,
-          elec_never: $("fElecNever").checked,
-          buy_date: $("fBuyDate").value,
-          buyer: $("fBuyer").value.trim(),
-          price: Number($("fPrice").value || 0),
-          lent_to: $("fLentTo").value.trim(),
-          loan_start: $("fLoanStart").value,
-          return_date: $("fReturnDate").value,
-          defect_desc: $("fDefectDesc").value.trim(),
-          comment: $("fComment").value.trim(),
-          photos,
-          history,
-          checked_out_by: null,
-          checked_out_until: null,
-          updated_at: new Date().toISOString()
-        };
-
-        if (state.editingId) {
-          await sbRest(`items?id=eq.${encodeURIComponent(itemId)}`, {
-            method: "PATCH",
-            headers: { Prefer: "return=minimal" },
-            body: JSON.stringify(payload)
+  async function uploadPendingPhotosToStorage(itemId, photoList) {
+    const out = [];
+    for (const src of photoList) {
+      if (typeof src === "string" && src.startsWith("data:image/")) {
+        try {
+          const blob = dataUrlToBlob(src);
+          const path = `${itemId}/${Date.now()}-${Math.random().toString(36).slice(2, 7)}.jpg`;
+          const res = await fetch(`${SUPABASE_URL}/storage/v1/object/${STORAGE_BUCKET}/${path}`, {
+            method: "POST",
+            headers: {
+              apikey: SUPABASE_KEY,
+              Authorization: "Bearer " + SUPABASE_KEY,
+              "Content-Type": blob.type || "image/jpeg",
+              "x-upsert": "true"
+            },
+            body: blob
           });
-        } else {
+          if (res.ok) {
+            out.push(`${SUPABASE_URL}/storage/v1/object/public/${STORAGE_BUCKET}/${path}`);
+            continue;
+          }
+        } catch {}
+      }
+      out.push(src);
+    }
+    return out;
+  }
+
+  function isCheckedOutByOther(it) {
+    if (!it || !it.checkedOutBy || !it.checkedOutUntil) return false;
+    const t = new Date(it.checkedOutUntil).getTime();
+    if (Number.isNaN(t) || t <= Date.now()) return false;
+    return it.checkedOutBy !== DEVICE_ID;
+  }
+
+  async function acquireCheckoutLock(id) {
+    if (!supabaseOnline) return true;
+    const until = new Date(Date.now() + CHECKOUT_MINUTES * 60 * 1000).toISOString();
+    const rows = await sbRest(`items?id=eq.${encodeURIComponent(id)}&select=checked_out_by,checked_out_until`);
+    const cur = rows?.[0];
+    if (cur && cur.checked_out_by && cur.checked_out_by !== DEVICE_ID && new Date(cur.checked_out_until).getTime() > Date.now()) {
+      return false;
+    }
+    await sbRest(`items?id=eq.${encodeURIComponent(id)}`, {
+      method: "PATCH",
+      headers: { Prefer: "return=minimal" },
+      body: JSON.stringify({ checked_out_by: DEVICE_ID, checked_out_until: until })
+    });
+    return true;
+  }
+
+  async function releaseCheckoutLock(id) {
+    stopCheckoutHeartbeat();
+    if (!id || !supabaseOnline) return;
+    try {
+      await sbRest(`items?id=eq.${encodeURIComponent(id)}`, {
+        method: "PATCH",
+        headers: { Prefer: "return=minimal" },
+        body: JSON.stringify({ checked_out_by: null, checked_out_until: null })
+      });
+    } catch {}
+  }
+
+  function startCheckoutHeartbeat(id) {
+    stopCheckoutHeartbeat();
+    activeCheckoutId = id;
+    checkoutHeartbeatTimer = setInterval(() => {
+      if (activeCheckoutId) acquireCheckoutLock(activeCheckoutId).catch(() => {});
+    }, 60 * 1000);
+  }
+
+  function stopCheckoutHeartbeat() {
+    if (checkoutHeartbeatTimer) { clearInterval(checkoutHeartbeatTimer); checkoutHeartbeatTimer = null; }
+    activeCheckoutId = null;
+  }
+
+  async function syncFromSupabase(showNotice = false) {
+    try {
+      const [catRows, itemRows] = await Promise.all([
+        sbRest("categories?select=name&order=name.asc"),
+        sbRest("items?select=*&order=id.desc")
+      ]);
+      const dbCats = (catRows || []).map(r => r.name);
+      if (dbCats.length) categories = dbCats;
+      items = normalizeItems((itemRows || []).map(rowToItem));
+      const maxNum = items.reduce((m, it) => {
+        const n = parseInt(String(it.id || "").replace(/\D+/g, ""), 10);
+        return Number.isFinite(n) && n > m ? n : m;
+      }, 0);
+      if (maxNum > seq) seq = maxNum;
+      await saveStateToDb({ items, categories, seq, hasUnexportedChanges, lastExportAt });
+      setSyncBadge(true, "Supabase Live");
+      populateCategories();
+      render();
+      if (showNotice) alert(`✅ Synchronisiert (${items.length} Artikel).`);
+    } catch (err) {
+      setSyncBadge(false, "Offline / Cache");
+      if (showNotice) alert("⚠️ Supabase gerade nicht erreichbar – zeige lokalen Cache.");
+    }
+  }
+
+  function openDb() {
+    return new Promise((resolve, reject) => {
+      const req = indexedDB.open(DB_NAME, 1);
+      req.onupgradeneeded = () => req.result.createObjectStore(DB_STORE);
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  async function loadStateFromDb() {
+    const db = await openDb();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(DB_STORE, "readonly");
+      const req = tx.objectStore(DB_STORE).get("main");
+      req.onsuccess = () => resolve(req.result || null);
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  async function saveStateToDb(stateObj) {
+    const db = await openDb();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(DB_STORE, "readwrite");
+      tx.objectStore(DB_STORE).put(stateObj, "main");
+      tx.oncomplete = () => resolve(true);
+      tx.onerror = () => reject(tx.error);
+    });
+  }
+
+  function getPhotos(item) {
+    if (Array.isArray(item.photos)) return item.photos;
+    if (item.photo) return [item.photo];
+    return [];
+  }
+
+  function normalizeItems(rawList) {
+    return (Array.isArray(rawList) ? rawList : []).map(it => {
+      const copy = { ...it };
+      copy.photos = getPhotos(copy);
+      delete copy.photo;
+      copy.loanStart = copy.loanStart || "";
+      copy.loanPersisted = Boolean(copy.loanPersisted || (copy.status === "Ausgeliehen" && copy.returnDate));
+      copy.defectDesc = copy.defectDesc || "";
+      copy.checkedOutBy = copy.checkedOutBy || "";
+      copy.checkedOutUntil = copy.checkedOutUntil || "";
+      copy.history = Array.isArray(copy.history) ? copy.history : [];
+      return copy;
+    });
+  }
+
+  async function persist(markDirty = true, syncItem = null, deletedId = null) {
+    if (markDirty) hasUnexportedChanges = true;
+    try {
+      await saveStateToDb({ items, categories, seq, hasUnexportedChanges, lastExportAt });
+      updateAdminButtonLabel();
+      renderBackupStatusBanner();
+    } catch {
+      alert("❌ Speichern im lokalen Cache fehlgeschlagen.");
+    }
+
+    if (supabaseOnline) {
+      try {
+        if (deletedId) {
+          await sbRest(`items?id=eq.${encodeURIComponent(deletedId)}`, { method: "DELETE" });
+        } else if (syncItem) {
           await sbRest("items", {
             method: "POST",
-            headers: { Prefer: "return=minimal" },
-            body: JSON.stringify(payload)
+            headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
+            body: JSON.stringify(itemToRow(syncItem))
           });
         }
-
-        $("itemDialog").close();
-        showToast(`${itemId} gespeichert.`);
-        await loadAll();
+        setSyncBadge(true, "Supabase Live");
       } catch (err) {
-        $("btnSaveItem").disabled = false;
-        showToast(err.message, true);
+        setSyncBadge(false, "Sync-Fehler");
+        alert("⚠️ Lokal gespeichert, aber Supabase-Sync fehlgeschlagen: " + err.message);
       }
-    };
+    }
+    return true;
+  }
 
-    // Admin
-    $("btnAdmin").onclick = () => {
-      $("adminLoginBox").style.display = state.isAdmin ? "none" : "block";
-      $("adminActionsBox").style.display = state.isAdmin ? "block" : "none";
-      $("pinInput").value = "";
-      $("adminDialog").showModal();
-    };
-    $("btnConfirmPin").onclick = () => {
-      if ($("pinInput").value === ADMIN_PIN) {
-        state.isAdmin = true;
-        $("adminPill").textContent = "Admin aktiv";
-        $("adminPill").className = "pill ok";
-        $("adminLoginBox").style.display = "none";
-        $("adminActionsBox").style.display = "block";
-        renderGrid();
-        showToast("Admin-Modus freigeschaltet.");
-      } else {
-        showToast("Falscher PIN.", true);
+  function renderBackupStatusBanner() {
+    const el = document.getElementById("backupStatusBanner");
+    if (!el) return;
+    if (hasUnexportedChanges) {
+      el.innerHTML = `<div class="backup-banner warn"><b>⚠️ Ungesicherte Änderungen vorhanden!</b><span>Seit dem letzten JSON-Export (${lastExportAt || "bisher noch keiner"}) wurden Daten geändert.</span></div>`;
+    } else {
+      el.innerHTML = `<div class="backup-banner ok"><b>✅ Backup ist aktuell</b><span>Letzter JSON-Export: ${lastExportAt || "gerade geladen"}.</span></div>`;
+    }
+  }
+
+  function todayIso() { return new Date().toISOString().slice(0, 10); }
+  function nowStamp() {
+    const d = new Date();
+    const pad = n => String(n).padStart(2, "0");
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  }
+  function addLog(item, user, text) {
+    if (!Array.isArray(item.history)) item.history = [];
+    item.history.unshift({ date: nowStamp(), user: user || "Unbekannt", text });
+  }
+
+  // Offline QR-Scanner
+  async function openQrScannerModal() {
+    document.getElementById("qrManualInput").value = "";
+    document.getElementById("qrFileInput").value = "";
+    document.getElementById("qrModal").classList.add("open");
+    await startLiveQrCamera();
+  }
+
+  async function startLiveQrCamera() {
+    const video = document.getElementById("qrVideo");
+    const placeholder = document.getElementById("qrPlaceholder");
+    const status = document.getElementById("qrStatus");
+    stopLiveQrCamera();
+
+    if (!("BarcodeDetector" in window)) {
+      video.style.display = "none"; placeholder.style.display = "block";
+      placeholder.textContent = "Live-Scanner auf diesem Gerät nicht verfügbar – nutze „QR-Foto scannen“ oder die Nummern-Suche.";
+      status.textContent = "Tipp: Foto vom Etikett aufnehmen oder MVG-Nummer eingeben.";
+      return;
+    }
+
+    try { qrDetector = new BarcodeDetector({ formats: ["qr_code"] }); } catch { qrDetector = null; }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      video.style.display = "none"; placeholder.style.display = "block";
+      placeholder.textContent = "Kamera-Zugriff blockiert – nutze „QR-Foto scannen“.";
+      return;
+    }
+
+    try {
+      qrStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } }, audio: false });
+      video.srcObject = qrStream; video.style.display = "block"; placeholder.style.display = "none";
+      await video.play();
+      status.textContent = "Kamera aktiv – QR-Code ausrichten …";
+      scanQrFrameLoop();
+    } catch {
+      video.style.display = "none"; placeholder.style.display = "block";
+      placeholder.textContent = "Kamera nicht freigegeben – nutze „QR-Foto scannen“ oder die Nummern-Suche.";
+      status.textContent = "Kein Live-Stream möglich.";
+    }
+  }
+
+  async function scanQrFrameLoop() {
+    const video = document.getElementById("qrVideo");
+    if (!qrStream || !qrDetector || video.readyState < 2) { qrRafId = requestAnimationFrame(scanQrFrameLoop); return; }
+    try {
+      const codes = await qrDetector.detect(video);
+      if (codes && codes.length && codes[0].rawValue) { applyScannedQrCode(codes[0].rawValue); return; }
+    } catch {}
+    qrRafId = requestAnimationFrame(scanQrFrameLoop);
+  }
+
+  function stopLiveQrCamera() {
+    if (qrRafId) { cancelAnimationFrame(qrRafId); qrRafId = null; }
+    if (qrStream) { qrStream.getTracks().forEach(t => t.stop()); qrStream = null; }
+    const video = document.getElementById("qrVideo");
+    if (video) video.srcObject = null;
+  }
+
+  function closeQrScannerModal() { stopLiveQrCamera(); closeModal("qrModal"); }
+
+  async function handleQrFileScan(event) {
+    const file = event.target.files && event.target.files[0];
+    if (!file) return;
+    const status = document.getElementById("qrStatus");
+    status.textContent = "Analysiere Foto …";
+    try {
+      const bitmap = await createImageBitmap(file);
+      if ("BarcodeDetector" in window) {
+        const det = new BarcodeDetector({ formats: ["qr_code"] });
+        const codes = await det.detect(bitmap);
+        if (codes && codes.length && codes[0].rawValue) { applyScannedQrCode(codes[0].rawValue); event.target.value = ""; return; }
       }
-    };
-    $("btnLogoutAdmin").onclick = () => {
-      state.isAdmin = false;
-      $("adminPill").textContent = "Gast";
-      $("adminPill").className = "pill";
-      $("adminDialog").close();
-      renderGrid();
-    };
-    $("btnCloseAdmin").onclick = () => $("adminDialog").close();
-    $("btnCloseAdmin2").onclick = () => $("adminDialog").close();
+      if (!qrCanvas) qrCanvas = document.createElement("canvas");
+      qrCanvas.width = bitmap.width; qrCanvas.height = bitmap.height;
+      qrCanvas.getContext("2d").drawImage(bitmap, 0, 0);
+      status.textContent = "QR-Code im Foto nicht erkannt – bitte näher/schärfer fotografieren oder Nummer eingeben.";
+    } catch {
+      status.textContent = "Foto konnte nicht gelesen werden – bitte Nummer eingeben.";
+    }
+    event.target.value = "";
+  }
 
-    $("btnResetAll").onclick = async () => {
-      if (!state.isAdmin) return;
-      if (!confirm("Wirklich ALLE Artikel in Supabase löschen?")) return;
-      await sbRest("items?id=neq.__none__", { method: "DELETE" });
-      $("adminDialog").close();
-      showToast("Alle Artikel gelöscht.");
-      await loadAll();
-    };
+  function applyScannedQrCode(rawValue) {
+    const trimmed = String(rawValue || "").trim();
+    if (!trimmed) return;
+    const match = trimmed.match(/MVG-\d+/i);
+    const id = match ? match[0].toUpperCase() : trimmed.toUpperCase();
+    const found = items.find(i => i.id.toUpperCase() === id);
+    closeQrScannerModal();
+    document.getElementById("searchInput").value = id;
+    render();
+    if (found) openEditModal(found.id);
+    else alert(`QR-Code gelesen (${trimmed}), aber kein passender Artikel in der Liste gefunden.`);
+  }
 
-    // Export / Import
-    $("btnExportJson").onclick = () => {
-      const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), items: state.items }, null, 2)], { type: "application/json" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = `mvg-inventar-${new Date().toISOString().slice(0, 10)}.json`;
-      a.click();
-    };
+  // Fotos verkleinern
+  function compressImageFile(file, maxSide = 1280, quality = 0.72) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const img = new Image();
+        img.onload = () => {
+          let { width, height } = img;
+          if (width > maxSide || height > maxSide) {
+            if (width >= height) { height = Math.round((height * maxSide) / width); width = maxSide; }
+            else { width = Math.round((width * maxSide) / height); height = maxSide; }
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = width; canvas.height = height;
+          canvas.getContext("2d").drawImage(img, 0, 0, width, height);
+          resolve(canvas.toDataURL("image/jpeg", quality));
+        };
+        img.onerror = reject; img.src = ev.target.result;
+      };
+      reader.onerror = reject; reader.readAsDataURL(file);
+    });
+  }
 
-    $("btnExportCsv").onclick = () => {
-      const cols = ["id", "name", "category", "status", "location", "elec", "lent_to", "price"];
-      const lines = [cols.join(";")].concat(
-        state.items.map((r) => cols.map((c) => `"${String(r[c] ?? "").replace(/"/g, '""')}"`).join(";"))
-      );
-      const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = `mvg-inventar-${new Date().toISOString().slice(0, 10)}.csv`;
-      a.click();
-    };
+  function handlePhotoSelect(event) {
+    const files = Array.from(event.target.files || []);
+    if (!files.length) return;
+    Promise.all(files.map(f => compressImageFile(f))).then(compressedList => { pendingPhotos.push(...compressedList); renderPhotoGallery(); }).catch(() => alert("❌ Foto konnte nicht verarbeitet werden."));
+    event.target.value = "";
+  }
 
-    $("btnImportJson").onclick = () => $("fileImportJson").click();
-    $("fileImportJson").onchange = async (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
+  function renderPhotoGallery() {
+    const gal = document.getElementById("photoGallery");
+    gal.innerHTML = pendingPhotos.map((src, idx) => `
+      <div class="photo-thumb">
+        <img src="${src}" alt="Foto ${idx + 1}" onclick="openLightboxArray(pendingPhotos, ${idx})" />
+        <button type="button" class="remove-btn" onclick="removePendingPhoto(${idx})" title="Foto entfernen">×</button>
+      </div>
+    `).join("");
+  }
+  function removePendingPhoto(idx) { pendingPhotos.splice(idx, 1); renderPhotoGallery(); }
+
+  // Lightbox
+  function openLightbox(itemId, idx = 0) { const it = items.find(x => x.id === itemId); if (!it) return; const list = getPhotos(it); if (list.length) openLightboxArray(list, idx); }
+  function openLightboxArray(list, idx = 0) { lbPhotos = list; lbIndex = idx; updateLightbox(); document.getElementById("lightbox").classList.add("open"); }
+  function updateLightbox() {
+    document.getElementById("lbImg").src = lbPhotos[lbIndex];
+    const multi = lbPhotos.length > 1;
+    document.getElementById("lbPrev").style.display = multi ? "flex" : "none";
+    document.getElementById("lbNext").style.display = multi ? "flex" : "none";
+    document.getElementById("lbCounter").style.display = multi ? "block" : "none";
+    document.getElementById("lbCounter").textContent = `${lbIndex + 1} / ${lbPhotos.length}`;
+  }
+  function shiftLightbox(delta) { lbIndex = (lbIndex + delta + lbPhotos.length) % lbPhotos.length; updateLightbox(); }
+  function closeLightbox() { document.getElementById("lightbox").classList.remove("open"); }
+  document.addEventListener("keydown", e => {
+    if (!document.getElementById("lightbox").classList.contains("open")) return;
+    if (e.key === "Escape") closeLightbox();
+    if (e.key === "ArrowLeft") shiftLightbox(-1);
+    if (e.key === "ArrowRight") shiftLightbox(1);
+  });
+
+  // PIN-Modal
+  function askPin(actionText) {
+    return new Promise(resolve => {
+      pinResolver = resolve;
+      document.getElementById("pinActionText").textContent = `Aktion: ${actionText}`;
+      const inp = document.getElementById("pinInput");
+      inp.value = ""; document.getElementById("pinModal").classList.add("open");
+      setTimeout(() => inp.focus(), 60);
+    });
+  }
+  function finishPinModal(result) {
+    const inp = document.getElementById("pinInput");
+    inp.blur(); inp.value = "";
+    document.getElementById("pinModal").classList.remove("open");
+    if (pinResolver) { const resolve = pinResolver; pinResolver = null; resolve(result); }
+  }
+  function submitPinModal(e) {
+    e.preventDefault();
+    const entered = document.getElementById("pinInput").value.trim();
+    if (entered !== MASTER_PIN) { alert("❌ Falsche PIN!"); const inp = document.getElementById("pinInput"); inp.value = ""; inp.focus(); return; }
+    finishPinModal(true);
+  }
+  function cancelPinModal() { finishPinModal(false); }
+
+  // Admin-Session
+  function isAdminSessionActive() { return Date.now() < adminUnlockedUntil; }
+  function updateAdminButtonLabel() {
+    const btn = document.getElementById("adminBtn");
+    if (!btn) return;
+    btn.classList.toggle("has-warning", hasUnexportedChanges);
+    const suffix = hasUnexportedChanges ? " • !" : "";
+    if (!isAdminSessionActive()) { btn.textContent = `⚙️ Admin (PIN)${suffix}`; return; }
+    const leftSec = Math.max(0, Math.ceil((adminUnlockedUntil - Date.now()) / 1000));
+    btn.textContent = `⚙️ Admin (${leftSec}s)${suffix}`;
+  }
+  function updateAdminModalTimer() {
+    const badge = document.getElementById("adminTimerBadge");
+    if (!badge) return;
+    const leftSec = Math.max(0, Math.ceil((adminUnlockedUntil - Date.now()) / 1000));
+    badge.textContent = `Aktiv: ${leftSec}s`;
+  }
+  function lockAdminSession() {
+    adminUnlockedUntil = 0;
+    if (adminCountdownInterval) { clearInterval(adminCountdownInterval); adminCountdownInterval = null; }
+    closeModal("adminModal");
+    updateAdminButtonLabel();
+    render();
+  }
+  function startAdminCountdown() {
+    if (adminCountdownInterval) clearInterval(adminCountdownInterval);
+    updateAdminButtonLabel(); updateAdminModalTimer();
+    adminCountdownInterval = setInterval(() => {
+      if (!isAdminSessionActive()) { lockAdminSession(); return; }
+      updateAdminButtonLabel(); updateAdminModalTimer();
+    }, 500);
+  }
+  async function ensureAdminUnlocked(reasonText) {
+    if (isAdminSessionActive()) return true;
+    const ok = await askPin(reasonText);
+    if (!ok) return false;
+    adminUnlockedUntil = Date.now() + ADMIN_TIMEOUT_MS;
+    startAdminCountdown();
+    render();
+    return true;
+  }
+
+  async function openAdminModal() {
+    if (!(await ensureAdminUnlocked("Admin-Bereich"))) return;
+    let infoText = `Speicher: ${supabaseOnline ? "Supabase + Cache" : "IndexedDB"} (${items.length} Artikel)`;
+    document.getElementById("adminStorageInfo").textContent = infoText;
+    renderBackupStatusBanner();
+    updateAdminModalTimer();
+    document.getElementById("adminModal").classList.add("open");
+  }
+
+  // Backup & CSV
+  async function exportBackup() {
+    const payload = { version: 14, exportedAt: new Date().toISOString(), seq, categories, items };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = `mvg-inventar-${todayIso()}.json`; a.click();
+    URL.revokeObjectURL(url);
+    hasUnexportedChanges = false;
+    lastExportAt = nowStamp();
+    await persist(false);
+  }
+
+  function importBackup(event) {
+    const file = event.target.files && event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = async (e) => {
       try {
-        const data = JSON.parse(await file.text());
-        const list = Array.isArray(data) ? data : (data.items || []);
-        if (!list.length) throw new Error("Keine Artikel in der JSON-Datei gefunden.");
-        await sbRest("items", {
-          method: "POST",
-          headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
-          body: JSON.stringify(list)
-        });
-        showToast(`${list.length} Artikel importiert/aktualisiert.`);
-        await loadAll();
+        const data = JSON.parse(e.target.result);
+        if (!data || !Array.isArray(data.items)) throw new Error("Ungültiges Format");
+        items = normalizeItems(data.items);
+        categories = Array.isArray(data.categories) ? data.categories : [...DEFAULT_CATEGORIES];
+        seq = Number.isFinite(data.seq) ? data.seq : items.length;
+        hasUnexportedChanges = false;
+        lastExportAt = nowStamp();
+        selectedIds.clear();
+        await saveStateToDb({ items, categories, seq, hasUnexportedChanges, lastExportAt });
+        if (supabaseOnline && items.length) {
+          await sbRest("items", {
+            method: "POST",
+            headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
+            body: JSON.stringify(items.map(itemToRow))
+          });
+        }
+        populateCategories(); updateSelectionBar(); render();
+        alert(`✅ Backup geladen (${items.length} Einträge).`);
       } catch (err) {
-        showToast("Import-Fehler: " + err.message, true);
-      } finally {
-        e.target.value = "";
+        alert(`❌ Konnte JSON-Datei nicht laden: ${err.message || "Ungültiges Format"}`);
       }
+      event.target.value = "";
     };
+    reader.readAsText(file);
+  }
 
-    $("btnNew").onclick = openNew;
-    $("btnRefresh").onclick = loadAll;
-    $("searchInput").oninput = renderGrid;
-    $("catFilter").onchange = renderGrid;
-    $("statusFilter").onchange = renderGrid;
+  function exportExcelTextOnly() {
+    const headers = [
+      "Nummer", "Bezeichnung", "Kategorie", "Status", "Defekt/Reparatur", "Lagerort",
+      "E-Pruefung", "Letzte E-Pruefung", "Kaufdatum", "Kaeufer", "Preis EUR",
+      "Ausgeliehen an", "Beginn Ausleihe", "Rueckgabe", "Gesperrt", "Sperrgrund", "Kommentar", "Letzte Historie"
+    ];
+    const esc = (v) => `"${String(v ?? "").replace(/"/g, '""').replace(/\r?\n/g, " ")}"`;
+    const rows = items.map(it => {
+      const lastHist = Array.isArray(it.history) && it.history.length ? `${it.history[0].date} (${it.history[0].user || "-"}): ${it.history[0].text}` : "";
+      const elecDate = it.elec !== "ja" ? "-" : (it.elecNever ? "Noch nie geprueft" : (it.elecDate || "-"));
+      return [
+        it.id, it.name, it.category, it.status, it.defectDesc, it.location,
+        it.elec, elecDate, it.buyDate, it.buyer, Number(it.price || 0).toFixed(2).replace(".", ","),
+        it.lentTo, it.loanStart, it.returnDate, it.locked ? "Ja" : "Nein", it.lockReason, it.comment, lastHist
+      ].map(esc).join(";");
+    });
+    const csv = "\uFEFF" + [headers.map(esc).join(";"), ...rows].join("\r\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = `mvg-inventar-text-${todayIso()}.csv`; a.click();
+    URL.revokeObjectURL(url);
+  }
 
-    window.addEventListener("beforeunload", () => {
-      if (state.editingId) {
-        navigator.sendBeacon?.(`${SUPABASE_URL}/rest/v1/items?id=eq.${encodeURIComponent(state.editingId)}`, new Blob([JSON.stringify({ checked_out_by: null, checked_out_until: null })], { type: "application/json" }));
-      }
+  async function deleteItemPrompt(id) {
+    if (!(await ensureAdminUnlocked(`Artikel ${id} endgültig löschen`))) return;
+    const it = items.find(x => x.id === id);
+    if (!it) return;
+    if (!confirm(`„${it.name}“ (${it.id}) wirklich endgültig aus der Liste löschen?`)) return;
+    items = items.filter(x => x.id !== id);
+    selectedIds.delete(id);
+    await persist(true, null, id);
+    updateSelectionBar();
+    render();
+  }
+
+  async function resetAllInventory() {
+    if (!(await ensureAdminUnlocked("Alle Inventare löschen & Zähler auf 0001"))) return;
+    const check = prompt(
+      "Achtung: Es werden ALLE Inventar-Einträge gelöscht und der Zähler auf 0 gesetzt (nächste Nummer: MVG-0001).\n" +
+      "Tippe zur Bestätigung LÖSCHEN ein:"
+    );
+    if (check !== "LÖSCHEN") return;
+    items = []; seq = 0; selectedIds.clear(); hasUnexportedChanges = false; lastExportAt = nowStamp();
+    localStorage.setItem("mvg_inventory_reset_done", "1");
+    await saveStateToDb({ items, categories, seq, hasUnexportedChanges, lastExportAt });
+    if (supabaseOnline) {
+      await sbRest("items?id=neq.__none__", { method: "DELETE" });
+    }
+    updateSelectionBar(); updateAdminButtonLabel(); renderBackupStatusBanner(); closeModal("adminModal"); render();
+    alert("✅ Alles gelöscht. Der nächste neue Artikel bekommt automatisch die Nummer MVG-0001.");
+  }
+
+  async function nextId() {
+    if (supabaseOnline) {
+      try {
+        const rpcId = await sbRpc("next_mvg_id");
+        if (typeof rpcId === "string" && rpcId.startsWith("MVG-")) {
+          const n = parseInt(rpcId.replace(/\D+/g, ""), 10);
+          if (Number.isFinite(n) && n > seq) seq = n;
+          return rpcId;
+        }
+      } catch {}
+    }
+    seq += 1;
+    await saveStateToDb({ items, categories, seq, hasUnexportedChanges, lastExportAt });
+    return "MVG-" + String(seq).padStart(4, "0");
+  }
+
+  function populateCategories() {
+    const filter = document.getElementById("catFilter");
+    const formSel = document.getElementById("fCategory");
+    const prevFilter = filter.value;
+    filter.innerHTML = `<option value="">Alle Kategorien</option>` + categories.map(c => `<option value="${c}">${c}</option>`).join("");
+    filter.value = prevFilter;
+    formSel.innerHTML = categories.map(c => `<option value="${c}">${c}</option>`).join("");
+  }
+
+  async function addCategoryPrompt() {
+    if (!(await ensureAdminUnlocked("Neue Kategorie anlegen"))) return;
+    const name = prompt("Name der neuen Kategorie:");
+    if (!name || !name.trim()) return;
+    const clean = name.trim();
+    if (categories.includes(clean)) return alert("Diese Kategorie existiert bereits.");
+    categories.push(clean);
+    await saveStateToDb({ items, categories, seq, hasUnexportedChanges, lastExportAt });
+    if (supabaseOnline) {
+      try { await sbRest("categories", { method: "POST", headers: { Prefer: "resolution=ignore-duplicates,return=minimal" }, body: JSON.stringify({ name: clean }) }); } catch {}
+    }
+    populateCategories(); document.getElementById("fCategory").value = clean; render();
+  }
+
+  function isElecDue(dateStr) { if (!dateStr) return true; const d = new Date(dateStr); const next = new Date(d.getFullYear() + 1, d.getMonth(), d.getDate()); return new Date() > next; }
+  function isItemElecDue(i) { return !i.locked && i.elec === "ja" && (i.elecNever || !i.elecDate || isElecDue(i.elecDate)); }
+
+  function toggleSelect(id, forceState) { if (forceState === true) selectedIds.add(id); else if (forceState === false) selectedIds.delete(id); else selectedIds.has(id) ? selectedIds.delete(id) : selectedIds.add(id); updateSelectionBar(); render(); }
+  function clearSelection() { selectedIds.clear(); updateSelectionBar(); render(); }
+  function updateSelectionBar() { const bar = document.getElementById("selectionBar"); document.getElementById("selectedCount").textContent = selectedIds.size; bar.classList.toggle("active", selectedIds.size > 0); }
+  function startLongPress(id) { clearTimeout(pressTimer); pressTimer = setTimeout(() => toggleSelect(id, true), 550); }
+  function cancelLongPress() { clearTimeout(pressTimer); }
+
+  function applyStatFilter(mode) {
+    quickStatFilter = quickStatFilter === mode ? "" : mode;
+    const sel = document.getElementById("statusFilter");
+    if (["Einsatzbereit", "Ausgeliehen", "Defekt / Reparatur", "Gesperrt"].includes(quickStatFilter)) sel.value = quickStatFilter;
+    else sel.value = "";
+    render();
+  }
+  function onStatusFilterDropdownChange() { quickStatFilter = document.getElementById("statusFilter").value; render(); }
+
+  function renderStats() {
+    const active = items.filter(i => !i.locked);
+    const ready = active.filter(i => i.status === "Einsatzbereit").length;
+    const lent = active.filter(i => i.status === "Ausgeliehen" || i.lentTo).length;
+    const defect = active.filter(i => i.status === "Defekt / Reparatur").length;
+    const elecDue = active.filter(isItemElecDue).length;
+    const locked = items.filter(i => i.locked).length;
+    const cards = [
+      { key: "active", cls: "", num: active.length, color: "var(--mvg-black)", lbl: "Aktive Artikel" },
+      { key: "Einsatzbereit", cls: "ok", num: ready, color: "var(--ok)", lbl: "Einsatzbereit" },
+      { key: "Ausgeliehen", cls: "warn", num: lent, color: "var(--warn)", lbl: "Ausgeliehen" },
+      { key: "Defekt / Reparatur", cls: "red", num: defect, color: defect ? "var(--mvg-red)" : "var(--mvg-black)", lbl: "Defekt/Reparatur" },
+      { key: "elec_due", cls: "elec", num: elecDue, color: elecDue ? "var(--elec-blue-dark)" : "var(--ok)", lbl: "E-Prüfung fällig" },
+      { key: "Gesperrt", cls: "gray", num: locked, color: "var(--mvg-gray)", lbl: "Gesperrt (Archiv)" }
+    ];
+    document.getElementById("statsBar").innerHTML = cards.map(c => `
+      <div class="stat-card ${c.cls} ${quickStatFilter === c.key ? 'active-filter' : ''}" onclick="applyStatFilter('${c.key}')">
+        <div class="num" style="color:${c.color}">${c.num}</div>
+        <div class="lbl">${c.lbl}</div>
+      </div>
+    `).join("");
+  }
+
+  function escapeHtml(str) {
+    return String(str ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
+  function render() {
+    renderStats();
+    const isAdmin = isAdminSessionActive();
+    const q = document.getElementById("searchInput").value.toLowerCase();
+    const cf = document.getElementById("catFilter").value;
+    const mode = quickStatFilter || document.getElementById("statusFilter").value;
+
+    const filtered = items.filter(i => {
+      const hay = `${i.id} ${i.name} ${i.category} ${i.location} ${i.lentTo} ${i.defectDesc} ${i.comment}`.toLowerCase();
+      if (q && !hay.includes(q)) return false;
+      if (cf && i.category !== cf) return false;
+      if (mode === "active" && i.locked) return false;
+      if (mode === "elec_due" && !isItemElecDue(i)) return false;
+      if (mode === "Gesperrt" && !i.locked) return false;
+      if (mode && !["active", "elec_due", "Gesperrt"].includes(mode) && (i.locked || i.status !== mode)) return false;
+      return true;
     });
 
-    loadAll();
-  </script>
+    const grid = document.getElementById("itemGrid");
+    if (!filtered.length) { grid.innerHTML = `<p style="color:var(--mvg-gray);">Keine Einträge gefunden.</p>`; return; }
+    grid.innerHTML = filtered.map(i => {
+      const isSelected = selectedIds.has(i.id);
+      const otherLock = isCheckedOutByOther(i);
+      const photos = getPhotos(i);
+      let badgeCls = "st-ok", badgeTxt = i.status;
+      if (i.locked) { badgeCls = "st-locked"; badgeTxt = "Gesperrt"; }
+      else if (i.status === "Ausgeliehen") badgeCls = "st-warn";
+      else if (i.status === "Defekt / Reparatur") badgeCls = "st-danger";
+      let elecHtml = "";
+      if (i.elec === "ja") {
+        const due = isItemElecDue(i);
+        const labelText = i.elecNever ? "Noch nie geprüft" : (i.elecDate || "unbekannt");
+        elecHtml = `<div class="elec-pill ${due ? 'elec-due' : 'elec-ok'}">⚡ E-Prüfung: ${labelText} ${due ? '(FÄLLIG!)' : '(OK)'}</div>`;
+      }
+      const photoHtml = photos.length ? `<img src="${photos[0]}" alt="${escapeHtml(i.name)}" onclick="event.stopPropagation(); openLightbox('${i.id}', 0)" />` : `<span>📦</span>`;
+      const countHtml = photos.length > 1 ? `<div class="photo-count-badge">📷 ${photos.length}</div>` : "";
+      const loanSpan = (i.loanStart || i.returnDate) ? ` (${i.loanStart || "?"} → ${i.returnDate || "offen"})` : "";
+      const adminButtonsHtml = isAdmin
+        ? `<div style="display:flex; gap:6px;">
+              <button class="btn-outline btn-sm" style="color:var(--mvg-red);" onclick="deleteItemPrompt('${i.id}')">🗑️ Löschen</button>
+              ${!i.locked
+                ? `<button class="btn-outline btn-sm" style="color:var(--mvg-red);" onclick="openLockModal('${i.id}')">🔒 Sperren</button>`
+                : `<button class="btn-outline btn-sm" style="color:var(--ok);" onclick="openUnlockModal('${i.id}')">🔓 Entsperren</button>`}
+            </div>`
+        : "";
+      return `
+        <div class="item-card ${i.locked ? 'locked' : ''} ${otherLock ? 'checked-out' : ''} ${isSelected ? 'selected' : ''}"
+             onclick="openEditModal('${i.id}')"
+             onpointerdown="startLongPress('${i.id}')"
+             onpointerup="cancelLongPress()"
+             onpointerleave="cancelLongPress()">
+          <div class="item-photo">${photoHtml}<div class="id-badge">${i.id}</div><div class="status-badge ${badgeCls}">${badgeTxt}</div>
+            <label class="select-check" onclick="event.stopPropagation()"><input type="checkbox" ${isSelected ? 'checked' : ''} onchange="toggleSelect('${i.id}', this.checked)" />Auswählen</label>
+            ${countHtml}
+          </div>
+          <div class="item-body">
+            <h3 class="item-title">${escapeHtml(i.name)}</h3>
+            <span class="item-cat">${escapeHtml(i.category)}</span>
+            ${otherLock ? `<span class="checkout-pill">⏳ In Bearbeitung (${escapeHtml(i.checkedOutBy)})</span>` : ""}
+            ${i.location ? `<div class="item-meta">📍 ${escapeHtml(i.location)}</div>` : ""}
+            ${i.lentTo ? `<div class="item-meta">🤝 An: <b>${escapeHtml(i.lentTo)}</b>${loanSpan}</div>` : ""}
+            ${i.status === "Defekt / Reparatur" && i.defectDesc ? `<div class="item-meta" style="color:var(--mvg-red-dark);">🛠️ Defekt: ${escapeHtml(i.defectDesc)}</div>` : ""}
+            ${elecHtml}
+            ${i.locked ? `<div class="item-meta" style="color:var(--mvg-red);">🔒 Grund: ${escapeHtml(i.lockReason)} (Freigabe: ${escapeHtml(i.lockBy)})</div>` : ""}
+          </div>
+          <div class="item-actions" onclick="event.stopPropagation()">
+            <button class="btn-outline btn-sm" onclick="printSingleLabel('${i.id}')">🏷️ Etikett</button>
+            ${adminButtonsHtml}
+          </div>
+        </div>`;
+    }).join("");
+  }
+
+  function buildLoanKey(lentTo, loanStart) { return `${lentTo.trim().toLowerCase()}|${loanStart.trim()}`; }
+
+  function syncReturnDateLock() {
+    const status = document.getElementById("fStatus").value;
+    const returnDate = document.getElementById("fReturnDate");
+    const hint = document.getElementById("returnDateHint");
+    if (status !== "Ausgeliehen") { returnDate.disabled = true; returnDate.required = false; returnDate.value = ""; return; }
+    const lentTo = document.getElementById("fLentTo").value.trim();
+    const loanStart = document.getElementById("fLoanStart").value;
+    const currentKey = buildLoanKey(lentTo, loanStart);
+    const unlocked = Boolean(lentTo && loanStart && loanSavedForKey && currentKey === activeLoanKey);
+    returnDate.disabled = !unlocked; returnDate.required = unlocked;
+    if (!unlocked) { returnDate.value = ""; hint.textContent = "Erst nach Zwischen-Speichern von Ausleiher & Beginn eintragbar."; }
+    else { if (loanStart) returnDate.min = loanStart; hint.textContent = "Ausleihe zwischengespeichert – Rückgabedatum kann jetzt eingetragen werden."; }
+  }
+
+  function onStatusChange() {
+    const status = document.getElementById("fStatus").value;
+    const isLoaned = status === "Ausgeliehen";
+    const isDefect = status === "Defekt / Reparatur";
+    const loanBox = document.getElementById("loanFieldsBox");
+    const lentTo = document.getElementById("fLentTo");
+    const loanStart = document.getElementById("fLoanStart");
+    loanBox.classList.toggle("active", isLoaned);
+    lentTo.required = isLoaned; loanStart.required = isLoaned;
+    if (!isLoaned) { lentTo.value = ""; loanStart.value = ""; activeLoanKey = ""; loanSavedForKey = false; }
+    else if (!loanStart.value) { loanStart.value = todayIso(); }
+    syncReturnDateLock();
+
+    const defectBox = document.getElementById("defectFieldsBox");
+    const defectDesc = document.getElementById("fDefectDesc");
+    defectBox.classList.toggle("active", isDefect);
+    defectDesc.required = isDefect;
+    if (!isDefect) defectDesc.value = "";
+  }
+
+  function toggleElecDate() { document.getElementById("elecDateField").style.display = document.getElementById("fElec").value === "ja" ? "flex" : "none"; }
+  function toggleElecNever() { const never = document.getElementById("fElecNever").checked; const dateInp = document.getElementById("fElecDate"); dateInp.disabled = never; if (never) dateInp.value = ""; }
+
+  function openNewModal() {
+    stopCheckoutHeartbeat();
+    editingHistoryState = null; activeLoanKey = ""; loanSavedForKey = false;
+    document.getElementById("modalTitle").textContent = "Neues Inventar anlegen";
+    document.getElementById("checkoutBanner").style.display = "none";
+    document.getElementById("btnSaveItem").disabled = false;
+    document.getElementById("btnForceCheckoutRelease").style.display = "none";
+    document.getElementById("itemForm").reset(); document.getElementById("editId").value = "";
+    document.getElementById("fElecNever").checked = false; document.getElementById("fElecDate").disabled = false;
+    pendingPhotos = []; pendingEditPayload = null; renderPhotoGallery();
+    document.getElementById("historySection").style.display = "none";
+    onStatusChange(); toggleElecDate();
+    document.getElementById("itemModal").classList.add("open");
+  }
+
+  async function openEditModal(id) {
+    if (supabaseOnline) {
+      try {
+        const rows = await sbRest(`items?id=eq.${encodeURIComponent(id)}&select=*`);
+        if (rows && rows[0]) {
+          const fresh = rowToItem(rows[0]);
+          const idx = items.findIndex(x => x.id === id);
+          if (idx >= 0) items[idx] = fresh;
+        }
+      } catch {}
+    }
+    const it = items.find(x => x.id === id); if (!it) return;
+    editingHistoryState = null;
+    document.getElementById("modalTitle").textContent = `${it.id} bearbeiten`; document.getElementById("editId").value = it.id;
+    document.getElementById("fName").value = it.name; document.getElementById("fCategory").value = it.category;
+    document.getElementById("fStatus").value = it.status;
+    document.getElementById("fLentTo").value = it.lentTo || "";
+    document.getElementById("fLoanStart").value = it.loanStart || "";
+    document.getElementById("fReturnDate").value = it.returnDate || "";
+    document.getElementById("fDefectDesc").value = it.defectDesc || "";
+    const hadSavedLoan = it.status === "Ausgeliehen" && Boolean(it.lentTo && it.loanStart && it.loanPersisted);
+    activeLoanKey = hadSavedLoan ? buildLoanKey(it.lentTo, it.loanStart) : "";
+    loanSavedForKey = hadSavedLoan;
+    onStatusChange();
+    if (hadSavedLoan) document.getElementById("fReturnDate").value = it.returnDate || "";
+    document.getElementById("fElec").value = it.elec;
+    document.getElementById("fElecDate").value = it.elecDate || ""; document.getElementById("fElecNever").checked = !!it.elecNever;
+    toggleElecNever();
+    document.getElementById("fLocation").value = it.location || ""; document.getElementById("fBuyDate").value = it.buyDate || "";
+    document.getElementById("fBuyer").value = it.buyer || ""; document.getElementById("fPrice").value = it.price || "";
+    document.getElementById("fComment").value = it.comment || "";
+    document.getElementById("fPhoto").value = ""; document.getElementById("fCamera").value = "";
+    pendingPhotos = [...getPhotos(it)]; pendingEditPayload = null;
+    renderPhotoGallery(); toggleElecDate(); renderHistory(it);
+    document.getElementById("historySection").style.display = "block";
+
+    const otherLock = isCheckedOutByOther(it);
+    const banner = document.getElementById("checkoutBanner");
+    const saveBtn = document.getElementById("btnSaveItem");
+    const forceBtn = document.getElementById("btnForceCheckoutRelease");
+    if (otherLock) {
+      banner.textContent = `⏳ Dieser Artikel wird gerade von ${it.checkedOutBy} bearbeitet (Speichern gesperrt).`;
+      banner.style.display = "block";
+      saveBtn.disabled = true;
+      forceBtn.style.display = isAdminSessionActive() ? "inline-flex" : "none";
+    } else {
+      banner.style.display = "none";
+      saveBtn.disabled = false;
+      forceBtn.style.display = "none";
+      try { await acquireCheckoutLock(id); startCheckoutHeartbeat(id); } catch {}
+    }
+
+    document.getElementById("itemModal").classList.add("open");
+  }
+
+  async function forceReleaseCurrentCheckout() {
+    const id = document.getElementById("editId").value;
+    if (!id || !isAdminSessionActive()) return;
+    await releaseCheckoutLock(id);
+    const it = items.find(x => x.id === id);
+    if (it) { it.checkedOutBy = ""; it.checkedOutUntil = ""; }
+    document.getElementById("checkoutBanner").style.display = "none";
+    document.getElementById("btnSaveItem").disabled = false;
+    document.getElementById("btnForceCheckoutRelease").style.display = "none";
+    await acquireCheckoutLock(id);
+    startCheckoutHeartbeat(id);
+    render();
+  }
+
+  async function cancelItemModal() {
+    const id = document.getElementById("editId").value;
+    if (id) await releaseCheckoutLock(id);
+    closeModal("itemModal");
+    await syncFromSupabase(false);
+  }
+
+  function renderHistory(it) {
+    const box = document.getElementById("historyList");
+    if (!it.history || !it.history.length) { box.innerHTML = `<div style="font-size:0.82rem; color:var(--mvg-gray);">Noch keine Einträge in der Historie vorhanden.</div>`; return; }
+    box.innerHTML = it.history.map((h, idx) => {
+      const isEditing = editingHistoryState && editingHistoryState.itemId === it.id && editingHistoryState.index === idx;
+      if (isEditing) {
+        return `<div class="history-item"><div class="history-edit-panel"><div class="history-meta"><b>${escapeHtml(h.date)}</b> · Eintrag bearbeiten</div><input type="text" id="histUserInput" value="${escapeHtml(h.user || "")}" placeholder="Bearbeiter" /><textarea id="histTextInput" rows="2">${escapeHtml(h.text || "")}</textarea><div class="history-edit-actions"><button type="button" class="btn-outline btn-sm" onclick="cancelHistoryEdit('${it.id}')">Abbrechen</button><button type="button" class="btn-primary btn-sm" onclick="saveHistoryEdit('${it.id}', ${idx})">💾 Übernehmen</button></div></div></div>`;
+      }
+      return `<div class="history-item"><div><div class="history-meta"><b>${escapeHtml(h.date)}</b>${h.user ? ` · Bearbeiter: <b>${escapeHtml(h.user)}</b>` : ""}</div><div>${escapeHtml(h.text)}</div></div><div style="display:flex; gap:4px; flex-shrink:0;"><button type="button" class="btn-outline btn-sm" onclick="startHistoryEdit('${it.id}', ${idx})">✏️</button><button type="button" class="btn-outline btn-sm" style="color:var(--mvg-red);" onclick="deleteHistory('${it.id}', ${idx})">🗑️</button></div></div>`;
+    }).join("");
+  }
+
+  async function startHistoryEdit(itemId, idx) { if (!(await ensureAdminUnlocked("Historien-Eintrag bearbeiten"))) return; editingHistoryState = { itemId, index: idx }; const it = items.find(x => x.id === itemId); if (it) renderHistory(it); setTimeout(() => { const el = document.getElementById("histTextInput"); if (el) el.focus(); }, 40); }
+  function cancelHistoryEdit(itemId) { editingHistoryState = null; const it = items.find(x => x.id === itemId); if (it) renderHistory(it); }
+  async function saveHistoryEdit(itemId, idx) {
+    const it = items.find(x => x.id === itemId); if (!it || !it.history[idx]) return;
+    const newText = (document.getElementById("histTextInput")?.value || "").trim();
+    const newUser = (document.getElementById("histUserInput")?.value || "").trim() || "Unbekannt";
+    if (!newText) return alert("Bitte einen Historientext eingeben.");
+    it.history[idx].user = newUser; it.history[idx].text = newText;
+    editingHistoryState = null; await persist(true, it); renderHistory(it);
+  }
+  async function deleteHistory(itemId, idx) {
+    if (!(await ensureAdminUnlocked("Historien-Eintrag löschen"))) return;
+    const it = items.find(x => x.id === itemId); if (!it) return;
+    it.history.splice(idx, 1); editingHistoryState = null; await persist(true, it); renderHistory(it);
+  }
+
+  function collectFormPayload() {
+    const status = document.getElementById("fStatus").value;
+    const isLoaned = status === "Ausgeliehen";
+    const isDefect = status === "Defekt / Reparatur";
+    const lentTo = isLoaned ? document.getElementById("fLentTo").value.trim() : "";
+    const loanStart = isLoaned ? document.getElementById("fLoanStart").value : "";
+    const key = isLoaned ? buildLoanKey(lentTo, loanStart) : "";
+    const canSetReturn = isLoaned && loanSavedForKey && key === activeLoanKey;
+    const returnDate = canSetReturn ? document.getElementById("fReturnDate").value : "";
+    const elec = document.getElementById("fElec").value;
+    const elecNever = elec === "ja" ? document.getElementById("fElecNever").checked : false;
+    return {
+      name: document.getElementById("fName").value.trim(),
+      category: document.getElementById("fCategory").value,
+      status, lentTo, loanStart, returnDate, loanPersisted: isLoaned,
+      defectDesc: isDefect ? document.getElementById("fDefectDesc").value.trim() : "",
+      elec, elecNever,
+      elecDate: (elec === "ja" && !elecNever) ? document.getElementById("fElecDate").value : "",
+      location: document.getElementById("fLocation").value.trim(),
+      buyDate: document.getElementById("fBuyDate").value,
+      buyer: document.getElementById("fBuyer").value.trim(),
+      price: parseFloat(document.getElementById("fPrice").value || 0),
+      comment: document.getElementById("fComment").value.trim(),
+      photos: [...pendingPhotos]
+    };
+  }
+
+  async function saveItem(e) {
+    e.preventDefault();
+    const editId = document.getElementById("editId").value;
+    const payload = collectFormPayload();
+
+    if (payload.status === "Ausgeliehen") {
+      if (!payload.lentTo || !payload.loanStart) return alert("Bei Status „Ausgeliehen“ sind Name des Ausleihers und Beginn der Ausleihung Pflicht.");
+      if (payload.returnDate && payload.returnDate < payload.loanStart) return alert("Das Rückgabedatum darf nicht vor dem Beginn der Ausleihung liegen.");
+    }
+    if (payload.status === "Defekt / Reparatur" && !payload.defectDesc) return alert("Bei Status „Defekt / Reparatur“ ist eine Defekt-Beschreibung Pflicht.");
+
+    if (editId) {
+      pendingEditPayload = { editId, payload };
+      document.getElementById("editorNameInput").value = "";
+      document.getElementById("editorModal").classList.add("open");
+      setTimeout(() => document.getElementById("editorNameInput").focus(), 60);
+      return;
+    }
+
+    const newId = await nextId();
+    if (supabaseOnline) payload.photos = await uploadPendingPhotosToStorage(newId, payload.photos);
+    const creator = payload.buyer || "Unbekannt";
+    const newItem = { id: newId, ...payload, locked: false, lockReason: "", lockBy: "", checkedOutBy: "", checkedOutUntil: "", history: [] };
+    const parts = [`Artikel angelegt (${newId}, Kategorie: ${payload.category})`];
+    if (payload.status === "Ausgeliehen") parts.push(`Ausgeliehen an ${payload.lentTo} (ab ${payload.loanStart}, Rückgabe noch offen)`);
+    else if (payload.status === "Defekt / Reparatur") parts.push(`Defekt: ${payload.defectDesc}`);
+    addLog(newItem, creator, parts.join(" · "));
+
+    items.unshift(newItem);
+    await persist(true, newItem);
+    pendingPhotos = []; closeModal("itemModal"); render();
+  }
+
+  async function confirmEditorSave() {
+    const editor = document.getElementById("editorNameInput").value.trim();
+    if (!editor) return alert("Bitte den Namen des Bearbeiters angeben.");
+    if (!pendingEditPayload) { closeModal("editorModal"); return; }
+
+    const { editId, payload } = pendingEditPayload;
+    const it = items.find(x => x.id === editId);
+    if (!it) { pendingEditPayload = null; closeModal("editorModal"); return; }
+
+    if (supabaseOnline) payload.photos = await uploadPendingPhotosToStorage(editId, payload.photos);
+
+    const parts = [];
+    if (it.name !== payload.name) parts.push(`Name: "${it.name}" → "${payload.name}"`);
+    if (it.category !== payload.category) parts.push(`Kategorie: ${it.category} → ${payload.category}`);
+    if (it.status !== payload.status) parts.push(`Status: ${it.status} → ${payload.status}`);
+    if (it.location !== payload.location) parts.push(`Lagerort: "${it.location || '-'}" → "${payload.location || '-'}"`);
+    if (it.elec !== payload.elec) parts.push(`E-Prüfung: ${it.elec} → ${payload.elec}`);
+    if (it.elecNever !== payload.elecNever || it.elecDate !== payload.elecDate) {
+      parts.push(`E-Datum: ${it.elecNever ? "noch nie" : (it.elecDate || "-")} → ${payload.elecNever ? "noch nie" : (payload.elecDate || "-")}`);
+    }
+    if (it.buyDate !== payload.buyDate) parts.push(`Kaufdatum: ${it.buyDate || '-'} → ${payload.buyDate || '-'}`);
+    if (it.buyer !== payload.buyer) parts.push(`Käufer: "${it.buyer || '-'}" → "${payload.buyer || '-'}"`);
+    if (Number(it.price || 0) !== Number(payload.price || 0)) parts.push(`Preis: ${Number(it.price || 0).toFixed(2)} € → ${Number(payload.price || 0).toFixed(2)} €`);
+    if (it.comment !== payload.comment) parts.push("Kommentar geändert");
+
+    const oldCount = getPhotos(it).length, newCount = payload.photos.length;
+    if (oldCount !== newCount) parts.push(`Fotos: ${oldCount} → ${newCount}`);
+
+    if (payload.status === "Defekt / Reparatur" && payload.defectDesc !== (it.defectDesc || "")) parts.push(`Defekt: ${payload.defectDesc}`);
+    if (payload.status === "Ausgeliehen") {
+      if (payload.lentTo !== (it.lentTo || "") || payload.loanStart !== (it.loanStart || "")) parts.push(`Ausgeliehen an ${payload.lentTo} (ab ${payload.loanStart})`);
+      if (payload.returnDate && payload.returnDate !== (it.returnDate || "")) parts.push(`Rückgabe: ${payload.returnDate}`);
+    } else if (it.status === "Ausgeliehen" || it.lentTo) {
+      parts.push(`Zurückgegeben von ${it.lentTo || "Unbekannt"}`);
+    }
+
+    Object.assign(it, payload, { checkedOutBy: "", checkedOutUntil: "" });
+    if (parts.length) addLog(it, editor, parts.join(" · "));
+
+    stopCheckoutHeartbeat();
+    await persist(true, it);
+    pendingEditPayload = null; pendingPhotos = [];
+    closeModal("editorModal"); closeModal("itemModal"); render();
+  }
+
+  // Sperren & Entsperren
+  function openLockModal(id) { document.getElementById("lockId").value = id; document.getElementById("lockReason").value = ""; document.getElementById("lockApprover").value = ""; document.getElementById("lockPin").value = ""; document.getElementById("lockModal").classList.add("open"); }
+  async function confirmLock() {
+    const id = document.getElementById("lockId").value, reason = document.getElementById("lockReason").value.trim(), approver = document.getElementById("lockApprover").value.trim(), pin = document.getElementById("lockPin").value;
+    if (!reason || !approver) return alert("Bitte Grund und Name der 2. Person angeben.");
+    if (pin !== MASTER_PIN) return alert("❌ Falsche Freigabe-PIN!");
+    const it = items.find(x => x.id === id);
+    if (it) {
+      it.locked = true; it.lockReason = reason; it.lockBy = approver;
+      addLog(it, approver, `🔒 Gesperrt (Grund: ${reason})`);
+      await persist(true, it);
+    }
+    document.getElementById("lockPin").blur(); closeModal("lockModal"); render();
+  }
+
+  function openUnlockModal(id) { document.getElementById("unlockId").value = id; document.getElementById("unlockReason").value = ""; document.getElementById("unlockApprover").value = ""; document.getElementById("unlockPin").value = ""; document.getElementById("unlockModal").classList.add("open"); }
+  async function confirmUnlock() {
+    const id = document.getElementById("unlockId").value, reason = document.getElementById("unlockReason").value.trim(), approver = document.getElementById("unlockApprover").value.trim(), pin = document.getElementById("unlockPin").value;
+    if (!approver) return alert("Bitte Namen der autorisierten Person angeben.");
+    if (pin !== MASTER_PIN) return alert("❌ Falsche Freigabe-PIN!");
+    const it = items.find(x => x.id === id);
+    if (it) {
+      it.locked = false; it.lockReason = ""; it.lockBy = "";
+      addLog(it, approver, `🔓 Sperrung aufgehoben${reason ? ` (${reason})` : ""}`);
+      await persist(true, it);
+    }
+    document.getElementById("unlockPin").blur(); closeModal("unlockModal"); render();
+  }
+
+  function closeModal(id) {
+    if (id === "qrModal") stopLiveQrCamera();
+    const modal = document.getElementById(id);
+    if (modal && modal.contains(document.activeElement)) document.activeElement.blur();
+    modal.classList.remove("open");
+  }
+
+  // Etiketten-Druckansicht
+  function renderAndPrintLabels(list) {
+    if (!list.length) return alert("Keine Etiketten zum Drucken ausgewählt.");
+    const grid = document.getElementById("labelGrid");
+    grid.innerHTML = list.map(i => `<div class="qr-label"><img src="https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(i.id + ' | ' + i.name)}" alt="QR ${i.id}" /><div class="qr-info"><div class="l-id">${i.id}</div><div class="l-name">${escapeHtml(i.name)}</div><div class="l-org">MV Güglingen e.V.</div></div></div>`).join("");
+    const imgs = Array.from(grid.querySelectorAll("img"));
+    Promise.all(imgs.map(img => img.complete ? Promise.resolve() : new Promise(r => { img.onload = img.onerror = r; }))).then(() => window.print());
+  }
+  function printSingleLabel(id) { const it = items.find(x => x.id === id); if (it) renderAndPrintLabels([it]); }
+  function printSelectedLabels() { renderAndPrintLabels(items.filter(i => selectedIds.has(i.id))); }
+  function printAllLabels() { renderAndPrintLabels(items.filter(i => !i.locked)); }
+
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => { navigator.serviceWorker.register("./sw.js").catch(() => {}); });
+  }
+
+  window.addEventListener("beforeunload", () => {
+    if (activeCheckoutId && supabaseOnline) {
+      navigator.sendBeacon?.(
+        `${SUPABASE_URL}/rest/v1/items?id=eq.${encodeURIComponent(activeCheckoutId)}&apikey=${encodeURIComponent(SUPABASE_KEY)}`,
+        new Blob([JSON.stringify({ checked_out_by: null, checked_out_until: null })], { type: "application/json" })
+      );
+    }
+  });
+
+  (async function init() {
+    try {
+      const saved = await loadStateFromDb();
+      if (saved && Array.isArray(saved.items)) {
+        items = normalizeItems(saved.items);
+        categories = Array.isArray(saved.categories) ? saved.categories : [...DEFAULT_CATEGORIES];
+        seq = Number.isFinite(saved.seq) ? saved.seq : items.length;
+        hasUnexportedChanges = Boolean(saved.hasUnexportedChanges);
+        lastExportAt = saved.lastExportAt || "";
+      } else {
+        const legacyItems = localStorage.getItem(LEGACY_DATA_KEY);
+        if (legacyItems) {
+          items = normalizeItems(JSON.parse(legacyItems));
+          const legacyCats = localStorage.getItem(LEGACY_CAT_KEY);
+          categories = legacyCats ? JSON.parse(legacyCats) : [...DEFAULT_CATEGORIES];
+          const legacySeq = parseInt(localStorage.getItem(LEGACY_SEQ_KEY) || "0", 10);
+          seq = legacySeq || items.length;
+          await saveStateToDb({ items, categories, seq, hasUnexportedChanges: false, lastExportAt: "" });
+        } else {
+          const wasReset = localStorage.getItem("mvg_inventory_reset_done") === "1";
+          items = wasReset ? [] : defaultItems();
+          seq = wasReset ? 0 : items.length;
+        }
+      }
+    } catch {
+      items = defaultItems();
+    }
+    populateCategories(); updateAdminButtonLabel(); render();
+    await syncFromSupabase(false);
+  })();
+</script>
 </body>
 </html>
