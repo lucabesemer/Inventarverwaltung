@@ -8,7 +8,6 @@
   <link rel="icon" href="icon.svg" type="image/svg+xml" />
   <meta name="theme-color" content="#D90000" />
   <style>
-    /* Vereinsfarben Musikverein Güglingen e.V. */
     :root {
       --mvg-red: #D90000;
       --mvg-red-dark: #B00000;
@@ -31,7 +30,6 @@
       color: var(--mvg-black);
     }
 
-    /* Kopfzeile mit Vereinslogo */
     header {
       background: #FFFFFF;
       border-bottom: 4px solid var(--mvg-red);
@@ -79,7 +77,6 @@
       line-height: 1.3;
     }
 
-    /* Buttons */
     button {
       border: none;
       border-radius: 10px;
@@ -118,7 +115,6 @@
       font-weight: 700;
     }
 
-    /* Hauptbereich */
     .container { max-width: 1240px; margin: 22px auto; padding: 0 18px 48px; }
     .selection-bar {
       display: none;
@@ -135,7 +131,6 @@
     }
     .selection-bar.active { display: flex; }
 
-    /* Kennzahlen */
     .stats {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
@@ -162,7 +157,6 @@
     .stat-card .num { font-size: 1.65rem; font-weight: 800; line-height: 1.1; }
     .stat-card .lbl { font-size: 0.82rem; color: var(--mvg-gray); margin-top: 4px; font-weight: 600; }
 
-    /* Such- und Filterleiste */
     .toolbar {
       background: var(--card);
       border: 1px solid var(--mvg-silver);
@@ -190,7 +184,6 @@
     }
     .toolbar input[type="search"] { flex: 1; min-width: 220px; }
 
-    /* Inventar-Karten */
     .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
     .item-card {
       background: var(--card);
@@ -295,7 +288,6 @@
     .elec-due { background: #E0F2FE; color: var(--elec-blue-dark); }
     .item-actions { padding: 10px 12px; border-top: 1px solid var(--mvg-silver); display: flex; gap: 6px; flex-wrap: wrap; justify-content: space-between; background: #FAFAFA; }
 
-    /* Modals */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -333,8 +325,8 @@
     .field.full { grid-column: 1 / -1; }
     .field label { font-size: 0.84rem; font-weight: 600; color: #374151; }
     .req { color: var(--mvg-red); }
-    .field input, .field select, .field textarea { padding: 9px 11px; border: 1px solid #D1D5DB; border-radius: 9px; font-size: 0.92rem; font-family: inherit; }
-    .field input:disabled, .field textarea:disabled { background: #F3F4F6; color: #6B7280; cursor: not-allowed; }
+    .field input, .field select, .field textarea { padding: 9px 11px; border: 1px solid #D1D5DB; border-radius: 9px; font-size: 0.92rem; font-family: inherit; background: #FFFFFF; }
+    .field input:disabled, .field select:disabled, .field textarea:disabled { background: #F3F4F6; color: #6B7280; cursor: not-allowed; }
     .pin-input { font-size: 1.35rem !important; letter-spacing: 0.45em; text-align: center; font-weight: 700; }
     .inline-row { display: flex; gap: 6px; align-items: center; }
     .inline-row select, .inline-row input { flex: 1; }
@@ -351,7 +343,6 @@
       display: none;
     }
 
-    /* Postfach */
     .msg-card {
       border: 1px solid var(--mvg-silver);
       border-left: 4px solid var(--mvg-black);
@@ -361,9 +352,11 @@
     }
     .msg-card.unread { border-left-color: var(--mvg-red); background: #FEF2F2; }
     .msg-card.broadcast { border-left-color: var(--elec-blue); }
+    .msg-card.loan-req { border-left-color: var(--warn); }
     .msg-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 0.8rem; color: var(--mvg-gray); margin-bottom: 4px; }
     .msg-title { font-weight: 700; font-size: 0.96rem; margin-bottom: 4px; }
     .msg-body { font-size: 0.88rem; color: #374151; white-space: pre-wrap; }
+    .msg-actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
     .broadcast-box {
       background: #F0F9FF;
       border: 1px solid #BAE6FD;
@@ -372,7 +365,6 @@
       margin-bottom: 14px;
     }
 
-    /* QR-Scanner */
     .qr-video-wrap {
       position: relative;
       background: #111827;
@@ -390,7 +382,6 @@
     .qr-video-wrap video { width: 100%; max-height: 300px; object-fit: cover; display: block; }
     .qr-status { margin-top: 10px; font-size: 0.84rem; color: var(--mvg-gray); }
 
-    /* Ausleih-Pflichtfelder */
     .loan-box {
       grid-column: 1 / -1;
       background: #FFFBEB;
@@ -403,7 +394,6 @@
     .loan-box-title { font-size: 0.86rem; font-weight: 700; color: #92400E; margin-bottom: 10px; }
     .loan-hint { font-size: 0.78rem; color: #92400E; margin-top: 2px; line-height: 1.35; }
 
-    /* Defekt-/Reparatur-Box */
     .defect-box {
       grid-column: 1 / -1;
       background: #FEF2F2;
@@ -415,7 +405,6 @@
     .defect-box.active { display: block; }
     .defect-box-title { font-size: 0.86rem; font-weight: 700; color: var(--mvg-red-dark); margin-bottom: 10px; }
 
-    /* Admin-Menü */
     .admin-grid { display: flex; flex-direction: column; gap: 10px; }
     .admin-info {
       background: #F9FAFB;
@@ -440,7 +429,6 @@
       white-space: nowrap;
     }
 
-    /* Benutzerverwaltung im Admin-Menü */
     .user-row {
       display: flex;
       align-items: center;
@@ -456,7 +444,6 @@
     .user-row.pending { border-color: #F59E0B; background: #FFFBEB; }
     .user-row select { padding: 5px 8px; border: 1px solid #D1D5DB; border-radius: 7px; font-size: 0.82rem; }
 
-    /* Mehrfach-Fotos */
     .photo-actions { display: flex; gap: 8px; flex-wrap: wrap; }
     .photo-gallery { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
     .photo-thumb { position: relative; width: 92px; height: 92px; border-radius: 10px; overflow: hidden; border: 1px solid var(--mvg-silver); background: #F3F4F6; }
@@ -481,7 +468,6 @@
 
     .modal-footer { display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--mvg-silver); }
 
-    /* Historie + Inline-Editor */
     .history-box { background: #F9FAFB; border: 1px solid var(--mvg-silver); border-radius: 10px; padding: 10px 12px; margin-top: 6px; max-height: 260px; overflow-y: auto; }
     .history-item { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--mvg-silver); font-size: 0.84rem; }
     .history-item:last-child { border-bottom: none; }
@@ -490,7 +476,6 @@
     .history-edit-panel input, .history-edit-panel textarea { width: 100%; padding: 8px 10px; border: 1px solid #D1D5DB; border-radius: 8px; font-size: 0.86rem; font-family: inherit; }
     .history-edit-actions { display: flex; justify-content: flex-end; gap: 6px; }
 
-    /* Lightbox */
     .lightbox { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.92); display: none; align-items: center; justify-content: center; z-index: 200; padding: 18px; }
     .lightbox.open { display: flex; }
     .lightbox img { max-width: 96vw; max-height: 88vh; border-radius: 10px; box-shadow: 0 10px 40px rgba(0,0,0,0.6); object-fit: contain; }
@@ -515,7 +500,6 @@
     .lb-next { right: 16px; top: 50%; transform: translateY(-50%); }
     .lb-counter { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); color: #FFFFFF; background: rgba(0,0,0,0.55); padding: 5px 12px; border-radius: 999px; font-size: 0.85rem; font-weight: 600; }
 
-    /* Druckansicht für QR-Etiketten */
     #printSheet { display: none; }
     .label-grid { display: flex; flex-wrap: wrap; gap: 6mm; padding: 6mm; align-content: flex-start; }
     .qr-label { width: 58mm; border: 0.5pt dashed #333; border-radius: 3mm; padding: 2.5mm; display: flex; align-items: center; gap: 3mm; page-break-inside: avoid; background: #FFFFFF; }
@@ -549,7 +533,7 @@
     <button class="btn-dark" onclick="openQrScannerModal()">📷 QR-Scan</button>
     <button class="btn-outline" onclick="syncFromSupabase(false)">🔄 Sync</button>
     <button class="btn-outline" id="adminBtn" style="display:none;" onclick="openAdminModal()">⚙️ Admin</button>
-    <button class="btn-outline" onclick="printAllLabels()">📄 Etiketten (PDF)</button>
+    <button class="btn-outline" id="printAllBtn" onclick="printAllLabels()">📄 Etiketten (PDF)</button>
     <button class="btn-outline" id="logoutBtn" style="display:none;" onclick="logoutUser()">🚪 Abmelden</button>
     <button class="btn-primary" id="newItemBtn" onclick="openNewModal()">➕ Neues Inventar</button>
   </div>
@@ -559,7 +543,7 @@
   <div class="selection-bar" id="selectionBar">
     <span><b id="selectedCount">0</b> Artikel ausgewählt (Tipp: Karte gedrückt halten oder Haken setzen)</span>
     <div style="display:flex; gap:8px;">
-      <button class="btn-primary btn-sm" onclick="printSelectedLabels()">📄 Ausgewählte (PDF)</button>
+      <button class="btn-primary btn-sm" id="printSelectedBtn" onclick="printSelectedLabels()">📄 Ausgewählte (PDF)</button>
       <button class="btn-outline btn-sm" onclick="clearSelection()">Auswahl aufheben</button>
     </div>
   </div>
@@ -581,9 +565,52 @@
   <div class="grid" id="itemGrid"></div>
 </div>
 
-<!-- Modal: Postfach & Rundmails -->
+<!-- Modal: Ausleihe anfragen (für alle Rollen) -->
+<div class="modal-backdrop" id="loanRequestModal" style="z-index:140;">
+  <div class="modal" style="max-width:480px;">
+    <div class="modal-header">
+      <button type="button" class="btn-outline btn-sm" onclick="closeModal('loanRequestModal')">← Zurück</button>
+      <h2>🙋 Ausleihe anfragen</h2>
+    </div>
+    <form onsubmit="submitLoanRequest(event)">
+      <input type="hidden" id="lrItemId" />
+      <div class="field" style="margin-bottom:10px;">
+        <label>Artikel</label>
+        <input type="text" id="lrItemLabel" disabled />
+      </div>
+      <div class="field" style="margin-bottom:10px;">
+        <label>Anfragende Person</label>
+        <input type="text" id="lrRequesterName" disabled />
+      </div>
+      <div class="form-grid">
+        <div class="field">
+          <label for="lrStartDate">Beginn Leihe <span class="req">*</span></label>
+          <input type="date" id="lrStartDate" required onchange="syncLoanRequestEndMin()" />
+        </div>
+        <div class="field">
+          <label for="lrDurationDays">Geplante Dauer (Tage) <span class="req">*</span></label>
+          <input type="number" id="lrDurationDays" min="1" max="365" required value="7" onchange="syncLoanRequestEndDate()" />
+        </div>
+        <div class="field full">
+          <label for="lrEndDate">Geplantes Rückgabedatum</label>
+          <input type="date" id="lrEndDate" readonly />
+        </div>
+        <div class="field full">
+          <label for="lrNote">Anmerkung / Zweck (optional)</label>
+          <textarea id="lrNote" rows="2" placeholder="z. B. Sommerfest, Auftritt, Transport..."></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-outline" onclick="closeModal('loanRequestModal')">Abbrechen</button>
+        <button type="submit" class="btn-primary">📨 Anfrage senden</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal: Postfach & Rundmails & Ausleihanfragen -->
 <div class="modal-backdrop" id="inboxModal" style="z-index:135;">
-  <div class="modal" style="max-width:620px;">
+  <div class="modal" style="max-width:660px;">
     <div class="modal-header">
       <button type="button" class="btn-outline btn-sm" onclick="closeModal('inboxModal')">← Zurück</button>
       <h2>📬 Postfach</h2>
@@ -605,7 +632,7 @@
       <button type="button" class="btn-outline btn-sm" onclick="markAllMessagesRead()">✓ Alle als gelesen markieren</button>
     </div>
 
-    <div id="inboxList" style="display:flex; flex-direction:column; gap:10px; max-height:360px; overflow-y:auto;"></div>
+    <div id="inboxList" style="display:flex; flex-direction:column; gap:10px; max-height:380px; overflow-y:auto;"></div>
 
     <div class="modal-footer">
       <button type="button" class="btn-outline" onclick="closeModal('inboxModal')">Schließen</button>
@@ -662,7 +689,7 @@
   </div>
 </div>
 
-<!-- Modal: Admin-Menü -->
+<!-- Modal: Admin-Menü (Admin: alles, Vorsitzender: Benutzer-Freigabe) -->
 <div class="modal-backdrop" id="adminModal">
   <div class="modal" style="max-width:560px;">
     <div class="modal-header">
@@ -675,11 +702,11 @@
     </div>
 
     <div style="margin-top:14px;">
-      <div style="font-size:0.9rem; font-weight:700; margin-bottom:8px;">👥 Benutzer &amp; Rollen verwalten</div>
+      <div style="font-size:0.9rem; font-weight:700; margin-bottom:8px;" id="adminUsersTitle">👥 Benutzer &amp; Rollen verwalten</div>
       <div id="adminUsersList" style="display:flex; flex-direction:column; gap:8px; max-height:240px; overflow-y:auto;"></div>
     </div>
 
-    <div class="admin-grid" style="margin-top:14px;">
+    <div class="admin-grid" id="adminSystemActions" style="margin-top:14px;">
       <button type="button" class="btn-dark" onclick="addCategoryPrompt()">➕ Neue Kategorie anlegen</button>
       <button type="button" class="btn-outline" onclick="exportBackup()">💾 Voll-Backup exportieren (.json)</button>
       <button type="button" class="btn-outline" onclick="document.getElementById('importInput').click()">📂 Backup laden (.json)</button>
@@ -689,7 +716,7 @@
     </div>
     <div class="modal-footer">
       <button type="button" class="btn-outline" onclick="logoutUser()">🚪 Abmelden</button>
-      <button type="button" class="btn-outline" onclick="lockAdminSession()">🔒 PIN-Freigabe sperren</button>
+      <button type="button" class="btn-outline" id="lockPinBtn" onclick="lockAdminSession()">🔒 PIN-Freigabe sperren</button>
       <button type="button" class="btn-outline" onclick="closeModal('adminModal')">Schließen</button>
     </div>
   </div>
@@ -721,18 +748,19 @@
           <label>Zustand / Status <span class="req">*</span></label>
           <select id="fStatus" required onchange="onStatusChange()">
             <option value="Einsatzbereit">Einsatzbereit</option>
-            <option value="Ausgeliehen">Ausgeliehen</option>
+            <option value="Ausgeliehen" id="optStatusLoaned">Ausgeliehen (nur Admin)</option>
             <option value="Defekt / Reparatur">Defekt / Reparatur</option>
           </select>
         </div>
 
         <div class="loan-box" id="loanFieldsBox">
-          <div class="loan-box-title">🤝 Ausleihdaten (Pflichtfelder bei Status „Ausgeliehen“)</div>
+          <div class="loan-box-title">🤝 Direkte Ausleihe (nur Admin)</div>
           <div class="form-grid">
             <div class="field full">
-              <label for="fLentTo">Name des Ausleihers (Dropdown oder Freitext) <span class="req">*</span></label>
-              <input type="text" id="fLentTo" list="registeredUsersList" placeholder="Registrierten Nutzer wählen oder Namen eintippen" oninput="syncReturnDateLock()" />
-              <datalist id="registeredUsersList"></datalist>
+              <label for="fLentTo">Ausleiher (Dropdown) <span class="req">*</span></label>
+              <select id="fLentTo" onchange="syncReturnDateLock()">
+                <option value="">– Benutzer auswählen –</option>
+              </select>
             </div>
             <div class="field">
               <label for="fLoanStart">Beginn Ausleihung <span class="req">*</span></label>
@@ -800,6 +828,7 @@
       </div>
 
       <div class="modal-footer">
+        <button type="button" class="btn-outline" id="btnRequestLoanInModal" onclick="openLoanRequestFromModal()">🙋 Ausleihe anfragen</button>
         <button type="button" class="btn-outline" id="btnForceCheckoutRelease" style="display:none; color:var(--warn);" onclick="forceReleaseCurrentCheckout()">🔓 Checkout lösen (Admin)</button>
         <button type="button" class="btn-outline" onclick="cancelItemModal()">← Zurück</button>
         <button type="submit" class="btn-primary" id="btnSaveItem">💾 Speichern</button>
@@ -848,7 +877,7 @@
   </div>
 </div>
 
-<!-- Modal: Supabase Auth Login / Registrierung / Passwort vergessen -->
+<!-- Modal: Supabase Auth -->
 <div class="modal-backdrop" id="authModal" style="z-index:250;">
   <div class="modal" style="max-width:420px;">
     <h2 id="authTitle">🔐 MVG Inventar – Anmeldung</h2>
@@ -948,7 +977,6 @@
 <div id="printSheet"><div class="label-grid" id="labelGrid"></div></div>
 
 <script>
-  // Supabase-Konfiguration
   const SUPABASE_URL = "https://fvbwiwgsjeqbqbcefxdm.supabase.co";
   const SUPABASE_KEY = "sb_publishable_O3CJE6pyM2OHPD6ymQcuCQ_A2WHaKW_";
   const STORAGE_BUCKET = "inventar-fotos";
@@ -1006,15 +1034,57 @@
   let qrDetector = null;
   let qrCanvas = null;
 
-  function canEdit() {
-    return currentUser && currentUser.approved && (currentUser.role === "admin" || currentUser.role === "editor");
+  // Rollen-Helfer: admin | chairman | manager | viewer (Legacy: editor -> manager)
+  function normalizedRole() {
+    const r = String(currentUser?.role || "viewer").toLowerCase();
+    if (r === "editor") return "manager";
+    if (["admin", "chairman", "manager", "viewer"].includes(r)) return r;
+    return "viewer";
+  }
+  function roleLabelText(role = normalizedRole()) {
+    const r = role === "editor" ? "manager" : role;
+    if (r === "admin") return "Admin";
+    if (r === "chairman") return "Vorsitzender";
+    if (r === "manager") return "Verwalter";
+    return "Betrachter";
   }
   function isUserAdmin() {
-    return currentUser && currentUser.approved && currentUser.role === "admin";
+    return Boolean(currentUser && currentUser.approved && normalizedRole() === "admin");
+  }
+  function isUserChairman() {
+    return Boolean(currentUser && currentUser.approved && normalizedRole() === "chairman");
+  }
+  function canOpenAdminModal() {
+    return isUserAdmin() || isUserChairman() || Date.now() < adminPinUnlockedUntil;
+  }
+  function canApproveUsers() {
+    return isUserAdmin() || isUserChairman() || Date.now() < adminPinUnlockedUntil;
+  }
+  function canManageUsersFull() {
+    return isUserAdmin() || Date.now() < adminPinUnlockedUntil;
+  }
+  function canCreateOrEditItems() {
+    return Boolean(currentUser && currentUser.approved && ["admin", "chairman", "manager"].includes(normalizedRole()));
+  }
+  function canApproveLoanRequests() {
+    return Boolean(currentUser && currentUser.approved && ["admin", "chairman", "manager"].includes(normalizedRole()));
+  }
+  function canSendBroadcast() {
+    return Boolean(currentUser && currentUser.approved && (["admin", "chairman"].includes(normalizedRole()) || Date.now() < adminPinUnlockedUntil));
+  }
+  function canLockOrUnlockItems() {
+    return Boolean(currentUser && currentUser.approved && (["admin", "chairman"].includes(normalizedRole()) || Date.now() < adminPinUnlockedUntil));
+  }
+  function canPrintLabels() {
+    return Boolean(currentUser && currentUser.approved && normalizedRole() !== "viewer");
+  }
+  function canDirectLoan() {
+    return isUserAdmin();
   }
   function isAdminPrivilegedNow() {
     return isUserAdmin() || Date.now() < adminPinUnlockedUntil;
   }
+
   function getAuthToken() { return authSession?.access_token || SUPABASE_KEY; }
 
   function fullNameOf(userObj) {
@@ -1039,36 +1109,55 @@
     document.getElementById("fBuyer").value = fullNameOf(currentUser);
   }
 
-  function populateRegisteredUsersDatalist() {
-    const dl = document.getElementById("registeredUsersList");
-    if (!dl) return;
-    dl.innerHTML = registeredUsers
-      .filter(u => u.approved !== false)
-      .map(u => {
-        const name = fullNameOf(u);
-        return `<option value="${escapeHtml(name)}">${escapeHtml(u.email || "")}</option>`;
-      }).join("");
+  function populateBorrowerSelect(selectedValue = "") {
+    const sel = document.getElementById("fLentTo");
+    if (!sel) return;
+    const approvedUsers = registeredUsers.filter(u => u.approved !== false);
+    const options = [`<option value="">– Benutzer auswählen –</option>`];
+    for (const u of approvedUsers) {
+      const name = fullNameOf(u);
+      options.push(`<option value="${escapeHtml(name)}">${escapeHtml(name)}${u.email ? ` (${escapeHtml(u.email)})` : ""}</option>`);
+    }
+    if (selectedValue && !approvedUsers.some(u => fullNameOf(u) === selectedValue)) {
+      options.push(`<option value="${escapeHtml(selectedValue)}">${escapeHtml(selectedValue)} (extern)</option>`);
+    }
+    sel.innerHTML = options.join("");
+    sel.value = selectedValue || "";
   }
 
   function applyUserRoleToUi() {
     const sub = document.getElementById("headerSub");
-    const roleLabel = currentUser?.role === "admin" ? "Admin" : currentUser?.role === "editor" ? "Bearbeiter" : "Betrachter";
     if (sub) {
       sub.textContent = currentUser
-        ? `Musikverein Güglingen e.V. · ${fullNameOf(currentUser)} (${roleLabel})`
+        ? `Musikverein Güglingen e.V. · ${fullNameOf(currentUser)} (${roleLabelText()})`
         : "Musikverein Güglingen e.V.";
     }
     const newBtn = document.getElementById("newItemBtn");
-    if (newBtn) newBtn.style.display = canEdit() ? "inline-flex" : "none";
+    if (newBtn) newBtn.style.display = canCreateOrEditItems() ? "inline-flex" : "none";
 
     const adminBtn = document.getElementById("adminBtn");
-    if (adminBtn) adminBtn.style.display = isUserAdmin() ? "inline-flex" : "none";
+    if (adminBtn) {
+      adminBtn.style.display = canOpenAdminModal() ? "inline-flex" : "none";
+      adminBtn.textContent = isUserChairman() && !isUserAdmin() ? "⚙️ Freigaben" : "⚙️ Admin";
+    }
+
+    const printAllBtn = document.getElementById("printAllBtn");
+    if (printAllBtn) printAllBtn.style.display = canPrintLabels() ? "inline-flex" : "none";
+
+    const printSelBtn = document.getElementById("printSelectedBtn");
+    if (printSelBtn) printSelBtn.style.display = canPrintLabels() ? "inline-flex" : "none";
 
     const logoutBtn = document.getElementById("logoutBtn");
     if (logoutBtn) logoutBtn.style.display = currentUser ? "inline-flex" : "none";
 
     const broadcastBox = document.getElementById("broadcastBox");
-    if (broadcastBox) broadcastBox.style.display = isAdminPrivilegedNow() ? "block" : "none";
+    if (broadcastBox) broadcastBox.style.display = canSendBroadcast() ? "block" : "none";
+
+    const optLoaned = document.getElementById("optStatusLoaned");
+    if (optLoaned) {
+      optLoaned.disabled = !canDirectLoan();
+      optLoaned.textContent = canDirectLoan() ? "Ausgeliehen" : "Ausgeliehen (nur Admin)";
+    }
 
     updateInboxBadge();
   }
@@ -1081,7 +1170,13 @@
 
   function getVisibleMessages() {
     if (!currentUser?.id) return [];
-    return messages.filter(m => !m.recipient_id || m.recipient_id === currentUser.id);
+    const role = normalizedRole();
+    return messages.filter(m => {
+      if (!m.recipient_id) return true;
+      if (m.recipient_id === currentUser.id) return true;
+      if (m.recipient_role === "approvers" && ["admin", "chairman", "manager"].includes(role)) return true;
+      return false;
+    });
   }
 
   function updateInboxBadge() {
@@ -1112,16 +1207,35 @@
 
     list.innerHTML = visible.map(m => {
       const unread = isMessageUnread(m);
-      const isBroadcast = !m.recipient_id;
+      const isBroadcast = !m.recipient_id && !m.recipient_role;
+      const isLoanReq = m.kind === "loan_request";
+      const meta = m.meta || {};
       const dateTxt = m.created_at ? new Date(m.created_at).toLocaleString("de-DE", { dateStyle: "short", timeStyle: "short" }) : "";
+      const tag = isBroadcast ? "📢 Rundmail" : isLoanReq ? "🙋 Ausleihanfrage" : "🤝 Ausleihe";
+
+      let actionHtml = "";
+      if (isLoanReq && canApproveLoanRequests()) {
+        const status = meta.status || "pending";
+        if (status === "pending") {
+          actionHtml = `
+            <div class="msg-actions" onclick="event.stopPropagation()">
+              <button type="button" class="btn-ok btn-sm" onclick="approveLoanRequest('${escapeHtml(m.id)}')">✓ Genehmigen &amp; ausleihen</button>
+              <button type="button" class="btn-danger-outline btn-sm" onclick="rejectLoanRequest('${escapeHtml(m.id)}')">✕ Ablehnen</button>
+            </div>`;
+        } else {
+          actionHtml = `<div class="msg-actions"><span class="role-badge">Status: ${escapeHtml(status === "approved" ? "Genehmigt" : "Abgelehnt")}</span></div>`;
+        }
+      }
+
       return `
-        <div class="msg-card ${unread ? 'unread' : ''} ${isBroadcast ? 'broadcast' : ''}" onclick="markMessageRead('${escapeHtml(m.id)}')">
+        <div class="msg-card ${unread ? 'unread' : ''} ${isBroadcast ? 'broadcast' : ''} ${isLoanReq ? 'loan-req' : ''}" onclick="markMessageRead('${escapeHtml(m.id)}')">
           <div class="msg-top">
-            <span><b>${isBroadcast ? '📢 Rundmail' : '🤝 Ausleihe'}</b> · von ${escapeHtml(m.sender_name || 'System')}</span>
+            <span><b>${tag}</b> · von ${escapeHtml(m.sender_name || 'System')}</span>
             <span>${escapeHtml(dateTxt)} ${unread ? '<b style="color:var(--mvg-red);">· NEU</b>' : ''}</span>
           </div>
           <div class="msg-title">${escapeHtml(m.title)}</div>
           <div class="msg-body">${escapeHtml(m.body)}</div>
+          ${actionHtml}
         </div>`;
     }).join("");
   }
@@ -1174,18 +1288,20 @@
     }
   }
 
-  async function createMessage({ recipientId = null, recipientEmail = "", kind = "info", title, body, itemId = "" }) {
+  async function createMessage({ recipientId = null, recipientRole = null, recipientEmail = "", kind = "info", title, body, itemId = "", meta = null }) {
     const msg = {
       id: (crypto.randomUUID ? crypto.randomUUID() : ("msg-" + Date.now() + "-" + Math.random().toString(36).slice(2, 7))),
       recipient_id: recipientId,
+      recipient_role: recipientRole,
       recipient_email: recipientEmail || "",
       sender_id: currentUser?.id || null,
-      sender_name: fullNameOf(currentUser) || "Admin",
+      sender_name: fullNameOf(currentUser) || "System",
       kind,
       title,
       body,
       item_id: itemId || "",
-      read_by: currentUser?.id && recipientId === currentUser.id ? [] : [],
+      meta: meta || {},
+      read_by: [],
       created_at: new Date().toISOString()
     };
     messages.unshift(msg);
@@ -1207,7 +1323,7 @@
 
   async function sendBroadcastMessage(e) {
     e.preventDefault();
-    if (!(await ensureAdminUnlocked())) return;
+    if (!canSendBroadcast()) return alert("Keine Berechtigung zum Senden von Rundmails.");
     const title = document.getElementById("broadcastTitle").value.trim();
     const body = document.getElementById("broadcastBody").value.trim();
     if (!title || !body) return;
@@ -1218,6 +1334,173 @@
     alert("📢 Rundmail an alle Benutzer gesendet.");
   }
 
+  // Ausleihe anfragen (für alle Benutzer)
+  function openLoanRequestModal(itemId) {
+    const it = items.find(x => x.id === itemId);
+    if (!it) return;
+    if (it.locked) return alert("Gesperrte Artikel können nicht ausgeliehen werden.");
+    document.getElementById("lrItemId").value = it.id;
+    document.getElementById("lrItemLabel").value = `${it.id} – ${it.name}`;
+    document.getElementById("lrRequesterName").value = fullNameOf(currentUser) || "Unbekannt";
+    const start = todayIso();
+    document.getElementById("lrStartDate").value = start;
+    document.getElementById("lrDurationDays").value = "7";
+    document.getElementById("lrNote").value = "";
+    syncLoanRequestEndMin();
+    syncLoanRequestEndDate();
+    document.getElementById("loanRequestModal").classList.add("open");
+  }
+
+  function openLoanRequestFromModal() {
+    const id = document.getElementById("editId").value;
+    if (!id) return;
+    openLoanRequestModal(id);
+  }
+
+  function syncLoanRequestEndMin() {
+    const start = document.getElementById("lrStartDate").value;
+    if (start) document.getElementById("lrEndDate").min = start;
+    syncLoanRequestEndDate();
+  }
+
+  function syncLoanRequestEndDate() {
+    const start = document.getElementById("lrStartDate").value;
+    const days = parseInt(document.getElementById("lrDurationDays").value || "0", 10);
+    const endInp = document.getElementById("lrEndDate");
+    if (!start || !days || days < 1) { endInp.value = ""; return; }
+    const d = new Date(start + "T00:00:00");
+    d.setDate(d.getDate() + days);
+    endInp.value = d.toISOString().slice(0, 10);
+  }
+
+  async function submitLoanRequest(e) {
+    e.preventDefault();
+    const itemId = document.getElementById("lrItemId").value;
+    const it = items.find(x => x.id === itemId);
+    if (!it) return;
+    const requesterName = fullNameOf(currentUser) || "Unbekannt";
+    const startDate = document.getElementById("lrStartDate").value;
+    const durationDays = parseInt(document.getElementById("lrDurationDays").value || "0", 10);
+    const endDate = document.getElementById("lrEndDate").value;
+    const note = document.getElementById("lrNote").value.trim();
+    if (!startDate || !durationDays || durationDays < 1) return alert("Bitte Beginn und geplante Dauer angeben.");
+
+    const bodyLines = [
+      `Artikel: ${it.name} (${it.id})`,
+      `Anfragender: ${requesterName}`,
+      `Beginn Leihe: ${startDate}`,
+      `Geplante Dauer: ${durationDays} Tag(e) (bis ca. ${endDate || "?"})`
+    ];
+    if (note) bodyLines.push(`Anmerkung: ${note}`);
+
+    await createMessage({
+      recipientId: null,
+      recipientRole: "approvers",
+      kind: "loan_request",
+      title: `Ausleihanfrage: ${it.name} (${it.id})`,
+      body: bodyLines.join("\n"),
+      itemId: it.id,
+      meta: {
+        status: "pending",
+        itemId: it.id,
+        requesterId: currentUser?.id || "",
+        requesterEmail: currentUser?.email || "",
+        requesterName,
+        startDate,
+        durationDays,
+        endDate,
+        note
+      }
+    });
+
+    closeModal("loanRequestModal");
+    alert("📨 Ausleihanfrage wurde an die Admins/Vorsitzenden/Verwalter gesendet.");
+  }
+
+  async function approveLoanRequest(msgId) {
+    if (!canApproveLoanRequests()) return alert("Keine Berechtigung zum Genehmigen.");
+    const msg = messages.find(m => m.id === msgId);
+    if (!msg) return;
+    const meta = msg.meta || {};
+    const it = items.find(x => x.id === (meta.itemId || msg.item_id));
+    if (!it) return alert("Zugehöriger Artikel wurde nicht gefunden.");
+
+    const approver = fullNameOf(currentUser) || "Bearbeiter";
+    it.status = "Ausgeliehen";
+    it.lentTo = meta.requesterName || msg.sender_name || "Mitglied";
+    it.loanStart = meta.startDate || todayIso();
+    it.returnDate = meta.endDate || "";
+    it.loanPersisted = true;
+    addLog(it, approver, `Ausleihanfrage genehmigt: Ausgeliehen an ${it.lentTo} (ab ${it.loanStart}, ca. ${meta.durationDays || "?"} Tage)`);
+
+    meta.status = "approved";
+    meta.approvedBy = approver;
+    msg.meta = meta;
+
+    await persist(it);
+    await saveStateToDb({ items, categories, seq, lastExportAt, messages });
+    if (supabaseOnline && messagesTableAvailable) {
+      try {
+        await sbRest(`messages?id=eq.${encodeURIComponent(msgId)}`, {
+          method: "PATCH",
+          headers: { Prefer: "return=minimal" },
+          body: JSON.stringify({ meta })
+        });
+      } catch {}
+    }
+
+    if (meta.requesterId) {
+      await createMessage({
+        recipientId: meta.requesterId,
+        recipientEmail: meta.requesterEmail || "",
+        kind: "loan",
+        title: `Genehmigt: ${it.name} (${it.id})`,
+        body: `${approver} hat deine Ausleihanfrage für „${it.name}“ (${it.id}) ab ${it.loanStart} (bis ca. ${it.returnDate || "offen"}) genehmigt.`,
+        itemId: it.id
+      });
+    }
+
+    await renderInboxList();
+    render();
+  }
+
+  async function rejectLoanRequest(msgId) {
+    if (!canApproveLoanRequests()) return alert("Keine Berechtigung zum Ablehnen.");
+    const msg = messages.find(m => m.id === msgId);
+    if (!msg) return;
+    const reason = prompt("Grund für die Ablehnung (optional):") || "";
+    const approver = fullNameOf(currentUser) || "Bearbeiter";
+    const meta = msg.meta || {};
+    meta.status = "rejected";
+    meta.rejectedBy = approver;
+    msg.meta = meta;
+
+    await saveStateToDb({ items, categories, seq, lastExportAt, messages });
+    if (supabaseOnline && messagesTableAvailable) {
+      try {
+        await sbRest(`messages?id=eq.${encodeURIComponent(msgId)}`, {
+          method: "PATCH",
+          headers: { Prefer: "return=minimal" },
+          body: JSON.stringify({ meta })
+        });
+      } catch {}
+    }
+
+    if (meta.requesterId) {
+      await createMessage({
+        recipientId: meta.requesterId,
+        recipientEmail: meta.requesterEmail || "",
+        kind: "info",
+        title: `Abgelehnt: ${msg.title.replace(/^Ausleihanfrage:\s*/, "")}`,
+        body: `${approver} hat deine Ausleihanfrage abgelehnt.${reason ? `\nGrund: ${reason}` : ""}`,
+        itemId: msg.item_id || ""
+      });
+    }
+
+    await renderInboxList();
+  }
+
+  // Auth & Profile
   function toggleAuthMode(mode) {
     const title = document.getElementById("authTitle");
     const subtitle = document.getElementById("authSubtitle");
@@ -1238,7 +1521,7 @@
       subtitle.textContent = "Vergib jetzt dein persönliches Passwort.";
     } else if (mode === "pending") {
       title.textContent = "⏳ Freigabe ausstehend";
-      subtitle.textContent = "Dein Konto wartet auf die Bestätigung durch einen Admin.";
+      subtitle.textContent = "Dein Konto wartet auf die Bestätigung durch einen Admin oder Vorsitzenden.";
     } else {
       title.textContent = "🔐 MVG Inventar – Anmeldung";
       subtitle.textContent = "Melde dich mit deiner E-Mail-Adresse und deinem Passwort an oder registriere dich neu.";
@@ -1247,14 +1530,7 @@
 
   function setPendingMailLink(prof) {
     const name = fullNameOf(prof);
-    const mailBody = encodeURIComponent(`Hallo Admin,
-
-ich habe mich für die MVG Inventar-App registriert und bitte um Freigabe:
-
-Name: ${name}
-E-Mail: ${prof.email || ""}
-
-Viele Grüße`);
+    const mailBody = encodeURIComponent(`Hallo Admin,\n\nich habe mich für die MVG Inventar-App registriert und bitte um Freigabe:\n\nName: ${name}\nE-Mail: ${prof.email || ""}\n\nViele Grüße`);
     document.getElementById("notifyAdminMailLink").href =
       `mailto:${ADMIN_NOTIFY_EMAIL}?subject=${encodeURIComponent("MVG Inventar: Freigabe für " + name)}&body=${mailBody}`;
   }
@@ -1264,11 +1540,7 @@ Viele Grüße`);
     try {
       const rows = await sbRest(`profiles?id=eq.${encodeURIComponent(authSession.user.id)}&select=id,email,first_name,last_name,display_name,role,active,approved`);
       if (rows && rows[0]) {
-        currentUser = {
-          ...rows[0],
-          approved: rows[0].approved !== false,
-          display_name: fullNameOf(rows[0])
-        };
+        currentUser = { ...rows[0], approved: rows[0].approved !== false, display_name: fullNameOf(rows[0]) };
         applyUserRoleToUi();
         return currentUser;
       }
@@ -1385,7 +1657,7 @@ Viele Grüße`);
 
     setPendingMailLink({ first_name: firstName, last_name: lastName, email });
     toggleAuthMode("pending");
-    alert(`✅ Registrierung erfolgreich! Ein Admin (${ADMIN_NOTIFY_EMAIL}) muss deinen Zugang noch freigeben.`);
+    alert(`✅ Registrierung erfolgreich! Ein Admin (${ADMIN_NOTIFY_EMAIL}) oder Vorsitzender muss deinen Zugang noch freigeben.`);
   }
 
   async function submitAuthReset(e) {
@@ -1624,7 +1896,7 @@ Viele Grüße`);
         const users = await sbRest("profiles?select=id,email,first_name,last_name,display_name,role,approved,active&order=display_name.asc");
         if (Array.isArray(users)) {
           registeredUsers = users;
-          populateRegisteredUsersDatalist();
+          populateBorrowerSelect(document.getElementById("fLentTo")?.value || "");
         }
       } catch {}
 
@@ -1855,7 +2127,7 @@ Viele Grüße`);
   }
 
   function handlePhotoSelect(event) {
-    if (!canEdit()) return;
+    if (!canCreateOrEditItems()) return;
     const files = Array.from(event.target.files || []);
     if (!files.length) return;
     Promise.all(files.map(f => compressImageFile(f))).then(compressedList => { pendingPhotos.push(...compressedList); renderPhotoGallery(); }).catch(() => alert("❌ Foto konnte nicht verarbeitet werden."));
@@ -1867,11 +2139,11 @@ Viele Grüße`);
     gal.innerHTML = pendingPhotos.map((src, idx) => `
       <div class="photo-thumb">
         <img src="${src}" alt="Foto ${idx + 1}" onclick="openLightboxArray(pendingPhotos, ${idx})" />
-        ${canEdit() ? `<button type="button" class="remove-btn" onclick="removePendingPhoto(${idx})" title="Foto entfernen">×</button>` : ""}
+        ${canCreateOrEditItems() ? `<button type="button" class="remove-btn" onclick="removePendingPhoto(${idx})" title="Foto entfernen">×</button>` : ""}
       </div>
     `).join("");
   }
-  function removePendingPhoto(idx) { if (!canEdit()) return; pendingPhotos.splice(idx, 1); renderPhotoGallery(); }
+  function removePendingPhoto(idx) { if (!canCreateOrEditItems()) return; pendingPhotos.splice(idx, 1); renderPhotoGallery(); }
 
   // Lightbox
   function openLightbox(itemId, idx = 0) { const it = items.find(x => x.id === itemId); if (!it) return; const list = getPhotos(it); if (list.length) openLightboxArray(list, idx); }
@@ -1897,14 +2169,14 @@ Viele Grüße`);
   function updateAdminButtonLabel() {
     const btn = document.getElementById("adminBtn");
     if (!btn) return;
-    if (!isUserAdmin() && Date.now() < adminPinUnlockedUntil) {
+    if (!isUserAdmin() && !isUserChairman() && Date.now() < adminPinUnlockedUntil) {
       const leftSec = Math.max(0, Math.ceil((adminPinUnlockedUntil - Date.now()) / 1000));
       btn.textContent = `⚙️ Admin (${leftSec}s)`;
       btn.style.display = "inline-flex";
       return;
     }
-    btn.textContent = "⚙️ Admin";
-    btn.style.display = isUserAdmin() ? "inline-flex" : "none";
+    btn.textContent = isUserChairman() && !isUserAdmin() ? "⚙️ Freigaben" : "⚙️ Admin";
+    btn.style.display = canOpenAdminModal() ? "inline-flex" : "none";
   }
 
   function updateAdminModalTimer() {
@@ -1912,6 +2184,10 @@ Viele Grüße`);
     if (!badge) return;
     if (isUserAdmin()) {
       badge.textContent = "Angemeldet als Admin";
+      return;
+    }
+    if (isUserChairman()) {
+      badge.textContent = "Vorsitzender · Freigaben";
       return;
     }
     const leftSec = Math.max(0, Math.ceil((adminPinUnlockedUntil - Date.now()) / 1000));
@@ -1933,7 +2209,7 @@ Viele Grüße`);
     updateAdminModalTimer();
     applyUserRoleToUi();
     adminCountdownInterval = setInterval(() => {
-      if (!isAdminPrivilegedNow()) { lockAdminSession(); return; }
+      if (!isUserAdmin() && !isUserChairman() && Date.now() >= adminPinUnlockedUntil) { lockAdminSession(); return; }
       updateAdminButtonLabel();
       updateAdminModalTimer();
     }, 500);
@@ -1969,8 +2245,16 @@ Viele Grüße`);
   }
 
   async function openAdminModal() {
-    if (!(await ensureAdminUnlocked())) return;
+    if (!canOpenAdminModal()) {
+      if (!(await ensureAdminUnlocked())) return;
+    }
+    const fullAdmin = isAdminPrivilegedNow();
     document.getElementById("adminStorageInfo").textContent = `Speicher: ${supabaseOnline ? "Supabase Live" : "Cache"} · ${items.length} Artikel`;
+    document.getElementById("adminUsersTitle").textContent = fullAdmin
+      ? "👥 Benutzer & Rollen verwalten"
+      : "👥 Benutzer-Freigaben (Vorsitzender)";
+    document.getElementById("adminSystemActions").style.display = fullAdmin ? "flex" : "none";
+    document.getElementById("lockPinBtn").style.display = Date.now() < adminPinUnlockedUntil ? "inline-flex" : "none";
     updateAdminModalTimer();
     await loadAdminUsersList();
     document.getElementById("adminModal").classList.add("open");
@@ -1990,24 +2274,34 @@ Viele Grüße`);
         return;
       }
       registeredUsers = rows;
-      populateRegisteredUsersDatalist();
+      populateBorrowerSelect(document.getElementById("fLentTo")?.value || "");
+      const fullAdmin = canManageUsersFull();
       box.innerHTML = rows.map(u => {
         const name = fullNameOf(u);
         const pending = u.approved === false;
         const isSelf = Boolean(currentUser && (u.id === currentUser.id || (u.email && currentUser.email && u.email.toLowerCase() === currentUser.email.toLowerCase())));
+        const roleVal = u.role === "editor" ? "manager" : (u.role || "viewer");
 
-        const roleControlHtml = isSelf
-          ? `<span class="role-badge">Admin (Du)</span>`
-          : `<select onchange="updateUserRole('${u.id}', this.value)">
-               <option value="viewer" ${u.role === 'viewer' ? 'selected' : ''}>Betrachter</option>
-               <option value="editor" ${u.role === 'editor' ? 'selected' : ''}>Bearbeiter</option>
-               <option value="admin" ${u.role === 'admin' ? 'selected' : ''}>Admin</option>
-             </select>`;
+        const roleControlHtml = fullAdmin
+          ? (isSelf
+              ? `<span class="role-badge">Admin (Du)</span>`
+              : `<select onchange="updateUserRole('${u.id}', this.value)">
+                   <option value="viewer" ${roleVal === 'viewer' ? 'selected' : ''}>Betrachter</option>
+                   <option value="manager" ${roleVal === 'manager' ? 'selected' : ''}>Verwalter</option>
+                   <option value="chairman" ${roleVal === 'chairman' ? 'selected' : ''}>Vorsitzender</option>
+                   <option value="admin" ${roleVal === 'admin' ? 'selected' : ''}>Admin</option>
+                 </select>`)
+          : `<span class="role-badge">${escapeHtml(roleLabelText(roleVal))}</span>`;
 
-        const approvalButtonsHtml = pending
-          ? `<button type="button" class="btn-ok btn-sm" onclick="approveUser('${u.id}')">Freigeben</button>
-             <button type="button" class="btn-danger-outline btn-sm" onclick="rejectUser('${u.id}', '${escapeHtml(name)}')">Ablehnen</button>`
-          : (!isSelf ? `<button type="button" class="btn-danger-outline btn-sm" onclick="rejectUser('${u.id}', '${escapeHtml(name)}')">Löschen</button>` : "");
+        let approvalButtonsHtml = "";
+        if (pending) {
+          approvalButtonsHtml += `<button type="button" class="btn-ok btn-sm" onclick="approveUser('${u.id}')">Freigeben</button>`;
+          if (fullAdmin) {
+            approvalButtonsHtml += `<button type="button" class="btn-danger-outline btn-sm" onclick="rejectUser('${u.id}', '${escapeHtml(name)}')">Ablehnen</button>`;
+          }
+        } else if (fullAdmin && !isSelf) {
+          approvalButtonsHtml += `<button type="button" class="btn-danger-outline btn-sm" onclick="rejectUser('${u.id}', '${escapeHtml(name)}')">Löschen</button>`;
+        }
 
         return `
           <div class="user-row ${pending ? 'pending' : ''}">
@@ -2042,7 +2336,7 @@ Viele Grüße`);
   }
 
   async function approveUser(userId) {
-    if (!(await ensureAdminUnlocked())) return;
+    if (!canApproveUsers()) return alert("Keine Berechtigung zum Freigeben.");
     try {
       await sbRest(`profiles?id=eq.${encodeURIComponent(userId)}`, {
         method: "PATCH",
@@ -2069,9 +2363,7 @@ Viele Grüße`);
         await sbRest(`profiles?id=eq.${encodeURIComponent(userId)}`, { method: "DELETE" });
       }
       await loadAdminUsersList();
-      alert(authDeleted
-        ? "✅ Benutzer abgelehnt und vollständig gelöscht."
-        : "✅ Profil gelöscht. Hinweis: Für das automatische Löschen aus auth.users wird die RPC `delete_user_account` in Supabase benötigt.");
+      alert(authDeleted ? "✅ Benutzer abgelehnt und vollständig gelöscht." : "✅ Profil gelöscht.");
     } catch (err) {
       alert("Löschen fehlgeschlagen: " + err.message);
     }
@@ -2080,7 +2372,7 @@ Viele Grüße`);
   // Backup & CSV
   async function exportBackup() {
     if (!(await ensureAdminUnlocked())) return;
-    const payload = { version: 18, exportedAt: new Date().toISOString(), seq, categories, items };
+    const payload = { version: 20, exportedAt: new Date().toISOString(), seq, categories, items };
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
@@ -2253,6 +2545,8 @@ Viele Grüße`);
   function render() {
     renderStats();
     const adminActive = isAdminPrivilegedNow();
+    const allowLockUnlock = canLockOrUnlockItems();
+    const allowPrint = canPrintLabels();
     const q = document.getElementById("searchInput").value.toLowerCase();
     const cf = document.getElementById("catFilter").value;
     const mode = quickStatFilter || document.getElementById("statusFilter").value;
@@ -2287,14 +2581,16 @@ Viele Grüße`);
       const photoHtml = photos.length ? `<img src="${photos[0]}" alt="${escapeHtml(i.name)}" onclick="event.stopPropagation(); openLightbox('${i.id}', 0)" />` : `<span>📦</span>`;
       const countHtml = photos.length > 1 ? `<div class="photo-count-badge">📷 ${photos.length}</div>` : "";
       const loanSpan = (i.loanStart || i.returnDate) ? ` (${i.loanStart || "?"} → ${i.returnDate || "offen"})` : "";
-      const adminButtonsHtml = adminActive
-        ? `<div style="display:flex; gap:6px;">
-              <button class="btn-outline btn-sm" style="color:var(--mvg-red);" onclick="deleteItemPrompt('${i.id}')">🗑️ Löschen</button>
-              ${!i.locked
-                ? `<button class="btn-outline btn-sm" style="color:var(--mvg-red);" onclick="openLockModal('${i.id}')">🔒 Sperren</button>`
-                : `<button class="btn-outline btn-sm" style="color:var(--ok);" onclick="openUnlockModal('${i.id}')">🔓 Entsperren</button>`}
-            </div>`
+
+      const printBtn = allowPrint ? `<button class="btn-outline btn-sm" onclick="printSingleLabel('${i.id}')">🏷️ Etikett</button>` : "";
+      const reqBtn = !i.locked ? `<button class="btn-outline btn-sm" onclick="openLoanRequestModal('${i.id}')">🙋 Anfragen</button>` : "";
+      const lockBtn = allowLockUnlock
+        ? (!i.locked
+            ? `<button class="btn-outline btn-sm" style="color:var(--mvg-red);" onclick="openLockModal('${i.id}')">🔒 Sperren</button>`
+            : `<button class="btn-outline btn-sm" style="color:var(--ok);" onclick="openUnlockModal('${i.id}')">🔓 Entsperren</button>`)
         : "";
+      const delBtn = adminActive ? `<button class="btn-outline btn-sm" style="color:var(--mvg-red);" onclick="deleteItemPrompt('${i.id}')">🗑️</button>` : "";
+
       return `
         <div class="item-card ${i.locked ? 'locked' : ''} ${otherLock ? 'checked-out' : ''} ${isSelected ? 'selected' : ''}"
              onclick="openEditModal('${i.id}')"
@@ -2316,8 +2612,8 @@ Viele Grüße`);
             ${i.locked ? `<div class="item-meta" style="color:var(--mvg-red);">🔒 Grund: ${escapeHtml(i.lockReason)} (Freigabe: ${escapeHtml(i.lockBy)})</div>` : ""}
           </div>
           <div class="item-actions" onclick="event.stopPropagation()">
-            <button class="btn-outline btn-sm" onclick="printSingleLabel('${i.id}')">🏷️ Etikett</button>
-            ${adminButtonsHtml}
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">${printBtn}${reqBtn}</div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">${lockBtn}${delBtn}</div>
           </div>
         </div>`;
     }).join("");
@@ -2333,14 +2629,19 @@ Viele Grüße`);
     const lentTo = document.getElementById("fLentTo").value.trim();
     const loanStart = document.getElementById("fLoanStart").value;
     const currentKey = buildLoanKey(lentTo, loanStart);
-    const unlocked = Boolean(canEdit() && lentTo && loanStart && loanSavedForKey && currentKey === activeLoanKey);
+    const unlocked = Boolean(canDirectLoan() && lentTo && loanStart && loanSavedForKey && currentKey === activeLoanKey);
     returnDate.disabled = !unlocked; returnDate.required = unlocked;
-    if (!unlocked) { returnDate.value = ""; hint.textContent = "Erst nach Zwischen-Speichern von Ausleiher & Beginn eintragbar."; }
+    if (!unlocked) { returnDate.value = ""; hint.textContent = "Erst nach Zwischen-Speichern der Ausleihe eintragbar."; }
     else { if (loanStart) returnDate.min = loanStart; hint.textContent = "Ausleihe zwischengespeichert – Rückgabedatum kann jetzt eingetragen werden."; }
   }
 
   function onStatusChange() {
-    const status = document.getElementById("fStatus").value;
+    const statusSel = document.getElementById("fStatus");
+    if (statusSel.value === "Ausgeliehen" && !canDirectLoan()) {
+      statusSel.value = "Einsatzbereit";
+      alert("Direkte Ausleihen dürfen nur Admins eintragen. Nutze stattdessen „Ausleihe anfragen“.");
+    }
+    const status = statusSel.value;
     const isLoaned = status === "Ausgeliehen";
     const isDefect = status === "Defekt / Reparatur";
     const loanBox = document.getElementById("loanFieldsBox");
@@ -2372,13 +2673,14 @@ Viele Grüße`);
   }
 
   function openNewModal() {
-    if (!canEdit()) return alert("Betrachter dürfen keine neuen Artikel anlegen.");
+    if (!canCreateOrEditItems()) return alert("Betrachter dürfen keine neuen Artikel anlegen.");
     stopCheckoutHeartbeat();
-    populateRegisteredUsersDatalist();
+    populateBorrowerSelect("");
     editingHistoryState = null; activeLoanKey = ""; loanSavedForKey = false;
     document.getElementById("modalTitle").textContent = "Neues Inventar anlegen";
     document.getElementById("checkoutBanner").style.display = "none";
     document.getElementById("btnForceCheckoutRelease").style.display = "none";
+    document.getElementById("btnRequestLoanInModal").style.display = "none";
     document.getElementById("itemForm").reset(); document.getElementById("editId").value = "";
     document.getElementById("fBuyer").value = "";
     document.getElementById("fElecNever").checked = false; document.getElementById("fElecDate").disabled = false;
@@ -2390,7 +2692,6 @@ Viele Grüße`);
   }
 
   async function openEditModal(id) {
-    populateRegisteredUsersDatalist();
     if (supabaseOnline) {
       try {
         const rows = await sbRest(`items?id=eq.${encodeURIComponent(id)}&select=*`);
@@ -2402,6 +2703,7 @@ Viele Grüße`);
       } catch {}
     }
     const it = items.find(x => x.id === id); if (!it) return;
+    populateBorrowerSelect(it.lentTo || "");
     editingHistoryState = null;
     document.getElementById("modalTitle").textContent = `${it.id} bearbeiten`; document.getElementById("editId").value = it.id;
     document.getElementById("fName").value = it.name; document.getElementById("fCategory").value = it.category;
@@ -2425,20 +2727,21 @@ Viele Grüße`);
     pendingPhotos = [...getPhotos(it)];
     renderPhotoGallery(); toggleElecDate(); renderHistory(it);
     document.getElementById("historySection").style.display = "block";
+    document.getElementById("btnRequestLoanInModal").style.display = it.locked ? "none" : "inline-flex";
 
     const otherLock = isCheckedOutByOther(it);
     const banner = document.getElementById("checkoutBanner");
     const forceBtn = document.getElementById("btnForceCheckoutRelease");
 
-    if (!canEdit()) {
-      banner.textContent = "👁️ Betrachter-Modus: Artikel ist schreibgeschützt.";
+    if (!canCreateOrEditItems()) {
+      banner.textContent = "👁️ Betrachter-Modus: Artikel ist schreibgeschützt. Du kannst aber eine Ausleihe anfragen.";
       banner.style.display = "block";
       forceBtn.style.display = "none";
       setFormDisabled(true);
     } else if (otherLock) {
       banner.textContent = `⏳ Dieser Artikel wird gerade von ${it.checkedOutBy} bearbeitet (Speichern gesperrt).`;
       banner.style.display = "block";
-      forceBtn.style.display = "inline-flex";
+      forceBtn.style.display = isAdminPrivilegedNow() ? "inline-flex" : "none";
       setFormDisabled(true);
     } else {
       banner.style.display = "none";
@@ -2469,7 +2772,7 @@ Viele Grüße`);
 
   async function cancelItemModal() {
     const id = document.getElementById("editId").value;
-    if (id && canEdit()) await releaseCheckoutLock(id);
+    if (id && canCreateOrEditItems()) await releaseCheckoutLock(id);
     closeModal("itemModal");
     await syncFromSupabase(false);
   }
@@ -2507,7 +2810,7 @@ Viele Grüße`);
 
   function collectFormPayload() {
     const status = document.getElementById("fStatus").value;
-    const isLoaned = status === "Ausgeliehen";
+    const isLoaned = status === "Ausgeliehen" && canDirectLoan();
     const isDefect = status === "Defekt / Reparatur";
     const lentTo = isLoaned ? document.getElementById("fLentTo").value.trim() : "";
     const loanStart = isLoaned ? document.getElementById("fLoanStart").value : "";
@@ -2519,7 +2822,8 @@ Viele Grüße`);
     return {
       name: document.getElementById("fName").value.trim(),
       category: document.getElementById("fCategory").value,
-      status, lentTo, loanStart, returnDate, loanPersisted: isLoaned,
+      status: isLoaned ? "Ausgeliehen" : status,
+      lentTo, loanStart, returnDate, loanPersisted: isLoaned,
       defectDesc: isDefect ? document.getElementById("fDefectDesc").value.trim() : "",
       elec, elecNever,
       elecDate: (elec === "ja" && !elecNever) ? document.getElementById("fElecDate").value : "",
@@ -2540,13 +2844,14 @@ Viele Grüße`);
 
   async function saveItem(e) {
     e.preventDefault();
-    if (!canEdit()) return alert("Betrachter dürfen keine Änderungen speichern.");
+    if (!canCreateOrEditItems()) return alert("Betrachter dürfen keine Änderungen speichern.");
     const editId = document.getElementById("editId").value;
     const payload = collectFormPayload();
 
     if (!payload.buyer) return alert("Bitte Ersteller / Käufer-Name angeben oder über „Übernehmen“ setzen.");
     if (payload.status === "Ausgeliehen") {
-      if (!payload.lentTo || !payload.loanStart) return alert("Bei Status „Ausgeliehen“ sind Name des Ausleihers und Beginn der Ausleihung Pflicht.");
+      if (!canDirectLoan()) return alert("Direkte Ausleihen dürfen nur Admins eintragen.");
+      if (!payload.lentTo || !payload.loanStart) return alert("Bei Status „Ausgeliehen“ sind Ausleiher und Beginn Pflicht.");
       if (payload.returnDate && payload.returnDate < payload.loanStart) return alert("Das Rückgabedatum darf nicht vor dem Beginn der Ausleihung liegen.");
     }
     if (payload.status === "Defekt / Reparatur" && !payload.defectDesc) return alert("Bei Status „Defekt / Reparatur“ ist eine Defekt-Beschreibung Pflicht.");
@@ -2628,42 +2933,42 @@ Viele Grüße`);
     closeModal("itemModal"); render();
   }
 
-  // Sperren & Entsperren
+  // Sperren & Entsperren (Admin oder Vorsitzender)
   async function openLockModal(id) {
-    if (!(await ensureAdminUnlocked())) return;
+    if (!canLockOrUnlockItems()) return alert("Nur Admin oder Vorsitzender dürfen Artikel sperren.");
     document.getElementById("lockId").value = id;
     document.getElementById("lockReason").value = "";
     document.getElementById("lockApprover").value = "";
     document.getElementById("lockModal").classList.add("open");
   }
   async function confirmLock() {
-    if (!(await ensureAdminUnlocked())) return;
+    if (!canLockOrUnlockItems()) return alert("Nur Admin oder Vorsitzender dürfen Artikel sperren.");
     const id = document.getElementById("lockId").value, reason = document.getElementById("lockReason").value.trim(), approver = document.getElementById("lockApprover").value.trim();
     if (!reason || !approver) return alert("Bitte Grund und Name der 2. Person angeben.");
     const it = items.find(x => x.id === id);
     if (it) {
       it.locked = true; it.lockReason = reason; it.lockBy = approver;
-      addLog(it, fullNameOf(currentUser) || "Admin", `🔒 Gesperrt (Grund: ${reason}, Freigabe: ${approver})`);
+      addLog(it, fullNameOf(currentUser) || "Vorstand", `🔒 Gesperrt (Grund: ${reason}, Freigabe: ${approver})`);
       await persist(it);
     }
     closeModal("lockModal"); render();
   }
 
   async function openUnlockModal(id) {
-    if (!(await ensureAdminUnlocked())) return;
+    if (!canLockOrUnlockItems()) return alert("Nur Admin oder Vorsitzender dürfen Sperren aufheben.");
     document.getElementById("unlockId").value = id;
     document.getElementById("unlockReason").value = "";
     document.getElementById("unlockApprover").value = "";
     document.getElementById("unlockModal").classList.add("open");
   }
   async function confirmUnlock() {
-    if (!(await ensureAdminUnlocked())) return;
+    if (!canLockOrUnlockItems()) return alert("Nur Admin oder Vorsitzender dürfen Sperren aufheben.");
     const id = document.getElementById("unlockId").value, reason = document.getElementById("unlockReason").value.trim(), approver = document.getElementById("unlockApprover").value.trim();
     if (!approver) return alert("Bitte Namen der autorisierten Person angeben.");
     const it = items.find(x => x.id === id);
     if (it) {
       it.locked = false; it.lockReason = ""; it.lockBy = "";
-      addLog(it, fullNameOf(currentUser) || "Admin", `🔓 Sperrung aufgehoben durch ${approver}${reason ? ` (${reason})` : ""}`);
+      addLog(it, fullNameOf(currentUser) || "Vorstand", `🔓 Sperrung aufgehoben durch ${approver}${reason ? ` (${reason})` : ""}`);
       await persist(it);
     }
     closeModal("unlockModal"); render();
@@ -2678,6 +2983,7 @@ Viele Grüße`);
 
   // Etiketten
   function renderAndPrintLabels(list) {
+    if (!canPrintLabels()) return alert("Betrachter dürfen keine Etiketten drucken.");
     if (!list.length) return alert("Keine Etiketten zum Drucken ausgewählt.");
     const grid = document.getElementById("labelGrid");
     grid.innerHTML = list.map(i => `<div class="qr-label"><img src="https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(i.id + ' | ' + i.name)}" alt="QR ${i.id}" /><div class="qr-info"><div class="l-id">${i.id}</div><div class="l-name">${escapeHtml(i.name)}</div><div class="l-org">MV Güglingen e.V.</div></div></div>`).join("");
@@ -2713,6 +3019,7 @@ Viele Grüße`);
       }
     } catch {}
     populateCategories();
+    populateBorrowerSelect("");
     applyUserRoleToUi();
     updateAdminButtonLabel();
     render();
