@@ -92,8 +92,21 @@
     .btn-ok:hover:not(:disabled) { opacity: 0.92; }
     .btn-outline { background: #FFFFFF; border: 1px solid #D1D5DB; color: var(--mvg-black); }
     .btn-outline:hover:not(:disabled) { background: #F9FAFB; border-color: #9CA3AF; }
-    .btn-outline.has-warning { border-color: var(--warn); background: #FFFBEB; color: #92400E; }
+    .btn-danger-outline { background: #FEF2F2; border: 1px solid #FCA5A5; color: var(--mvg-red-dark); }
+    .btn-danger-outline:hover:not(:disabled) { background: #FEE2E2; }
     .btn-sm { padding: 6px 10px; font-size: 0.82rem; border-radius: 8px; }
+
+    .role-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: #F3F4F6;
+      border: 1px solid #D1D5DB;
+      color: #111827;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
 
     /* Hauptbereich */
     .container { max-width: 1240px; margin: 22px auto; padding: 0 18px 48px; }
@@ -296,6 +309,13 @@
       box-shadow: 0 25px 50px rgba(0,0,0,0.25);
       border-top: 5px solid var(--mvg-red);
     }
+    .modal-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 0 0 16px;
+    }
+    .modal-header h2 { margin: 0; font-size: 1.25rem; color: var(--mvg-black); }
     .modal h2 { margin: 0 0 16px; font-size: 1.25rem; color: var(--mvg-black); }
     .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     @media (max-width: 580px) { .form-grid { grid-template-columns: 1fr; } }
@@ -388,18 +408,6 @@
       font-size: 0.78rem;
       white-space: nowrap;
     }
-    .backup-banner {
-      margin-top: 10px;
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 0.84rem;
-      line-height: 1.35;
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
-    .backup-banner.warn { background: #FFFBEB; border: 1px solid #FCD34D; color: #92400E; }
-    .backup-banner.ok { background: #DCFCE7; border: 1px solid #86EFAC; color: #166534; }
 
     /* Benutzerverwaltung im Admin-Menü */
     .user-row {
@@ -527,6 +535,7 @@
   <div class="stats" id="statsBar"></div>
 
   <div class="toolbar">
+    <button type="button" class="btn-outline btn-sm" id="resetFiltersBtn" onclick="resetFilters()" title="Filter & Suche zurücksetzen">← Zurück</button>
     <input type="search" id="searchInput" placeholder="🔎 Suchen (Name, Nummer, Lagerort, Ausgeliehen...)" oninput="render()" />
     <select id="catFilter" onchange="render()"></select>
     <select id="statusFilter" onchange="onStatusFilterDropdownChange()">
@@ -544,7 +553,10 @@
 <!-- Modal: Offline QR-Scanner -->
 <div class="modal-backdrop" id="qrModal" style="z-index:130;">
   <div class="modal" style="max-width:480px;">
-    <h2>📷 QR-Code scannen</h2>
+    <div class="modal-header">
+      <button type="button" class="btn-outline btn-sm" onclick="closeQrScannerModal()">← Zurück</button>
+      <h2>📷 QR-Code scannen</h2>
+    </div>
     <div class="qr-video-wrap" id="qrVideoWrap">
       <video id="qrVideo" playsinline muted></video>
       <div id="qrPlaceholder">Kamera wird geprüft …</div>
@@ -564,10 +576,13 @@
   </div>
 </div>
 
-<!-- Modal: Admin-PIN-Abfrage (für Nicht-Admins bei geschützten Aktionen) -->
+<!-- Modal: Admin-PIN-Abfrage -->
 <div class="modal-backdrop" id="adminPinModal" style="z-index:260;">
   <div class="modal" style="max-width:360px;">
-    <h2>🔐 Admin-PIN eingeben</h2>
+    <div class="modal-header">
+      <button type="button" class="btn-outline btn-sm" onclick="closeModal('adminPinModal')">← Zurück</button>
+      <h2>🔐 Admin-PIN</h2>
+    </div>
     <p style="font-size:0.86rem; color:var(--mvg-gray); margin-top:0;">
       Für diese Admin-Aktion wird die Admin-PIN benötigt (gültig für 60 Sekunden).
     </p>
@@ -584,19 +599,21 @@
   </div>
 </div>
 
-<!-- Modal: Admin-Menü (für Admins direkt sichtbar, für andere nur per PIN) -->
+<!-- Modal: Admin-Menü -->
 <div class="modal-backdrop" id="adminModal">
-  <div class="modal" style="max-width:540px;">
-    <h2>⚙️ Admin-Bereich</h2>
+  <div class="modal" style="max-width:560px;">
+    <div class="modal-header">
+      <button type="button" class="btn-outline btn-sm" onclick="closeModal('adminModal')">← Zurück</button>
+      <h2>⚙️ Admin-Bereich</h2>
+    </div>
     <div class="admin-info">
       <span id="adminStorageInfo">Speicherstatus wird ermittelt …</span>
       <span class="admin-timer" id="adminTimerBadge">Admin</span>
     </div>
-    <div id="backupStatusBanner"></div>
 
     <div style="margin-top:14px;">
       <div style="font-size:0.9rem; font-weight:700; margin-bottom:8px;">👥 Benutzer &amp; Rollen verwalten</div>
-      <div id="adminUsersList" style="display:flex; flex-direction:column; gap:8px; max-height:220px; overflow-y:auto;"></div>
+      <div id="adminUsersList" style="display:flex; flex-direction:column; gap:8px; max-height:240px; overflow-y:auto;"></div>
     </div>
 
     <div class="admin-grid" style="margin-top:14px;">
@@ -618,7 +635,10 @@
 <!-- Modal: Artikel anlegen / bearbeiten -->
 <div class="modal-backdrop" id="itemModal">
   <div class="modal">
-    <h2 id="modalTitle">Neues Inventar anlegen</h2>
+    <div class="modal-header">
+      <button type="button" class="btn-outline btn-sm" onclick="cancelItemModal()">← Zurück</button>
+      <h2 id="modalTitle">Neues Inventar anlegen</h2>
+    </div>
     <div class="checkout-banner" id="checkoutBanner"></div>
     <form id="itemForm" onsubmit="saveItem(event)">
       <input type="hidden" id="editId" />
@@ -711,7 +731,7 @@
 
       <div class="modal-footer">
         <button type="button" class="btn-outline" id="btnForceCheckoutRelease" style="display:none; color:var(--warn);" onclick="forceReleaseCurrentCheckout()">🔓 Checkout lösen (Admin)</button>
-        <button type="button" class="btn-outline" onclick="cancelItemModal()">Abbrechen</button>
+        <button type="button" class="btn-outline" onclick="cancelItemModal()">← Zurück</button>
         <button type="submit" class="btn-primary" id="btnSaveItem">💾 Speichern</button>
       </div>
     </form>
@@ -721,7 +741,10 @@
 <!-- Modal: Sperren -->
 <div class="modal-backdrop" id="lockModal">
   <div class="modal" style="max-width:460px;">
-    <h2>🔒 Inventar sperren (Archiv)</h2>
+    <div class="modal-header">
+      <button type="button" class="btn-outline btn-sm" onclick="closeModal('lockModal')">← Zurück</button>
+      <h2>🔒 Inventar sperren</h2>
+    </div>
     <p style="font-size:0.88rem; color:var(--mvg-gray); margin-top:0;">
       Gegenstände werden nicht gelöscht, sondern dauerhaft gesperrt. Die Inventarnummer wird niemals doppelt vergeben.
     </p>
@@ -738,7 +761,10 @@
 <!-- Modal: Entsperren -->
 <div class="modal-backdrop" id="unlockModal">
   <div class="modal" style="max-width:460px;">
-    <h2>🔓 Sperrung aufheben</h2>
+    <div class="modal-header">
+      <button type="button" class="btn-outline btn-sm" onclick="closeModal('unlockModal')">← Zurück</button>
+      <h2>🔓 Sperrung aufheben</h2>
+    </div>
     <p style="font-size:0.88rem; color:var(--mvg-gray); margin-top:0;">
       Der Artikel wird wieder in die aktive Inventarliste übernommen. Dieser Vorgang wird in der Historie gespeichert.
     </p>
@@ -779,7 +805,7 @@
       </div>
     </form>
 
-    <!-- Selbst-Registrierung mit Vor- und Nachname -->
+    <!-- Selbst-Registrierung -->
     <form id="authRegisterForm" onsubmit="submitAuthRegister(event)" style="display:none;">
       <div class="form-grid" style="margin-bottom:10px;">
         <div class="field">
@@ -800,10 +826,10 @@
         <input type="password" id="regPassword" required minlength="6" autocomplete="new-password" placeholder="••••••••" />
       </div>
       <p style="font-size:0.8rem; color:var(--mvg-gray); margin:10px 0 0;">
-        Nach der Registrierung muss dein Zugang noch vom Admin freigegeben werden. Du kannst den Admin auch direkt per E-Mail an <b>info@musikverein-gueglingen.de</b> benachrichtigen.
+        Nach der Registrierung muss dein Zugang noch vom Admin freigegeben werden. Du kannst den Admin auch direkt per E-Mail an <b>admin-@musikverein-gueglingen.de</b> benachrichtigen.
       </p>
       <div class="modal-footer" style="justify-content:space-between;">
-        <button type="button" class="btn-outline btn-sm" onclick="toggleAuthMode('login')">Zurück</button>
+        <button type="button" class="btn-outline btn-sm" onclick="toggleAuthMode('login')">← Zurück</button>
         <button type="submit" class="btn-primary">Registrieren</button>
       </div>
     </form>
@@ -815,12 +841,12 @@
         <input type="email" id="resetEmail" required placeholder="name@beispiel.de" />
       </div>
       <div class="modal-footer" style="justify-content:space-between;">
-        <button type="button" class="btn-outline btn-sm" onclick="toggleAuthMode('login')">Zurück</button>
+        <button type="button" class="btn-outline btn-sm" onclick="toggleAuthMode('login')">← Zurück</button>
         <button type="submit" class="btn-primary">Reset-Link senden</button>
       </div>
     </form>
 
-    <!-- Neues Passwort vergeben (nach Reset- oder Einladungs-Link) -->
+    <!-- Neues Passwort vergeben -->
     <form id="authNewPwForm" onsubmit="submitNewPassword(event)" style="display:none;">
       <div class="field">
         <label for="newPwInput">Neues Passwort vergeben</label>
@@ -838,7 +864,7 @@
         Sobald deine Rolle zugewiesen wurde, kannst du dich normal anmelden.
       </p>
       <div class="modal-footer" style="justify-content:space-between;">
-        <a id="notifyAdminMailLink" href="mailto:info@musikverein-gueglingen.de" class="btn-outline btn-sm" style="text-decoration:none; display:inline-flex; align-items:center; padding:8px 12px; border-radius:8px; border:1px solid #D1D5DB; color:#111827; font-weight:600; font-size:0.84rem;">✉️ Admin erinnern</a>
+        <a id="notifyAdminMailLink" href="mailto:admin-@musikverein-gueglingen.de" class="btn-outline btn-sm" style="text-decoration:none; display:inline-flex; align-items:center; padding:8px 12px; border-radius:8px; border:1px solid #D1D5DB; color:#111827; font-weight:600; font-size:0.84rem;">✉️ Admin erinnern</a>
         <button type="button" class="btn-outline btn-sm" onclick="logoutUser()">Abmelden</button>
       </div>
     </div>
@@ -862,10 +888,10 @@
   const SUPABASE_KEY = "sb_publishable_O3CJE6pyM2OHPD6ymQcuCQ_A2WHaKW_";
   const STORAGE_BUCKET = "inventar-fotos";
   const CHECKOUT_MINUTES = 5;
+  const AUTH_REDIRECT_URL = "https://lucabesemer.github.io/Inventarverwaltung/";
 
-  // Admin-PIN für Nicht-Admins (Fallback, wenn jemand am Gerät kurz Admin-Aktion ausführen muss)
   const ADMIN_PIN = "1966";
-  const ADMIN_NOTIFY_EMAIL = "info@musikverein-gueglingen.de";
+  const ADMIN_NOTIFY_EMAIL = "admin-@musikverein-gueglingen.de";
   const ADMIN_TIMEOUT_MS = 60 * 1000;
   const DEFAULT_CATEGORIES = ["Bewirtung", "Kleidung", "Bühne", "Elektrik/Technik", "Werkzeug", "Instrument", "Noten", "Sonstiges"];
 
@@ -883,7 +909,7 @@
   })();
 
   let authSession = null;
-  let currentUser = null; // { id, email, first_name, last_name, display_name, role, approved }
+  let currentUser = null;
 
   let categories = [...DEFAULT_CATEGORIES];
   let seq = 0;
@@ -894,7 +920,6 @@
   let lbPhotos = [];
   let lbIndex = 0;
 
-  let hasUnexportedChanges = false;
   let lastExportAt = "";
   let quickStatFilter = "";
   let activeLoanKey = "";
@@ -941,6 +966,14 @@
     };
   }
 
+  function resetFilters() {
+    quickStatFilter = "";
+    document.getElementById("searchInput").value = "";
+    document.getElementById("catFilter").value = "";
+    document.getElementById("statusFilter").value = "";
+    render();
+  }
+
   function applyUserRoleToUi() {
     const sub = document.getElementById("headerSub");
     const roleLabel = currentUser?.role === "admin" ? "Admin" : currentUser?.role === "editor" ? "Bearbeiter" : "Betrachter";
@@ -952,7 +985,6 @@
     const newBtn = document.getElementById("newItemBtn");
     if (newBtn) newBtn.style.display = canEdit() ? "inline-flex" : "none";
 
-    // Admin-Menü standardmäßig NUR bei Admins sichtbar
     const adminBtn = document.getElementById("adminBtn");
     if (adminBtn) adminBtn.style.display = isUserAdmin() ? "inline-flex" : "none";
 
@@ -985,6 +1017,20 @@
       title.textContent = "🔐 MVG Inventar – Anmeldung";
       subtitle.textContent = "Melde dich mit deiner E-Mail-Adresse und deinem Passwort an oder registriere dich neu.";
     }
+  }
+
+  function setPendingMailLink(prof) {
+    const name = fullNameOf(prof);
+    const mailBody = encodeURIComponent(`Hallo Admin,
+
+ich habe mich für die MVG Inventar-App registriert und bitte um Freigabe:
+
+Name: ${name}
+E-Mail: ${prof.email || ""}
+
+Viele Grüße`);
+    document.getElementById("notifyAdminMailLink").href =
+      `mailto:${ADMIN_NOTIFY_EMAIL}?subject=${encodeURIComponent("MVG Inventar: Freigabe für " + name)}&body=${mailBody}`;
   }
 
   async function loadUserProfile() {
@@ -1045,15 +1091,7 @@
         authSession = JSON.parse(saved);
         const prof = await loadUserProfile();
         if (prof && !prof.approved) {
-          const mailBody = encodeURIComponent(`Hallo Admin,
-
-ich habe mich für die MVG Inventar-App registriert und bitte um Freigabe:
-
-Name: ${fullNameOf(prof)}
-E-Mail: ${prof.email}
-
-Viele Grüße`);
-          document.getElementById("notifyAdminMailLink").href = `mailto:${ADMIN_NOTIFY_EMAIL}?subject=${encodeURIComponent("MVG Inventar: Freigabe für " + fullNameOf(prof))}&body=${mailBody}`;
+          setPendingMailLink(prof);
           toggleAuthMode("pending");
           document.getElementById("authModal").classList.add("open");
           return false;
@@ -1086,15 +1124,7 @@ Viele Grüße`);
     localStorage.setItem("mvg_auth_session", JSON.stringify(authSession));
     const prof = await loadUserProfile();
     if (prof && !prof.approved) {
-      const mailBody = encodeURIComponent(`Hallo Admin,
-
-ich habe mich für die MVG Inventar-App registriert und bitte um Freigabe:
-
-Name: ${fullNameOf(prof)}
-E-Mail: ${prof.email}
-
-Viele Grüße`);
-      document.getElementById("notifyAdminMailLink").href = `mailto:${ADMIN_NOTIFY_EMAIL}?subject=${encodeURIComponent("MVG Inventar: Freigabe für " + fullNameOf(prof))}&body=${mailBody}`;
+      setPendingMailLink(prof);
       toggleAuthMode("pending");
       return;
     }
@@ -1117,6 +1147,7 @@ Viele Grüße`);
       body: JSON.stringify({
         email,
         password,
+        options: { emailRedirectTo: AUTH_REDIRECT_URL },
         data: { first_name: firstName, last_name: lastName, display_name: displayName }
       })
     });
@@ -1126,31 +1157,25 @@ Viele Grüße`);
       return;
     }
 
-    // Falls Mail-Benachrichtigung als mailto angeboten werden soll (Fallback ohne Edge Function)
-    const mailBody = encodeURIComponent(`Hallo Admin,
-
-eine neue Person hat sich für die MVG Inventar-App registriert und wartet auf Freigabe:
-
-Vorname: ${firstName}
-Nachname: ${lastName}
-E-Mail: ${email}
-
-Bitte im Admin-Menü freigeben und eine Rolle zuweisen.`);
-    document.getElementById("notifyAdminMailLink").href = `mailto:${ADMIN_NOTIFY_EMAIL}?subject=${encodeURIComponent("MVG Inventar: Neue Registrierung – " + displayName)}&body=${mailBody}`;
+    setPendingMailLink({ first_name: firstName, last_name: lastName, email });
     toggleAuthMode("pending");
-    alert(`✅ Registrierung erfolgreich! Ein Admin muss deinen Zugang (${displayName}) noch freigeben.`);
+    alert(`✅ Registrierung erfolgreich! Ein Admin (${ADMIN_NOTIFY_EMAIL}) muss deinen Zugang noch freigeben.`);
   }
 
   async function submitAuthReset(e) {
     e.preventDefault();
     const email = document.getElementById("resetEmail").value.trim();
+    const redirectTo = window.location.hostname.endsWith("github.io")
+      ? AUTH_REDIRECT_URL
+      : (window.location.origin + window.location.pathname);
     const res = await fetch(`${SUPABASE_URL}/auth/v1/recover`, {
       method: "POST",
       headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json" },
-      body: JSON.stringify({ email, redirect_to: window.location.origin + window.location.pathname })
+      body: JSON.stringify({ email, redirect_to: redirectTo })
     });
     if (!res.ok) {
-      alert("❌ Konnte Reset-Mail nicht senden.");
+      const errData = await res.json().catch(() => ({}));
+      alert("❌ Konnte Reset-Mail nicht senden: " + (errData.error_description || errData.msg || "Fehler"));
       return;
     }
     alert("✅ Falls die E-Mail bekannt ist, wurde ein Link zum Zurücksetzen verschickt.");
@@ -1373,7 +1398,7 @@ Bitte im Admin-Menü freigeben und eine Rolle zuweisen.`);
         return Number.isFinite(n) && n > m ? n : m;
       }, 0);
       if (maxNum > seq) seq = maxNum;
-      await saveStateToDb({ items, categories, seq, hasUnexportedChanges, lastExportAt });
+      await saveStateToDb({ items, categories, seq, lastExportAt });
       const timeStr = new Date().toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
       setSyncBadge(true, `Live · ${timeStr}`);
       populateCategories();
@@ -1434,12 +1459,9 @@ Bitte im Admin-Menü freigeben und eine Rolle zuweisen.`);
     });
   }
 
-  async function persist(markDirty = true, syncItem = null, deletedId = null) {
-    if (markDirty) hasUnexportedChanges = true;
+  async function persist(syncItem = null, deletedId = null) {
     try {
-      await saveStateToDb({ items, categories, seq, hasUnexportedChanges, lastExportAt });
-      updateAdminButtonLabel();
-      renderBackupStatusBanner();
+      await saveStateToDb({ items, categories, seq, lastExportAt });
     } catch {}
 
     if (supabaseOnline) {
@@ -1460,16 +1482,6 @@ Bitte im Admin-Menü freigeben und eine Rolle zuweisen.`);
       }
     }
     return true;
-  }
-
-  function renderBackupStatusBanner() {
-    const el = document.getElementById("backupStatusBanner");
-    if (!el) return;
-    if (hasUnexportedChanges) {
-      el.innerHTML = `<div class="backup-banner warn"><b>⚠️ Ungesicherte Änderungen vorhanden!</b><span>Seit dem letzten JSON-Export (${lastExportAt || "bisher noch keiner"}) wurden Daten geändert.</span></div>`;
-    } else {
-      el.innerHTML = `<div class="backup-banner ok"><b>✅ Backup ist aktuell</b><span>Letzter JSON-Export: ${lastExportAt || "gerade geladen"}.</span></div>`;
-    }
   }
 
   function todayIso() { return new Date().toISOString().slice(0, 10); }
@@ -1640,15 +1652,13 @@ Bitte im Admin-Menü freigeben und eine Rolle zuweisen.`);
   function updateAdminButtonLabel() {
     const btn = document.getElementById("adminBtn");
     if (!btn) return;
-    btn.classList.toggle("has-warning", hasUnexportedChanges);
-    const suffix = hasUnexportedChanges ? " • !" : "";
     if (!isUserAdmin() && Date.now() < adminPinUnlockedUntil) {
       const leftSec = Math.max(0, Math.ceil((adminPinUnlockedUntil - Date.now()) / 1000));
-      btn.textContent = `⚙️ Admin (${leftSec}s)${suffix}`;
+      btn.textContent = `⚙️ Admin (${leftSec}s)`;
       btn.style.display = "inline-flex";
       return;
     }
-    btn.textContent = `⚙️ Admin${suffix}`;
+    btn.textContent = "⚙️ Admin";
     btn.style.display = isUserAdmin() ? "inline-flex" : "none";
   }
 
@@ -1714,7 +1724,6 @@ Bitte im Admin-Menü freigeben und eine Rolle zuweisen.`);
   async function openAdminModal() {
     if (!(await ensureAdminUnlocked())) return;
     document.getElementById("adminStorageInfo").textContent = `Speicher: ${supabaseOnline ? "Supabase Live" : "Cache"} · ${items.length} Artikel`;
-    renderBackupStatusBanner();
     updateAdminModalTimer();
     await loadAdminUsersList();
     document.getElementById("adminModal").classList.add("open");
@@ -1736,19 +1745,30 @@ Bitte im Admin-Menü freigeben und eine Rolle zuweisen.`);
       box.innerHTML = rows.map(u => {
         const name = fullNameOf(u);
         const pending = u.approved === false;
+        const isSelf = Boolean(currentUser && (u.id === currentUser.id || (u.email && currentUser.email && u.email.toLowerCase() === currentUser.email.toLowerCase())));
+
+        const roleControlHtml = isSelf
+          ? `<span class="role-badge">Admin (Du)</span>`
+          : `<select onchange="updateUserRole('${u.id}', this.value)">
+               <option value="viewer" ${u.role === 'viewer' ? 'selected' : ''}>Betrachter</option>
+               <option value="editor" ${u.role === 'editor' ? 'selected' : ''}>Bearbeiter</option>
+               <option value="admin" ${u.role === 'admin' ? 'selected' : ''}>Admin</option>
+             </select>`;
+
+        const approvalButtonsHtml = pending
+          ? `<button type="button" class="btn-ok btn-sm" onclick="approveUser('${u.id}')">Freigeben</button>
+             <button type="button" class="btn-danger-outline btn-sm" onclick="rejectUser('${u.id}', '${escapeHtml(name)}')">Ablehnen</button>`
+          : (!isSelf ? `<button type="button" class="btn-danger-outline btn-sm" onclick="rejectUser('${u.id}', '${escapeHtml(name)}')">Löschen</button>` : "");
+
         return `
           <div class="user-row ${pending ? 'pending' : ''}">
             <div>
               <b>${escapeHtml(name)}</b> ${pending ? '<span style="color:#92400E; font-weight:700;">(wartet auf Freigabe)</span>' : ''}<br/>
               <small style="color:var(--mvg-gray);">${escapeHtml(u.email || '')}</small>
             </div>
-            <div style="display:flex; gap:6px; align-items:center;">
-              <select onchange="updateUserRole('${u.id}', this.value)">
-                <option value="viewer" ${u.role === 'viewer' ? 'selected' : ''}>Betrachter</option>
-                <option value="editor" ${u.role === 'editor' ? 'selected' : ''}>Bearbeiter</option>
-                <option value="admin" ${u.role === 'admin' ? 'selected' : ''}>Admin</option>
-              </select>
-              ${pending ? `<button type="button" class="btn-ok btn-sm" onclick="approveUser('${u.id}')">Freigeben</button>` : ''}
+            <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+              ${roleControlHtml}
+              ${approvalButtonsHtml}
             </div>
           </div>`;
       }).join("");
@@ -1759,6 +1779,7 @@ Bitte im Admin-Menü freigeben und eine Rolle zuweisen.`);
 
   async function updateUserRole(userId, newRole) {
     if (!(await ensureAdminUnlocked())) return;
+    if (currentUser && userId === currentUser.id) return alert("Die eigene Rolle kann nicht geändert werden.");
     try {
       await sbRest(`profiles?id=eq.${encodeURIComponent(userId)}`, {
         method: "PATCH",
@@ -1785,18 +1806,37 @@ Bitte im Admin-Menü freigeben und eine Rolle zuweisen.`);
     }
   }
 
+  async function rejectUser(userId, name = "") {
+    if (!(await ensureAdminUnlocked())) return;
+    if (currentUser && userId === currentUser.id) return alert("Du kannst dein eigenes Admin-Konto nicht löschen.");
+    if (!confirm(`Benutzer „${name || userId}“ wirklich ablehnen und aus der Datenbank löschen?`)) return;
+    try {
+      let authDeleted = false;
+      try {
+        await sbRpc("delete_user_account", { target_user_id: userId });
+        authDeleted = true;
+      } catch {}
+      await sbRest(`profiles?id=eq.${encodeURIComponent(userId)}`, { method: "DELETE" });
+      await loadAdminUsersList();
+      alert(authDeleted
+        ? "✅ Benutzer abgelehnt und vollständig gelöscht."
+        : "✅ Profil gelöscht. Hinweis: Für das automatische Löschen aus auth.users wird die RPC `delete_user_account` in Supabase benötigt.");
+    } catch (err) {
+      alert("Löschen fehlgeschlagen: " + err.message);
+    }
+  }
+
   // Backup & CSV
   async function exportBackup() {
     if (!(await ensureAdminUnlocked())) return;
-    const payload = { version: 16, exportedAt: new Date().toISOString(), seq, categories, items };
+    const payload = { version: 17, exportedAt: new Date().toISOString(), seq, categories, items };
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url; a.download = `mvg-inventar-${todayIso()}.json`; a.click();
     URL.revokeObjectURL(url);
-    hasUnexportedChanges = false;
     lastExportAt = nowStamp();
-    await persist(false);
+    await persist();
   }
 
   function importBackup(event) {
@@ -1810,10 +1850,9 @@ Bitte im Admin-Menü freigeben und eine Rolle zuweisen.`);
         items = normalizeItems(data.items);
         categories = Array.isArray(data.categories) ? data.categories : [...DEFAULT_CATEGORIES];
         seq = Number.isFinite(data.seq) ? data.seq : items.length;
-        hasUnexportedChanges = false;
         lastExportAt = nowStamp();
         selectedIds.clear();
-        await saveStateToDb({ items, categories, seq, hasUnexportedChanges, lastExportAt });
+        await saveStateToDb({ items, categories, seq, lastExportAt });
         if (supabaseOnline && items.length) {
           await sbRest("items", {
             method: "POST",
@@ -1851,7 +1890,7 @@ Bitte im Admin-Menü freigeben und eine Rolle zuweisen.`);
     const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
-    a.href = url; a.download = `mvg-inventar-text-${todayIso()}.csv`; a.click();
+    a.href = url; a.download = `mvg-inventar-${todayIso()}.csv`; a.click();
     URL.revokeObjectURL(url);
   }
 
@@ -1862,7 +1901,7 @@ Bitte im Admin-Menü freigeben und eine Rolle zuweisen.`);
     if (!confirm(`„${it.name}“ (${it.id}) wirklich endgültig löschen?`)) return;
     items = items.filter(x => x.id !== id);
     selectedIds.delete(id);
-    await persist(true, null, id);
+    await persist(null, id);
     updateSelectionBar();
     render();
   }
@@ -1871,10 +1910,10 @@ Bitte im Admin-Menü freigeben und eine Rolle zuweisen.`);
     if (!(await ensureAdminUnlocked())) return;
     const check = prompt("Tippe zur Bestätigung LÖSCHEN ein (alle Artikel werden gelöscht, Zähler auf 0001):");
     if (check !== "LÖSCHEN") return;
-    items = []; seq = 0; selectedIds.clear(); hasUnexportedChanges = false; lastExportAt = nowStamp();
-    await saveStateToDb({ items, categories, seq, hasUnexportedChanges, lastExportAt });
+    items = []; seq = 0; selectedIds.clear(); lastExportAt = nowStamp();
+    await saveStateToDb({ items, categories, seq, lastExportAt });
     if (supabaseOnline) await sbRest("items?id=neq.__none__", { method: "DELETE" });
-    updateSelectionBar(); updateAdminButtonLabel(); renderBackupStatusBanner(); closeModal("adminModal"); render();
+    updateSelectionBar(); updateAdminButtonLabel(); closeModal("adminModal"); render();
   }
 
   async function nextId() {
@@ -1908,7 +1947,7 @@ Bitte im Admin-Menü freigeben und eine Rolle zuweisen.`);
     const clean = name.trim();
     if (categories.includes(clean)) return alert("Diese Kategorie existiert bereits.");
     categories.push(clean);
-    await saveStateToDb({ items, categories, seq, hasUnexportedChanges, lastExportAt });
+    await saveStateToDb({ items, categories, seq, lastExportAt });
     if (supabaseOnline) {
       try { await sbRest("categories", { method: "POST", headers: { Prefer: "resolution=ignore-duplicates,return=minimal" }, body: JSON.stringify({ name: clean }) }); } catch {}
     }
@@ -2204,12 +2243,12 @@ Bitte im Admin-Menü freigeben und eine Rolle zuweisen.`);
     const newUser = (document.getElementById("histUserInput")?.value || "").trim() || fullNameOf(currentUser) || "Admin";
     if (!newText) return alert("Bitte einen Historientext eingeben.");
     it.history[idx].user = newUser; it.history[idx].text = newText;
-    editingHistoryState = null; await persist(true, it); renderHistory(it);
+    editingHistoryState = null; await persist(it); renderHistory(it);
   }
   async function deleteHistory(itemId, idx) {
     if (!(await ensureAdminUnlocked())) return;
     const it = items.find(x => x.id === itemId); if (!it) return;
-    it.history.splice(idx, 1); editingHistoryState = null; await persist(true, it); renderHistory(it);
+    it.history.splice(idx, 1); editingHistoryState = null; await persist(it); renderHistory(it);
   }
 
   function collectFormPayload() {
@@ -2262,7 +2301,7 @@ Bitte im Admin-Menü freigeben und eine Rolle zuweisen.`);
       else if (payload.status === "Defekt / Reparatur") parts.push(`Defekt: ${payload.defectDesc}`);
       addLog(newItem, actor, parts.join(" · "));
       items.unshift(newItem);
-      await persist(true, newItem);
+      await persist(newItem);
       pendingPhotos = []; closeModal("itemModal"); render();
       return;
     }
@@ -2300,7 +2339,7 @@ Bitte im Admin-Menü freigeben und eine Rolle zuweisen.`);
     if (parts.length) addLog(it, actor, parts.join(" · "));
 
     stopCheckoutHeartbeat();
-    await persist(true, it);
+    await persist(it);
     pendingPhotos = [];
     closeModal("itemModal"); render();
   }
@@ -2321,7 +2360,7 @@ Bitte im Admin-Menü freigeben und eine Rolle zuweisen.`);
     if (it) {
       it.locked = true; it.lockReason = reason; it.lockBy = approver;
       addLog(it, fullNameOf(currentUser) || "Admin", `🔒 Gesperrt (Grund: ${reason}, Freigabe: ${approver})`);
-      await persist(true, it);
+      await persist(it);
     }
     closeModal("lockModal"); render();
   }
@@ -2341,7 +2380,7 @@ Bitte im Admin-Menü freigeben und eine Rolle zuweisen.`);
     if (it) {
       it.locked = false; it.lockReason = ""; it.lockBy = "";
       addLog(it, fullNameOf(currentUser) || "Admin", `🔓 Sperrung aufgehoben durch ${approver}${reason ? ` (${reason})` : ""}`);
-      await persist(true, it);
+      await persist(it);
     }
     closeModal("unlockModal"); render();
   }
@@ -2385,7 +2424,6 @@ Bitte im Admin-Menü freigeben und eine Rolle zuweisen.`);
         items = normalizeItems(saved.items);
         categories = Array.isArray(saved.categories) ? saved.categories : [...DEFAULT_CATEGORIES];
         seq = Number.isFinite(saved.seq) ? saved.seq : items.length;
-        hasUnexportedChanges = Boolean(saved.hasUnexportedChanges);
         lastExportAt = saved.lastExportAt || "";
       }
     } catch {}
