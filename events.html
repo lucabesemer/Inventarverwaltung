@@ -266,7 +266,7 @@
     </div>
   </div>
   <div class="header-actions">
-    <a class="btn btn-outline" href="index.html">🏠 Startseite</a>
+    <a class="btn btn-outline" href="./">🏠 Startseite</a>
     <button type="button" class="btn btn-primary" onclick="openNewEventModal()">➕ Neuer Termin</button>
   </div>
 </header>
@@ -365,7 +365,10 @@
 </div>
 
 <script>
+  const SUPABASE_URL = "https://fvbwiwgsjeqbqbcefxdm.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_O3CJE6pyM2OHPD6ymQcuCQ_A2WHaKW_";
   const STORAGE_KEY = "mvg_events_demo_v1";
+  const AUTH_STORAGE_KEY = "mvg_auth_session";
   const DEFAULT_EVENTS = [
     {
       id: "ev-1",
@@ -402,6 +405,147 @@
     }
   ];
 
+
+  function getAuthSession() {
+    try {
+      const raw = localStorage.getItem(AUTH_STORAGE_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch { return null; }
+  }
+
+  function getAuthHeaders(extra = {}) {
+    const session = getAuthSession();
+    const token = session?.access_token || SUPABASE_KEY;
+    return {
+      apikey: SUPABASE_KEY,
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json",
+      ...extra
+    };
+  }
+
+  function updateModePill(mode, labelText) {
+    const pill = document.getElementById("modePill");
+    const userLabel = document.getElementById("userLabel");
+    if (pill) {
+      pill.classList.toggle("live", mode === "live");
+      pill.textContent = mode === "live" ? "☁️ Supabase verbunden" : "🧪 Lokal / Demo-Daten";
+    }
+    const session = getAuthSession();
+    if (userLabel) {
+      const who = session?.user?.user_metadata?.display_name || session?.user?.email;
+      userLabel.textContent = who ? `MVG Portal · ${who}` : (labelText || "MVG Portal · Lokal");
+    }
+  }
+
+  async function fetchEventsFromSupabase() {
+    if (!SUPABASE_URL || !SUPABASE_KEY) return null;
+    try {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/events?select=*&order=date.asc,time.asc`, {
+        headers: getAuthHeaders()
+      });
+      if (!res.ok) return null;
+      const rows = await res.json();
+      if (!Array.isArray(rows)) return null;
+
+      let responsesRows = [];
+      try {
+        const rRes = await fetch(`${SUPABASE_URL}/rest/v1/event_responses?select=*`, {
+          headers: getAuthHeaders()
+        });
+        if (rRes.ok) {
+          const rData = await rRes.json();
+          if (Array.isArray(rData)) responsesRows = rData;
+        }
+      } catch {}
+
+      const byEvent = {};
+      for (const r of responsesRows) {
+        const eid = r.event_id;
+        if (!eid) continue;
+        byEvent[eid] = byEvent[eid] || {};
+        const key = r.user_id || r.member_key || "ich";
+        byEvent[eid][key] = r.status;
+      }
+
+      return rows.map(row => ({
+        id: String(row.id),
+        title: row.title || "",
+        type: row.type || "Probe",
+        group: row.group_name || row.group || "Aktive Kapelle",
+        date: row.date || "",
+        time: (row.time || "19:30").slice(0, 5),
+        location: row.location || "",
+        notes: row.notes || "",
+        responses: byEvent[row.id] || (typeof row.responses === "object" && row.responses ? row.responses : {})
+      }));
+    } catch {
+      return null;
+    }
+  }
+
+  async function upsertEventToSupabase(ev) {
+    const session = getAuthSession();
+    if (!session?.access_token) return false;
+    try {
+      const payload = {
+        id: ev.id,
+        title: ev.title,
+        type: ev.type,
+        group_name: ev.group,
+        date: ev.date,
+        time: ev.time,
+        location: ev.location,
+        notes: ev.notes
+      };
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/events`, {
+        method: "POST",
+        headers: getAuthHeaders({ Prefer: "resolution=merge-duplicates,return=representation" }),
+        body: JSON.stringify(payload)
+      });
+      return res.ok;
+    } catch {
+      return false;
+    }
+  }
+
+  async function upsertRsvpToSupabase(eventId, statusOrNull) {
+    const session = getAuthSession();
+    const userId = session?.user?.id;
+    if (!session?.access_token || !userId) return false;
+    try {
+      if (!statusOrNull) {
+        const res = await fetch(
+          `${SUPABASE_URL}/rest/v1/event_responses?event_id=eq.${encodeURIComponent(eventId)}&user_id=eq.${encodeURIComponent(userId)}`,
+          { method: "DELETE", headers: getAuthHeaders() }
+        );
+        return res.ok;
+      }
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/event_responses?on_conflict=event_id,user_id`, {
+        method: "POST",
+        headers: getAuthHeaders({ Prefer: "resolution=merge-duplicates,return=representation" }),
+        body: JSON.stringify({ event_id: eventId, user_id: userId, status: statusOrNull })
+      });
+      return res.ok;
+    } catch {
+      return false;
+    }
+  }
+
+  async function deleteEventFromSupabase(id) {
+    const session = getAuthSession();
+    if (!session?.access_token) return false;
+    try {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/events?id=eq.${encodeURIComponent(id)}`, {
+        method: "DELETE",
+        headers: getAuthHeaders()
+      });
+      return res.ok;
+    } catch {
+      return false;
+    }
+  }
+
   let events = loadEvents();
 
   function loadEvents() {
@@ -422,7 +566,17 @@
   function resetDemoData() {
     events = structuredClone(DEFAULT_EVENTS);
     saveEvents();
+    (async function initEvents() {
+    updateModePill("local");
     renderEvents();
+    const remote = await fetchEventsFromSupabase();
+    if (Array.isArray(remote) && remote.length > 0) {
+      events = remote;
+      saveEvents();
+      updateModePill("live");
+      renderEvents();
+    }
+  })();
   }
 
   function escapeHtml(s) {
@@ -436,14 +590,32 @@
     return m ? `${m[3]}.${m[2]}.${m[1]}` : iso;
   }
 
-  function setRsvp(eventId, status) {
+  async function setRsvp(eventId, status) {
     const ev = events.find(e => e.id === eventId);
     if (!ev) return;
+    const session = getAuthSession();
+    const key = session?.user?.id || "ich";
     ev.responses = ev.responses || {};
-    if (ev.responses["ich"] === status) delete ev.responses["ich"];
-    else ev.responses["ich"] = status;
+    let nextStatus = status;
+    if (ev.responses[key] === status) {
+      delete ev.responses[key];
+      nextStatus = null;
+    } else {
+      ev.responses[key] = status;
+    }
     saveEvents();
+    (async function initEvents() {
+    updateModePill("local");
     renderEvents();
+    const remote = await fetchEventsFromSupabase();
+    if (Array.isArray(remote) && remote.length > 0) {
+      events = remote;
+      saveEvents();
+      updateModePill("live");
+      renderEvents();
+    }
+  })();
+    await upsertRsvpToSupabase(eventId, nextStatus);
   }
 
   function openNewEventModal() {
@@ -460,9 +632,9 @@
     document.getElementById("eventModal").classList.remove("open");
   }
 
-  function saveEvent(e) {
+  async function saveEvent(e) {
     e.preventDefault();
-    events.unshift({
+    const newEv = {
       id: "ev-" + Date.now(),
       title: document.getElementById("evTitle").value.trim(),
       type: document.getElementById("evType").value,
@@ -472,16 +644,39 @@
       location: document.getElementById("evLocation").value.trim(),
       notes: document.getElementById("evNotes").value.trim(),
       responses: {}
-    });
+    };
+    events.unshift(newEv);
     saveEvents();
     closeEventModal();
+    (async function initEvents() {
+    updateModePill("local");
     renderEvents();
+    const remote = await fetchEventsFromSupabase();
+    if (Array.isArray(remote) && remote.length > 0) {
+      events = remote;
+      saveEvents();
+      updateModePill("live");
+      renderEvents();
+    }
+  })();
+    await upsertEventToSupabase(newEv);
   }
 
-  function deleteEvent(id) {
+  async function deleteEvent(id) {
     events = events.filter(e => e.id !== id);
     saveEvents();
+    (async function initEvents() {
+    updateModePill("local");
     renderEvents();
+    const remote = await fetchEventsFromSupabase();
+    if (Array.isArray(remote) && remote.length > 0) {
+      events = remote;
+      saveEvents();
+      updateModePill("live");
+      renderEvents();
+    }
+  })();
+    await deleteEventFromSupabase(id);
   }
 
   function renderEvents() {
@@ -489,10 +684,11 @@
     const typeF = document.getElementById("typeFilter").value;
     const rsvpF = document.getElementById("myRsvpFilter").value;
 
-    const yesTotal = events.filter(e => e.responses?.["ich"] === "yes").length;
-    const maybeTotal = events.filter(e => e.responses?.["ich"] === "maybe").length;
-    const noTotal = events.filter(e => e.responses?.["ich"] === "no").length;
-    const openTotal = events.filter(e => !e.responses?.["ich"]).length;
+    const meKey = getAuthSession()?.user?.id || "ich";
+    const yesTotal = events.filter(e => e.responses?.[meKey] === "yes").length;
+    const maybeTotal = events.filter(e => e.responses?.[meKey] === "maybe").length;
+    const noTotal = events.filter(e => e.responses?.[meKey] === "no").length;
+    const openTotal = events.filter(e => !e.responses?.[meKey]).length;
 
     document.getElementById("statsBar").innerHTML = `
       <div class="stat info"><div class="n">${events.length}</div><div class="l">Termine gesamt</div></div>
@@ -503,7 +699,7 @@
     `;
 
     const filtered = events.filter(ev => {
-      const my = ev.responses?.["ich"] || "open";
+      const my = ev.responses?.[meKey] || "open";
       if (typeF && ev.type !== typeF) return false;
       if (rsvpF && my !== rsvpF) return false;
       if (q) {
@@ -521,7 +717,7 @@
 
     list.innerHTML = filtered.map(ev => {
       const resp = ev.responses || {};
-      const my = resp["ich"] || "";
+      const my = resp[meKey] || resp["ich"] || "";
       const vals = Object.values(resp);
       const cYes = vals.filter(v => v === "yes").length;
       const cMaybe = vals.filter(v => v === "maybe").length;
@@ -556,7 +752,17 @@
     }).join("");
   }
 
-  renderEvents();
+  (async function initEvents() {
+    updateModePill("local");
+    renderEvents();
+    const remote = await fetchEventsFromSupabase();
+    if (Array.isArray(remote) && remote.length > 0) {
+      events = remote;
+      saveEvents();
+      updateModePill("live");
+      renderEvents();
+    }
+  })();
 </script>
 </body>
 </html>
