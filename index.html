@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Inventarliste – Musikverein Güglingen e.V.</title>
+  <title>MVG Portal – Musikverein Güglingen e.V.</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" href="icon.svg" type="image/svg+xml" />
   <meta name="theme-color" content="#D90000" />
@@ -116,6 +116,110 @@
     }
 
     .container { max-width: 1240px; margin: 22px auto; padding: 0 18px 48px; }
+    .view-section { display: none; }
+    .view-section.active { display: block; }
+
+    /* Startseite / Kachel-Menü */
+    .hub-hero {
+      background: var(--card);
+      border: 1px solid var(--mvg-silver);
+      border-left: 6px solid var(--mvg-red);
+      border-radius: 16px;
+      padding: 20px 22px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .hub-hero h2 { margin: 0 0 4px; font-size: 1.35rem; font-weight: 800; }
+    .hub-hero p { margin: 0; color: var(--mvg-gray); font-size: 0.92rem; }
+
+    .hub-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(275px, 1fr));
+      gap: 16px;
+    }
+    .hub-tile {
+      background: var(--card);
+      border: 2px solid var(--mvg-silver);
+      border-radius: 16px;
+      padding: 20px;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+      transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
+      position: relative;
+    }
+    .hub-tile:hover:not(.disabled) {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 22px rgba(0, 0, 0, 0.08);
+      border-color: var(--mvg-red);
+    }
+    .hub-tile.disabled {
+      opacity: 0.68;
+      cursor: not-allowed;
+      background: #F9FAFB;
+      border-style: dashed;
+    }
+    .hub-tile-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .hub-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.55rem;
+      background: #FEF2F2;
+      border: 1px solid #FECACA;
+    }
+    .hub-tile.elec .hub-icon { background: #F0F9FF; border-color: #BAE6FD; }
+    .hub-tile.disabled .hub-icon { background: #F3F4F6; border-color: #E5E7EB; }
+    .hub-pill {
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: #DCFCE7;
+      color: #166534;
+    }
+    .hub-pill.soon { background: #E5E7EB; color: #374151; }
+    .hub-pill.beta { background: #FEF3C7; color: #92400E; }
+    .hub-tile h3 { margin: 0; font-size: 1.15rem; font-weight: 800; color: var(--mvg-black); }
+    .hub-tile p { margin: 0; font-size: 0.88rem; color: var(--mvg-gray); line-height: 1.4; flex: 1; }
+    .hub-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 10px;
+      border-top: 1px solid var(--mvg-silver);
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--mvg-black);
+    }
+
+    .module-placeholder {
+      background: var(--card);
+      border: 1px solid var(--mvg-silver);
+      border-radius: 16px;
+      padding: 28px 24px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    }
+    .module-placeholder h2 { margin: 0 0 8px; font-size: 1.3rem; }
+    .module-placeholder p { margin: 0 0 16px; color: var(--mvg-gray); line-height: 1.5; }
+
+    /* Inventar */
     .selection-bar {
       display: none;
       background: var(--mvg-black);
@@ -524,45 +628,79 @@
     <img src="logo.jpg" alt="Musikverein Güglingen e.V." onerror="this.style.display='none';" />
     <div class="brand-divider"></div>
     <div class="brand-title">
-      <h1>Inventarliste <span class="sync-dot" id="syncBadge">Sync…</span></h1>
+      <h1><span id="headerModuleTitle">Startseite</span> <span class="sync-dot" id="syncBadge">Sync…</span></h1>
       <small id="headerSub" style="display:none;"></small>
     </div>
   </div>
   <div class="header-actions">
+    <button class="btn-outline" id="homeBtn" style="display:none;" onclick="navigateTo('home')">🏠 Startseite</button>
     <button class="btn-outline" id="inboxBtn" onclick="openInboxModal()">📬 Postfach <span class="inbox-badge" id="inboxBadge" style="display:none;">0</span></button>
-    <button class="btn-dark" onclick="openQrScannerModal()">📷 QR-Scan</button>
+    <button class="btn-dark inventory-only" onclick="openQrScannerModal()">📷 QR-Scan</button>
     <button class="btn-outline" onclick="syncFromSupabase(false)">🔄 Sync</button>
     <button class="btn-outline" id="adminBtn" style="display:none;" onclick="openAdminModal()">⚙️ Admin</button>
-    <button class="btn-outline" id="printAllBtn" onclick="printAllLabels()">📄 Etiketten (PDF)</button>
+    <button class="btn-outline inventory-only" id="printAllBtn" onclick="printAllLabels()">📄 Etiketten (PDF)</button>
     <button class="btn-outline" id="logoutBtn" style="display:none;" onclick="logoutUser()">🚪 Abmelden</button>
-    <button class="btn-primary" id="newItemBtn" onclick="openNewModal()">➕ Neues Inventar</button>
+    <button class="btn-primary inventory-only" id="newItemBtn" onclick="openNewModal()">➕ Neues Inventar</button>
   </div>
 </header>
 
 <div class="container">
-  <div class="selection-bar" id="selectionBar">
-    <span><b id="selectedCount">0</b> Artikel ausgewählt (Tipp: Karte gedrückt halten oder Haken setzen)</span>
-    <div style="display:flex; gap:8px;">
-      <button class="btn-primary btn-sm" id="printSelectedBtn" onclick="printSelectedLabels()">📄 Ausgewählte (PDF)</button>
-      <button class="btn-outline btn-sm" onclick="clearSelection()">Auswahl aufheben</button>
+  <!-- Startseite: Kachel-Menü -->
+  <section class="view-section active" id="homeView">
+    <div class="hub-hero">
+      <div>
+        <h2>Vereinsportal – Musikverein Güglingen e.V.</h2>
+        <p id="hubWelcome">Wähle einen Bereich aus. Weitere Module lassen sich jederzeit ergänzen.</p>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn-primary" onclick="navigateTo('inventory')">📦 Inventar öffnen</button>
+        <button class="btn-outline" onclick="navigateTo('events')">📅 Terminabfragen</button>
+      </div>
     </div>
-  </div>
+    <div class="hub-grid" id="hubGrid"></div>
+  </section>
 
-  <div class="stats" id="statsBar"></div>
+  <!-- Modul: Inventar -->
+  <section class="view-section" id="inventoryView">
+    <div class="selection-bar" id="selectionBar">
+      <span><b id="selectedCount">0</b> Artikel ausgewählt (Tipp: Karte gedrückt halten oder Haken setzen)</span>
+      <div style="display:flex; gap:8px;">
+        <button class="btn-primary btn-sm" id="printSelectedBtn" onclick="printSelectedLabels()">📄 Ausgewählte (PDF)</button>
+        <button class="btn-outline btn-sm" onclick="clearSelection()">Auswahl aufheben</button>
+      </div>
+    </div>
 
-  <div class="toolbar">
-    <input type="search" id="searchInput" placeholder="🔎 Suchen (Name, Nummer, Lagerort, Ausgeliehen...)" oninput="render()" />
-    <select id="catFilter" onchange="render()"></select>
-    <select id="statusFilter" onchange="onStatusFilterDropdownChange()">
-      <option value="">Alle Status</option>
-      <option value="Einsatzbereit">Einsatzbereit</option>
-      <option value="Ausgeliehen">Ausgeliehen</option>
-      <option value="Defekt / Reparatur">Defekt / Reparatur</option>
-      <option value="Gesperrt">Gesperrt (Archiv)</option>
-    </select>
-  </div>
+    <div class="stats" id="statsBar"></div>
 
-  <div class="grid" id="itemGrid"></div>
+    <div class="toolbar">
+      <input type="search" id="searchInput" placeholder="🔎 Suchen (Name, Nummer, Lagerort, Ausgeliehen...)" oninput="render()" />
+      <select id="catFilter" onchange="render()"></select>
+      <select id="statusFilter" onchange="onStatusFilterDropdownChange()">
+        <option value="">Alle Status</option>
+        <option value="Einsatzbereit">Einsatzbereit</option>
+        <option value="Ausgeliehen">Ausgeliehen</option>
+        <option value="Defekt / Reparatur">Defekt / Reparatur</option>
+        <option value="Gesperrt">Gesperrt (Archiv)</option>
+      </select>
+    </div>
+
+    <div class="grid" id="itemGrid"></div>
+  </section>
+
+  <!-- Modul: Terminabfragen (Platzhalter für Spond/Konzertmeister-Ausbau) -->
+  <section class="view-section" id="eventsView">
+    <div class="module-placeholder">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:10px;">
+        <h2>📅 Terminabfragen</h2>
+        <span class="hub-pill beta">In Vorbereitung</span>
+      </div>
+      <p>
+        Hier entsteht das Modul für Proben, Auftritte, Zu-/Absagen und Rückmeldungen (orientiert an Spond &amp; Konzertmeister).
+        Schick mir gerne die gewünschten Screenshots und Abläufe – die Kachel und Navigation sind bereits fertig verdrahtet.
+      </p>
+      <button class="btn-outline" onclick="navigateTo('home')">← Zurück zur Startseite</button>
+    </div>
+  </section>
 </div>
 
 <!-- Modal: Ausleihe anfragen (für alle Rollen) -->
@@ -880,7 +1018,7 @@
 <!-- Modal: Supabase Auth -->
 <div class="modal-backdrop" id="authModal" style="z-index:250;">
   <div class="modal" style="max-width:420px;">
-    <h2 id="authTitle">🔐 MVG Inventar – Anmeldung</h2>
+    <h2 id="authTitle">🔐 MVG Portal – Anmeldung</h2>
     <p id="authSubtitle" style="font-size:0.86rem; color:var(--mvg-gray); margin-top:0;">
       Melde dich mit deiner E-Mail-Adresse und deinem Passwort an oder registriere dich neu.
     </p>
@@ -988,6 +1126,54 @@
   const ADMIN_TIMEOUT_MS = 60 * 1000;
   const DEFAULT_CATEGORIES = ["Bewirtung", "Kleidung", "Bühne", "Elektrik/Technik", "Werkzeug", "Instrument", "Noten", "Sonstiges"];
 
+  // Erweiterbares Kachel-Menü für zukünftige Module
+  const APP_MODULES = [
+    {
+      id: "inventory",
+      title: "Inventarliste",
+      icon: "📦",
+      badge: "Aktiv",
+      badgeCls: "",
+      tileCls: "",
+      enabled: true,
+      desc: "Bestand, Ausleihen, Defekte, DGUV-Prüfungen und QR-Etiketten verwalten.",
+      cta: "Inventar öffnen"
+    },
+    {
+      id: "events",
+      title: "Terminabfragen",
+      icon: "📅",
+      badge: "Demnächst",
+      badgeCls: "beta",
+      tileCls: "elec",
+      enabled: true,
+      desc: "Proben, Auftritte, Zu-/Absagen und Rückmeldungen (Spond & Konzertmeister).",
+      cta: "Vorschau öffnen"
+    },
+    {
+      id: "sheet_music",
+      title: "Notenarchiv",
+      icon: "🎼",
+      badge: "Geplant",
+      badgeCls: "soon",
+      tileCls: "disabled",
+      enabled: false,
+      desc: "Stimmen, Besetzungen und digitale Mappen für Kapelle und Jugend.",
+      cta: "Bald verfügbar"
+    },
+    {
+      id: "board_docs",
+      title: "Vereins & Ämter",
+      icon: "🗂️",
+      badge: "Geplant",
+      badgeCls: "soon",
+      tileCls: "disabled",
+      enabled: false,
+      desc: "Vorlagen, Protokolle, Helferpläne und Übersichten für den Vorstand.",
+      cta: "Bald verfügbar"
+    }
+  ];
+
   const DB_NAME = "mvg_inventar_db";
   const DB_STORE = "state";
 
@@ -1001,6 +1187,7 @@
     return v;
   })();
 
+  let currentView = "home";
   let authSession = null;
   let currentUser = null;
   let registeredUsers = [];
@@ -1033,6 +1220,64 @@
   let qrRafId = null;
   let qrDetector = null;
   let qrCanvas = null;
+
+  function navigateTo(viewId) {
+    const mod = APP_MODULES.find(m => m.id === viewId);
+    if (viewId !== "home" && (!mod || !mod.enabled)) return;
+    currentView = viewId;
+    document.getElementById("homeView").classList.toggle("active", viewId === "home");
+    document.getElementById("inventoryView").classList.toggle("active", viewId === "inventory");
+    document.getElementById("eventsView").classList.toggle("active", viewId === "events");
+
+    const titleEl = document.getElementById("headerModuleTitle");
+    if (viewId === "home") titleEl.textContent = "Startseite";
+    else if (viewId === "inventory") titleEl.textContent = "Inventarliste";
+    else if (viewId === "events") titleEl.textContent = "Terminabfragen";
+
+    document.getElementById("homeBtn").style.display = viewId === "home" ? "none" : "inline-flex";
+    document.querySelectorAll(".inventory-only").forEach(el => {
+      if (viewId !== "inventory") {
+        el.style.display = "none";
+      }
+    });
+    applyUserRoleToUi();
+    if (viewId === "home") renderHub();
+    if (viewId === "inventory") render();
+  }
+
+  function renderHub() {
+    const grid = document.getElementById("hubGrid");
+    if (!grid) return;
+    const welcome = document.getElementById("hubWelcome");
+    if (welcome && currentUser) {
+      welcome.textContent = `Angemeldet als ${fullNameOf(currentUser)} (${roleLabelText()}). Wähle ein Modul aus.`;
+    }
+    const activeItems = items.filter(i => !i.locked).length;
+    const lentItems = items.filter(i => !i.locked && (i.status === "Ausgeliehen" || i.lentTo)).length;
+    const defectItems = items.filter(i => !i.locked && i.status === "Defekt / Reparatur").length;
+
+    grid.innerHTML = APP_MODULES.map(m => {
+      const metaText = m.id === "inventory"
+        ? `${activeItems} aktiv · ${lentItems} verliehen · ${defectItems} defekt`
+        : m.id === "events"
+          ? "Spond / Konzertmeister-Konzept"
+          : "Modul-Slot vorbereitet";
+      const clickAttr = m.enabled ? `onclick="navigateTo('${m.id}')"` : "";
+      return `
+        <button type="button" class="hub-tile ${m.tileCls} ${m.enabled ? "" : "disabled"}" ${clickAttr} ${m.enabled ? "" : "disabled"}>
+          <div class="hub-tile-top">
+            <div class="hub-icon">${m.icon}</div>
+            <span class="hub-pill ${m.badgeCls}">${escapeHtml(m.badge)}</span>
+          </div>
+          <h3>${escapeHtml(m.title)}</h3>
+          <p>${escapeHtml(m.desc)}</p>
+          <div class="hub-meta">
+            <span>${escapeHtml(metaText)}</span>
+            <span>${m.enabled ? `${escapeHtml(m.cta)} →` : "Gesperrt"}</span>
+          </div>
+        </button>`;
+    }).join("");
+  }
 
   // Datumsformatierung: TT.MM.JJJJ
   function formatDateDe(value) {
@@ -1134,7 +1379,6 @@
     document.getElementById("fBuyer").value = fullNameOf(currentUser);
   }
 
-  // Datenschutz: Nur Namen im Dropdown anzeigen
   function populateBorrowerSelect(selectedValue = "") {
     const sel = document.getElementById("fLentTo");
     if (!sel) return;
@@ -1162,8 +1406,9 @@
         sub.style.display = "none";
       }
     }
+    const inInventory = currentView === "inventory";
     const newBtn = document.getElementById("newItemBtn");
-    if (newBtn) newBtn.style.display = canCreateOrEditItems() ? "inline-flex" : "none";
+    if (newBtn) newBtn.style.display = (inInventory && canCreateOrEditItems()) ? "inline-flex" : "none";
 
     const adminBtn = document.getElementById("adminBtn");
     if (adminBtn) {
@@ -1172,10 +1417,15 @@
     }
 
     const printAllBtn = document.getElementById("printAllBtn");
-    if (printAllBtn) printAllBtn.style.display = canPrintLabels() ? "inline-flex" : "none";
+    if (printAllBtn) printAllBtn.style.display = (inInventory && canPrintLabels()) ? "inline-flex" : "none";
 
     const printSelBtn = document.getElementById("printSelectedBtn");
-    if (printSelBtn) printSelBtn.style.display = canPrintLabels() ? "inline-flex" : "none";
+    if (printSelBtn) printSelBtn.style.display = (inInventory && canPrintLabels()) ? "inline-flex" : "none";
+
+    document.querySelectorAll(".inventory-only").forEach(el => {
+      if (el.id === "printAllBtn" || el.id === "newItemBtn") return;
+      el.style.display = inInventory ? "inline-flex" : "none";
+    });
 
     const logoutBtn = document.getElementById("logoutBtn");
     if (logoutBtn) logoutBtn.style.display = currentUser ? "inline-flex" : "none";
@@ -1379,7 +1629,7 @@
     alert("📢 Rundmail an alle Benutzer gesendet.");
   }
 
-  // Ausleihe anfragen (für alle Benutzer, Tage <-> Rückgabedatum bidirektional)
+  // Ausleihe anfragen
   function openLoanRequestModal(itemId) {
     const it = items.find(x => x.id === itemId);
     if (!it) return;
@@ -1586,16 +1836,16 @@
       title.textContent = "⏳ Freigabe ausstehend";
       subtitle.textContent = "Dein Konto wartet auf die Bestätigung durch einen Admin oder Vorsitzenden.";
     } else {
-      title.textContent = "🔐 MVG Inventar – Anmeldung";
+      title.textContent = "🔐 MVG Portal – Anmeldung";
       subtitle.textContent = "Melde dich mit deiner E-Mail-Adresse und deinem Passwort an oder registriere dich neu.";
     }
   }
 
   function setPendingMailLink(prof) {
     const name = fullNameOf(prof);
-    const mailBody = encodeURIComponent(`Hallo Admin,\n\nich habe mich für die MVG Inventar-App registriert und bitte um Freigabe:\n\nName: ${name}\nE-Mail: ${prof.email || ""}\n\nViele Grüße`);
+    const mailBody = encodeURIComponent(`Hallo Admin,\n\nich habe mich für das MVG Portal registriert und bitte um Freigabe:\n\nName: ${name}\nE-Mail: ${prof.email || ""}\n\nViele Grüße`);
     document.getElementById("notifyAdminMailLink").href =
-      `mailto:${ADMIN_NOTIFY_EMAIL}?subject=${encodeURIComponent("MVG Inventar: Freigabe für " + name)}&body=${mailBody}`;
+      `mailto:${ADMIN_NOTIFY_EMAIL}?subject=${encodeURIComponent("MVG Portal: Freigabe für " + name)}&body=${mailBody}`;
   }
 
   async function loadUserProfile() {
@@ -1605,6 +1855,7 @@
       if (rows && rows[0]) {
         currentUser = { ...rows[0], approved: rows[0].approved !== false, display_name: fullNameOf(rows[0]) };
         applyUserRoleToUi();
+        renderHub();
         return currentUser;
       }
     } catch {}
@@ -1619,7 +1870,31 @@
       approved: true
     };
     applyUserRoleToUi();
+    renderHub();
     return currentUser;
+  }
+
+  async function refreshAuthSession() {
+    const rt = authSession?.refresh_token;
+    if (!rt) return false;
+    try {
+      const res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=refresh_token`, {
+        method: "POST",
+        headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json" },
+        body: JSON.stringify({ refresh_token: rt })
+      });
+      if (!res.ok) return false;
+      const data = await res.json();
+      authSession = {
+        access_token: data.access_token,
+        refresh_token: data.refresh_token || rt,
+        user: data.user || authSession.user
+      };
+      localStorage.setItem("mvg_auth_session", JSON.stringify(authSession));
+      return true;
+    } catch {
+      return false;
+    }
   }
 
   async function initAuthFromStorageOrUrl() {
@@ -1627,6 +1902,7 @@
     if (hash.includes("access_token=")) {
       const params = new URLSearchParams(hash.slice(1));
       const token = params.get("access_token");
+      const refreshToken = params.get("refresh_token") || "";
       const type = params.get("type");
       if (token) {
         const res = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
@@ -1634,7 +1910,7 @@
         });
         if (res.ok) {
           const user = await res.json();
-          authSession = { access_token: token, user };
+          authSession = { access_token: token, refresh_token: refreshToken, user };
           localStorage.setItem("mvg_auth_session", JSON.stringify(authSession));
           history.replaceState(null, "", window.location.pathname + window.location.search);
           if (type === "recovery" || type === "invite") {
@@ -1681,7 +1957,7 @@
       alert("❌ Anmeldung fehlgeschlagen: " + (data.error_description || data.msg || "Falsche Zugangsdaten"));
       return;
     }
-    authSession = { access_token: data.access_token, user: data.user };
+    authSession = { access_token: data.access_token, refresh_token: data.refresh_token || "", user: data.user };
     localStorage.setItem("mvg_auth_session", JSON.stringify(authSession));
     const prof = await loadUserProfile();
     if (prof && !prof.approved) {
@@ -1690,6 +1966,7 @@
       return;
     }
     document.getElementById("authModal").classList.remove("open");
+    navigateTo("home");
     await syncFromSupabase(false);
   }
 
@@ -1757,6 +2034,7 @@
     }
     await loadUserProfile();
     document.getElementById("authModal").classList.remove("open");
+    navigateTo("home");
     await syncFromSupabase(false);
   }
 
@@ -1778,11 +2056,14 @@
     el.className = "sync-dot " + (ok ? "ok" : "err");
   }
 
-  async function sbRest(path, opts = {}) {
+  async function sbRest(path, opts = {}, retryAuth = true) {
     const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, {
       ...opts,
       headers: sbHeaders(opts.headers || {})
     });
+    if (res.status === 401 && retryAuth && (await refreshAuthSession())) {
+      return sbRest(path, opts, false);
+    }
     if (!res.ok) throw new Error(await res.text() || `HTTP ${res.status}`);
     if (res.status === 204) return null;
     const txt = await res.text();
@@ -1982,10 +2263,13 @@
       setSyncBadge(true, `Live · ${timeStr}`);
       populateCategories();
       applyUserRoleToUi();
-      render();
+      renderHub();
+      if (currentView === "inventory") render();
       if (showNotice) alert(`✅ Synchronisiert (${items.length} Artikel).`);
-    } catch {
+    } catch (err) {
+      console.error("Sync fehlgeschlagen:", err);
       setSyncBadge(false, "Offline / Cache");
+      if (showNotice) alert("Sync-Fehler: " + (err?.message || err));
     }
   }
 
@@ -2160,6 +2444,7 @@
     const id = match ? match[0].toUpperCase() : trimmed.toUpperCase();
     const found = items.find(i => i.id.toUpperCase() === id);
     closeQrScannerModal();
+    navigateTo("inventory");
     document.getElementById("searchInput").value = id;
     render();
     if (found) openEditModal(found.id);
@@ -2435,7 +2720,7 @@
   // Backup & CSV
   async function exportBackup() {
     if (!(await ensureAdminUnlocked())) return;
-    const payload = { version: 21, exportedAt: new Date().toISOString(), seq, categories, items };
+    const payload = { version: 22, exportedAt: new Date().toISOString(), seq, categories, items };
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
@@ -2466,7 +2751,7 @@
             body: JSON.stringify(items.map(itemToRow))
           });
         }
-        populateCategories(); updateSelectionBar(); render();
+        populateCategories(); updateSelectionBar(); renderHub(); render();
         alert(`✅ Backup geladen (${items.length} Einträge).`);
       } catch (err) {
         alert(`❌ Konnte JSON-Datei nicht laden: ${err.message || "Ungültiges Format"}`);
@@ -2509,6 +2794,7 @@
     selectedIds.delete(id);
     await persist(null, id);
     updateSelectionBar();
+    renderHub();
     render();
   }
 
@@ -2519,7 +2805,7 @@
     items = []; seq = 0; selectedIds.clear(); lastExportAt = nowStamp();
     await saveStateToDb({ items, categories, seq, lastExportAt, messages });
     if (supabaseOnline) await sbRest("items?id=neq.__none__", { method: "DELETE" });
-    updateSelectionBar(); updateAdminButtonLabel(); closeModal("adminModal"); render();
+    updateSelectionBar(); updateAdminButtonLabel(); closeModal("adminModal"); renderHub(); render();
   }
 
   async function nextId() {
@@ -2942,7 +3228,7 @@
           itemId: newId
         });
       }
-      pendingPhotos = []; closeModal("itemModal"); render();
+      pendingPhotos = []; closeModal("itemModal"); renderHub(); render();
       return;
     }
 
@@ -2993,10 +3279,10 @@
       });
     }
     pendingPhotos = [];
-    closeModal("itemModal"); render();
+    closeModal("itemModal"); renderHub(); render();
   }
 
-  // Sperren & Entsperren (Admin oder Vorsitzender)
+  // Sperren & Entsperren
   async function openLockModal(id) {
     if (!canLockOrUnlockItems()) return alert("Nur Admin oder Vorsitzender dürfen Artikel sperren.");
     document.getElementById("lockId").value = id;
@@ -3014,7 +3300,7 @@
       addLog(it, fullNameOf(currentUser) || "Vorstand", `🔒 Gesperrt (Grund: ${reason}, Freigabe: ${approver})`);
       await persist(it);
     }
-    closeModal("lockModal"); render();
+    closeModal("lockModal"); renderHub(); render();
   }
 
   async function openUnlockModal(id) {
@@ -3034,7 +3320,7 @@
       addLog(it, fullNameOf(currentUser) || "Vorstand", `🔓 Sperrung aufgehoben durch ${approver}${reason ? ` (${reason})` : ""}`);
       await persist(it);
     }
-    closeModal("unlockModal"); render();
+    closeModal("unlockModal"); renderHub(); render();
   }
 
   function closeModal(id) {
@@ -3083,9 +3369,8 @@
     } catch {}
     populateCategories();
     populateBorrowerSelect("");
-    applyUserRoleToUi();
+    navigateTo("home");
     updateAdminButtonLabel();
-    render();
     const loggedIn = await initAuthFromStorageOrUrl();
     if (loggedIn) await syncFromSupabase(false);
   })();
