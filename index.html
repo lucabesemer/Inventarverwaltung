@@ -1837,9 +1837,7 @@ Bitte im Admin-Menü freigeben und eine Rolle zuweisen.`);
       "E-Pruefung", "Letzte E-Pruefung", "Kaufdatum", "Kaeufer", "Preis EUR",
       "Ausgeliehen an", "Beginn Ausleihe", "Rueckgabe", "Gesperrt", "Sperrgrund", "Kommentar", "Letzte Historie"
     ];
-    const esc = (v) => `"${String(v ?? "").replace(/"/g, '""').replace(/
-?
-/g, " ")}"`;
+    const esc = (v) => `"${String(v ?? "").replace(/"/g, '""').replace(/[\r\n]+/g, " ")}"`;
     const rows = items.map(it => {
       const lastHist = Array.isArray(it.history) && it.history.length ? `${it.history[0].date} (${it.history[0].user || "-"}): ${it.history[0].text}` : "";
       const elecDate = it.elec !== "ja" ? "-" : (it.elecNever ? "Noch nie geprueft" : (it.elecDate || "-"));
@@ -1849,8 +1847,7 @@ Bitte im Admin-Menü freigeben und eine Rolle zuweisen.`);
         it.lentTo, it.loanStart, it.returnDate, it.locked ? "Ja" : "Nein", it.lockReason, it.comment, lastHist
       ].map(esc).join(";");
     });
-    const csv = "﻿" + [headers.map(esc).join(";"), ...rows].join("
-");
+    const csv = "\uFEFF" + [headers.map(esc).join(";"), ...rows].join("\r\n");
     const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
