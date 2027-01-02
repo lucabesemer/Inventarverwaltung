@@ -67,7 +67,17 @@
     }
     .sync-dot.ok { border-color: #86EFAC; background: #DCFCE7; color: #166534; }
     .sync-dot.err { border-color: #FCA5A5; background: #FEF2F2; color: var(--mvg-red-dark); }
-    .header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .header-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+    .inbox-badge {
+      background: var(--mvg-red);
+      color: #FFFFFF;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 999px;
+      line-height: 1.3;
+    }
 
     /* Buttons */
     button {
@@ -326,8 +336,8 @@
     .field input, .field select, .field textarea { padding: 9px 11px; border: 1px solid #D1D5DB; border-radius: 9px; font-size: 0.92rem; font-family: inherit; }
     .field input:disabled, .field textarea:disabled { background: #F3F4F6; color: #6B7280; cursor: not-allowed; }
     .pin-input { font-size: 1.35rem !important; letter-spacing: 0.45em; text-align: center; font-weight: 700; }
-    .inline-row { display: flex; gap: 6px; }
-    .inline-row select { flex: 1; }
+    .inline-row { display: flex; gap: 6px; align-items: center; }
+    .inline-row select, .inline-row input { flex: 1; }
 
     .checkout-banner {
       background: #FFFBEB;
@@ -339,6 +349,27 @@
       font-weight: 600;
       margin-bottom: 12px;
       display: none;
+    }
+
+    /* Postfach */
+    .msg-card {
+      border: 1px solid var(--mvg-silver);
+      border-left: 4px solid var(--mvg-black);
+      border-radius: 12px;
+      padding: 12px 14px;
+      background: #FFFFFF;
+    }
+    .msg-card.unread { border-left-color: var(--mvg-red); background: #FEF2F2; }
+    .msg-card.broadcast { border-left-color: var(--elec-blue); }
+    .msg-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 0.8rem; color: var(--mvg-gray); margin-bottom: 4px; }
+    .msg-title { font-weight: 700; font-size: 0.96rem; margin-bottom: 4px; }
+    .msg-body { font-size: 0.88rem; color: #374151; white-space: pre-wrap; }
+    .broadcast-box {
+      background: #F0F9FF;
+      border: 1px solid #BAE6FD;
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
     }
 
     /* QR-Scanner */
@@ -514,6 +545,7 @@
     </div>
   </div>
   <div class="header-actions">
+    <button class="btn-outline" id="inboxBtn" onclick="openInboxModal()">📬 Postfach <span class="inbox-badge" id="inboxBadge" style="display:none;">0</span></button>
     <button class="btn-dark" onclick="openQrScannerModal()">📷 QR-Scan</button>
     <button class="btn-outline" onclick="syncFromSupabase(false)">🔄 Sync</button>
     <button class="btn-outline" id="adminBtn" style="display:none;" onclick="openAdminModal()">⚙️ Admin</button>
@@ -535,7 +567,6 @@
   <div class="stats" id="statsBar"></div>
 
   <div class="toolbar">
-    <button type="button" class="btn-outline btn-sm" id="resetFiltersBtn" onclick="resetFilters()" title="Filter & Suche zurücksetzen">← Zurück</button>
     <input type="search" id="searchInput" placeholder="🔎 Suchen (Name, Nummer, Lagerort, Ausgeliehen...)" oninput="render()" />
     <select id="catFilter" onchange="render()"></select>
     <select id="statusFilter" onchange="onStatusFilterDropdownChange()">
@@ -548,6 +579,38 @@
   </div>
 
   <div class="grid" id="itemGrid"></div>
+</div>
+
+<!-- Modal: Postfach & Rundmails -->
+<div class="modal-backdrop" id="inboxModal" style="z-index:135;">
+  <div class="modal" style="max-width:620px;">
+    <div class="modal-header">
+      <button type="button" class="btn-outline btn-sm" onclick="closeModal('inboxModal')">← Zurück</button>
+      <h2>📬 Postfach</h2>
+    </div>
+
+    <div class="broadcast-box" id="broadcastBox" style="display:none;">
+      <div style="font-size:0.88rem; font-weight:700; color:var(--elec-blue-dark); margin-bottom:8px;">📢 Rundmail an alle Benutzer (z. B. Wartung / Export-Termin)</div>
+      <form onsubmit="sendBroadcastMessage(event)" style="display:flex; flex-direction:column; gap:8px;">
+        <input type="text" id="broadcastTitle" required placeholder="Betreff (z. B. Wartung & Backup am Sonntag)" style="padding:8px 10px; border:1px solid #BAE6FD; border-radius:8px; font-size:0.88rem;" />
+        <textarea id="broadcastBody" rows="2" required placeholder="Nachricht an alle registrierten Nutzer..." style="padding:8px 10px; border:1px solid #BAE6FD; border-radius:8px; font-size:0.88rem; font-family:inherit;"></textarea>
+        <div style="display:flex; justify-content:flex-end;">
+          <button type="submit" class="btn-dark btn-sm">📤 An alle senden</button>
+        </div>
+      </form>
+    </div>
+
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:8px; flex-wrap:wrap;">
+      <span style="font-size:0.86rem; color:var(--mvg-gray);" id="inboxSummary">Nachrichten werden geladen …</span>
+      <button type="button" class="btn-outline btn-sm" onclick="markAllMessagesRead()">✓ Alle als gelesen markieren</button>
+    </div>
+
+    <div id="inboxList" style="display:flex; flex-direction:column; gap:10px; max-height:360px; overflow-y:auto;"></div>
+
+    <div class="modal-footer">
+      <button type="button" class="btn-outline" onclick="closeModal('inboxModal')">Schließen</button>
+    </div>
+  </div>
 </div>
 
 <!-- Modal: Offline QR-Scanner -->
@@ -667,8 +730,9 @@
           <div class="loan-box-title">🤝 Ausleihdaten (Pflichtfelder bei Status „Ausgeliehen“)</div>
           <div class="form-grid">
             <div class="field full">
-              <label for="fLentTo">Name des Ausleihers <span class="req">*</span></label>
-              <input type="text" id="fLentTo" placeholder="Vor- und Nachname" oninput="syncReturnDateLock()" />
+              <label for="fLentTo">Name des Ausleihers (Dropdown oder Freitext) <span class="req">*</span></label>
+              <input type="text" id="fLentTo" list="registeredUsersList" placeholder="Registrierten Nutzer wählen oder Namen eintippen" oninput="syncReturnDateLock()" />
+              <datalist id="registeredUsersList"></datalist>
             </div>
             <div class="field">
               <label for="fLoanStart">Beginn Ausleihung <span class="req">*</span></label>
@@ -707,7 +771,13 @@
         </div>
         <div class="field"><label>Lagerort / Kiste</label><input type="text" id="fLocation" placeholder="z. B. Probelokal Schrank B" /></div>
         <div class="field"><label>Kaufdatum</label><input type="date" id="fBuyDate" /></div>
-        <div class="field"><label>Ersteller / Käufer-Name</label><input type="text" id="fBuyer" placeholder="z. B. Luca Besemer" /></div>
+        <div class="field">
+          <label for="fBuyer">Ersteller / Käufer-Name <span class="req">*</span></label>
+          <div class="inline-row">
+            <input type="text" id="fBuyer" required placeholder="Name übernehmen" />
+            <button type="button" class="btn-outline btn-sm" id="btnAdoptBuyer" onclick="adoptCurrentUserAsBuyer()" title="Angemeldeten Namen übernehmen">Übernehmen</button>
+          </div>
+        </div>
         <div class="field"><label>Preis (€)</label><input type="number" step="0.01" id="fPrice" placeholder="0.00" /></div>
 
         <div class="field full">
@@ -786,7 +856,6 @@
       Melde dich mit deiner E-Mail-Adresse und deinem Passwort an oder registriere dich neu.
     </p>
 
-    <!-- Login -->
     <form id="authLoginForm" onsubmit="submitAuthLogin(event)">
       <div class="field" style="margin-bottom:10px;">
         <label for="authEmail">E-Mail-Adresse</label>
@@ -805,7 +874,6 @@
       </div>
     </form>
 
-    <!-- Selbst-Registrierung -->
     <form id="authRegisterForm" onsubmit="submitAuthRegister(event)" style="display:none;">
       <div class="form-grid" style="margin-bottom:10px;">
         <div class="field">
@@ -834,7 +902,6 @@
       </div>
     </form>
 
-    <!-- Passwort vergessen -->
     <form id="authResetForm" onsubmit="submitAuthReset(event)" style="display:none;">
       <div class="field">
         <label for="resetEmail">E-Mail-Adresse für Reset-Link</label>
@@ -846,7 +913,6 @@
       </div>
     </form>
 
-    <!-- Neues Passwort vergeben -->
     <form id="authNewPwForm" onsubmit="submitNewPassword(event)" style="display:none;">
       <div class="field">
         <label for="newPwInput">Neues Passwort vergeben</label>
@@ -857,7 +923,6 @@
       </div>
     </form>
 
-    <!-- Wartet auf Freigabe -->
     <div id="authPendingBox" style="display:none;">
       <p style="font-size:0.9rem; color:#92400E; background:#FFFBEB; border:1px solid #FCD34D; padding:12px; border-radius:10px; margin:0 0 12px;">
         ⏳ Deine Registrierung wurde erstellt, ist aber noch <b>nicht vom Admin freigegeben</b>.<br />
@@ -910,6 +975,9 @@
 
   let authSession = null;
   let currentUser = null;
+  let registeredUsers = [];
+  let messages = [];
+  let messagesTableAvailable = true;
 
   let categories = [...DEFAULT_CATEGORIES];
   let seq = 0;
@@ -966,12 +1034,20 @@
     };
   }
 
-  function resetFilters() {
-    quickStatFilter = "";
-    document.getElementById("searchInput").value = "";
-    document.getElementById("catFilter").value = "";
-    document.getElementById("statusFilter").value = "";
-    render();
+  function adoptCurrentUserAsBuyer() {
+    if (!currentUser || !currentUser.approved) return alert("Nur angemeldete und freigegebene Benutzer können ihren Namen übernehmen.");
+    document.getElementById("fBuyer").value = fullNameOf(currentUser);
+  }
+
+  function populateRegisteredUsersDatalist() {
+    const dl = document.getElementById("registeredUsersList");
+    if (!dl) return;
+    dl.innerHTML = registeredUsers
+      .filter(u => u.approved !== false)
+      .map(u => {
+        const name = fullNameOf(u);
+        return `<option value="${escapeHtml(name)}">${escapeHtml(u.email || "")}</option>`;
+      }).join("");
   }
 
   function applyUserRoleToUi() {
@@ -990,6 +1066,156 @@
 
     const logoutBtn = document.getElementById("logoutBtn");
     if (logoutBtn) logoutBtn.style.display = currentUser ? "inline-flex" : "none";
+
+    const broadcastBox = document.getElementById("broadcastBox");
+    if (broadcastBox) broadcastBox.style.display = isAdminPrivilegedNow() ? "block" : "none";
+
+    updateInboxBadge();
+  }
+
+  function isMessageUnread(msg) {
+    if (!currentUser?.id) return false;
+    const readBy = Array.isArray(msg.read_by) ? msg.read_by : [];
+    return !readBy.includes(currentUser.id);
+  }
+
+  function getVisibleMessages() {
+    if (!currentUser?.id) return [];
+    return messages.filter(m => !m.recipient_id || m.recipient_id === currentUser.id);
+  }
+
+  function updateInboxBadge() {
+    const badge = document.getElementById("inboxBadge");
+    if (!badge) return;
+    const unread = getVisibleMessages().filter(isMessageUnread).length;
+    badge.textContent = String(unread);
+    badge.style.display = unread > 0 ? "inline-block" : "none";
+  }
+
+  async function openInboxModal() {
+    applyUserRoleToUi();
+    await renderInboxList();
+    document.getElementById("inboxModal").classList.add("open");
+  }
+
+  async function renderInboxList() {
+    const list = document.getElementById("inboxList");
+    const summary = document.getElementById("inboxSummary");
+    const visible = getVisibleMessages().slice().sort((a, b) => String(b.created_at || "").localeCompare(String(a.created_at || "")));
+    const unreadCount = visible.filter(isMessageUnread).length;
+    summary.textContent = `${visible.length} Nachricht(en) · ${unreadCount} ungelesen`;
+
+    if (!visible.length) {
+      list.innerHTML = `<div style="font-size:0.86rem; color:var(--mvg-gray);">Keine Nachrichten im Postfach.</div>`;
+      return;
+    }
+
+    list.innerHTML = visible.map(m => {
+      const unread = isMessageUnread(m);
+      const isBroadcast = !m.recipient_id;
+      const dateTxt = m.created_at ? new Date(m.created_at).toLocaleString("de-DE", { dateStyle: "short", timeStyle: "short" }) : "";
+      return `
+        <div class="msg-card ${unread ? 'unread' : ''} ${isBroadcast ? 'broadcast' : ''}" onclick="markMessageRead('${escapeHtml(m.id)}')">
+          <div class="msg-top">
+            <span><b>${isBroadcast ? '📢 Rundmail' : '🤝 Ausleihe'}</b> · von ${escapeHtml(m.sender_name || 'System')}</span>
+            <span>${escapeHtml(dateTxt)} ${unread ? '<b style="color:var(--mvg-red);">· NEU</b>' : ''}</span>
+          </div>
+          <div class="msg-title">${escapeHtml(m.title)}</div>
+          <div class="msg-body">${escapeHtml(m.body)}</div>
+        </div>`;
+    }).join("");
+  }
+
+  async function markMessageRead(msgId) {
+    if (!currentUser?.id) return;
+    const msg = messages.find(m => m.id === msgId);
+    if (!msg) return;
+    const readBy = Array.isArray(msg.read_by) ? [...msg.read_by] : [];
+    if (readBy.includes(currentUser.id)) return;
+    readBy.push(currentUser.id);
+    msg.read_by = readBy;
+    updateInboxBadge();
+    await renderInboxList();
+    await saveStateToDb({ items, categories, seq, lastExportAt, messages });
+    if (supabaseOnline && messagesTableAvailable) {
+      try {
+        await sbRest(`messages?id=eq.${encodeURIComponent(msgId)}`, {
+          method: "PATCH",
+          headers: { Prefer: "return=minimal" },
+          body: JSON.stringify({ read_by: readBy })
+        });
+      } catch {}
+    }
+  }
+
+  async function markAllMessagesRead() {
+    if (!currentUser?.id) return;
+    const visible = getVisibleMessages();
+    for (const m of visible) {
+      const readBy = Array.isArray(m.read_by) ? [...m.read_by] : [];
+      if (!readBy.includes(currentUser.id)) {
+        readBy.push(currentUser.id);
+        m.read_by = readBy;
+      }
+    }
+    updateInboxBadge();
+    await renderInboxList();
+    await saveStateToDb({ items, categories, seq, lastExportAt, messages });
+    if (supabaseOnline && messagesTableAvailable) {
+      for (const m of visible) {
+        try {
+          await sbRest(`messages?id=eq.${encodeURIComponent(m.id)}`, {
+            method: "PATCH",
+            headers: { Prefer: "return=minimal" },
+            body: JSON.stringify({ read_by: m.read_by })
+          });
+        } catch {}
+      }
+    }
+  }
+
+  async function createMessage({ recipientId = null, recipientEmail = "", kind = "info", title, body, itemId = "" }) {
+    const msg = {
+      id: (crypto.randomUUID ? crypto.randomUUID() : ("msg-" + Date.now() + "-" + Math.random().toString(36).slice(2, 7))),
+      recipient_id: recipientId,
+      recipient_email: recipientEmail || "",
+      sender_id: currentUser?.id || null,
+      sender_name: fullNameOf(currentUser) || "Admin",
+      kind,
+      title,
+      body,
+      item_id: itemId || "",
+      read_by: currentUser?.id && recipientId === currentUser.id ? [] : [],
+      created_at: new Date().toISOString()
+    };
+    messages.unshift(msg);
+    updateInboxBadge();
+    await saveStateToDb({ items, categories, seq, lastExportAt, messages });
+
+    if (supabaseOnline && messagesTableAvailable) {
+      try {
+        await sbRest("messages", {
+          method: "POST",
+          headers: { Prefer: "return=minimal" },
+          body: JSON.stringify(msg)
+        });
+      } catch {
+        messagesTableAvailable = false;
+      }
+    }
+  }
+
+  async function sendBroadcastMessage(e) {
+    e.preventDefault();
+    if (!(await ensureAdminUnlocked())) return;
+    const title = document.getElementById("broadcastTitle").value.trim();
+    const body = document.getElementById("broadcastBody").value.trim();
+    if (!title || !body) return;
+    await createMessage({ recipientId: null, kind: "broadcast", title, body });
+    document.getElementById("broadcastTitle").value = "";
+    document.getElementById("broadcastBody").value = "";
+    await renderInboxList();
+    alert("📢 Rundmail an alle Benutzer gesendet.");
   }
 
   function toggleAuthMode(mode) {
@@ -1393,15 +1619,34 @@ Viele Grüße`);
       const dbCats = (catRows || []).map(r => r.name);
       if (dbCats.length) categories = dbCats;
       items = normalizeItems((itemRows || []).map(rowToItem));
+
+      try {
+        const users = await sbRest("profiles?select=id,email,first_name,last_name,display_name,role,approved,active&order=display_name.asc");
+        if (Array.isArray(users)) {
+          registeredUsers = users;
+          populateRegisteredUsersDatalist();
+        }
+      } catch {}
+
+      if (messagesTableAvailable) {
+        try {
+          const msgRows = await sbRest("messages?select=*&order=created_at.desc&limit=100");
+          if (Array.isArray(msgRows)) messages = msgRows;
+        } catch {
+          messagesTableAvailable = false;
+        }
+      }
+
       const maxNum = items.reduce((m, it) => {
         const n = parseInt(String(it.id || "").replace(/\D+/g, ""), 10);
         return Number.isFinite(n) && n > m ? n : m;
       }, 0);
       if (maxNum > seq) seq = maxNum;
-      await saveStateToDb({ items, categories, seq, lastExportAt });
+      await saveStateToDb({ items, categories, seq, lastExportAt, messages });
       const timeStr = new Date().toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
       setSyncBadge(true, `Live · ${timeStr}`);
       populateCategories();
+      applyUserRoleToUi();
       render();
       if (showNotice) alert(`✅ Synchronisiert (${items.length} Artikel).`);
     } catch {
@@ -1461,7 +1706,7 @@ Viele Grüße`);
 
   async function persist(syncItem = null, deletedId = null) {
     try {
-      await saveStateToDb({ items, categories, seq, lastExportAt });
+      await saveStateToDb({ items, categories, seq, lastExportAt, messages });
     } catch {}
 
     if (supabaseOnline) {
@@ -1678,6 +1923,7 @@ Viele Grüße`);
     if (adminCountdownInterval) { clearInterval(adminCountdownInterval); adminCountdownInterval = null; }
     closeModal("adminModal");
     updateAdminButtonLabel();
+    applyUserRoleToUi();
     render();
   }
 
@@ -1685,6 +1931,7 @@ Viele Grüße`);
     if (adminCountdownInterval) clearInterval(adminCountdownInterval);
     updateAdminButtonLabel();
     updateAdminModalTimer();
+    applyUserRoleToUi();
     adminCountdownInterval = setInterval(() => {
       if (!isAdminPrivilegedNow()) { lockAdminSession(); return; }
       updateAdminButtonLabel();
@@ -1742,6 +1989,8 @@ Viele Grüße`);
         box.innerHTML = `<div style="font-size:0.82rem; color:var(--mvg-gray);">Keine Benutzer gefunden.</div>`;
         return;
       }
+      registeredUsers = rows;
+      populateRegisteredUsersDatalist();
       box.innerHTML = rows.map(u => {
         const name = fullNameOf(u);
         const pending = u.approved === false;
@@ -1816,7 +2065,9 @@ Viele Grüße`);
         await sbRpc("delete_user_account", { target_user_id: userId });
         authDeleted = true;
       } catch {}
-      await sbRest(`profiles?id=eq.${encodeURIComponent(userId)}`, { method: "DELETE" });
+      if (!authDeleted) {
+        await sbRest(`profiles?id=eq.${encodeURIComponent(userId)}`, { method: "DELETE" });
+      }
       await loadAdminUsersList();
       alert(authDeleted
         ? "✅ Benutzer abgelehnt und vollständig gelöscht."
@@ -1829,7 +2080,7 @@ Viele Grüße`);
   // Backup & CSV
   async function exportBackup() {
     if (!(await ensureAdminUnlocked())) return;
-    const payload = { version: 17, exportedAt: new Date().toISOString(), seq, categories, items };
+    const payload = { version: 18, exportedAt: new Date().toISOString(), seq, categories, items };
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
@@ -1852,7 +2103,7 @@ Viele Grüße`);
         seq = Number.isFinite(data.seq) ? data.seq : items.length;
         lastExportAt = nowStamp();
         selectedIds.clear();
-        await saveStateToDb({ items, categories, seq, lastExportAt });
+        await saveStateToDb({ items, categories, seq, lastExportAt, messages });
         if (supabaseOnline && items.length) {
           await sbRest("items", {
             method: "POST",
@@ -1911,7 +2162,7 @@ Viele Grüße`);
     const check = prompt("Tippe zur Bestätigung LÖSCHEN ein (alle Artikel werden gelöscht, Zähler auf 0001):");
     if (check !== "LÖSCHEN") return;
     items = []; seq = 0; selectedIds.clear(); lastExportAt = nowStamp();
-    await saveStateToDb({ items, categories, seq, lastExportAt });
+    await saveStateToDb({ items, categories, seq, lastExportAt, messages });
     if (supabaseOnline) await sbRest("items?id=neq.__none__", { method: "DELETE" });
     updateSelectionBar(); updateAdminButtonLabel(); closeModal("adminModal"); render();
   }
@@ -1947,7 +2198,7 @@ Viele Grüße`);
     const clean = name.trim();
     if (categories.includes(clean)) return alert("Diese Kategorie existiert bereits.");
     categories.push(clean);
-    await saveStateToDb({ items, categories, seq, lastExportAt });
+    await saveStateToDb({ items, categories, seq, lastExportAt, messages });
     if (supabaseOnline) {
       try { await sbRest("categories", { method: "POST", headers: { Prefer: "resolution=ignore-duplicates,return=minimal" }, body: JSON.stringify({ name: clean }) }); } catch {}
     }
@@ -2116,18 +2367,20 @@ Viele Grüße`);
       if (el.id === "fReturnDate" && disabled) { el.disabled = true; return; }
       el.disabled = disabled;
     });
+    document.getElementById("btnAdoptBuyer").disabled = disabled;
     document.getElementById("btnSaveItem").disabled = disabled;
   }
 
   function openNewModal() {
     if (!canEdit()) return alert("Betrachter dürfen keine neuen Artikel anlegen.");
     stopCheckoutHeartbeat();
+    populateRegisteredUsersDatalist();
     editingHistoryState = null; activeLoanKey = ""; loanSavedForKey = false;
     document.getElementById("modalTitle").textContent = "Neues Inventar anlegen";
     document.getElementById("checkoutBanner").style.display = "none";
     document.getElementById("btnForceCheckoutRelease").style.display = "none";
     document.getElementById("itemForm").reset(); document.getElementById("editId").value = "";
-    document.getElementById("fBuyer").value = fullNameOf(currentUser);
+    document.getElementById("fBuyer").value = "";
     document.getElementById("fElecNever").checked = false; document.getElementById("fElecDate").disabled = false;
     pendingPhotos = []; renderPhotoGallery();
     document.getElementById("historySection").style.display = "none";
@@ -2137,6 +2390,7 @@ Viele Grüße`);
   }
 
   async function openEditModal(id) {
+    populateRegisteredUsersDatalist();
     if (supabaseOnline) {
       try {
         const rows = await sbRest(`items?id=eq.${encodeURIComponent(id)}&select=*`);
@@ -2271,11 +2525,17 @@ Viele Grüße`);
       elecDate: (elec === "ja" && !elecNever) ? document.getElementById("fElecDate").value : "",
       location: document.getElementById("fLocation").value.trim(),
       buyDate: document.getElementById("fBuyDate").value,
-      buyer: document.getElementById("fBuyer").value.trim() || fullNameOf(currentUser),
+      buyer: document.getElementById("fBuyer").value.trim(),
       price: parseFloat(document.getElementById("fPrice").value || 0),
       comment: document.getElementById("fComment").value.trim(),
       photos: [...pendingPhotos]
     };
+  }
+
+  function findRegisteredUserByName(name) {
+    const needle = String(name || "").trim().toLowerCase();
+    if (!needle) return null;
+    return registeredUsers.find(u => fullNameOf(u).toLowerCase() === needle || String(u.email || "").toLowerCase() === needle) || null;
   }
 
   async function saveItem(e) {
@@ -2284,6 +2544,7 @@ Viele Grüße`);
     const editId = document.getElementById("editId").value;
     const payload = collectFormPayload();
 
+    if (!payload.buyer) return alert("Bitte Ersteller / Käufer-Name angeben oder über „Übernehmen“ setzen.");
     if (payload.status === "Ausgeliehen") {
       if (!payload.lentTo || !payload.loanStart) return alert("Bei Status „Ausgeliehen“ sind Name des Ausleihers und Beginn der Ausleihung Pflicht.");
       if (payload.returnDate && payload.returnDate < payload.loanStart) return alert("Das Rückgabedatum darf nicht vor dem Beginn der Ausleihung liegen.");
@@ -2291,6 +2552,7 @@ Viele Grüße`);
     if (payload.status === "Defekt / Reparatur" && !payload.defectDesc) return alert("Bei Status „Defekt / Reparatur“ ist eine Defekt-Beschreibung Pflicht.");
 
     const actor = fullNameOf(currentUser) || "Unbekannt";
+    const borrowerUser = payload.status === "Ausgeliehen" ? findRegisteredUserByName(payload.lentTo) : null;
 
     if (!editId) {
       const newId = await nextId();
@@ -2302,6 +2564,16 @@ Viele Grüße`);
       addLog(newItem, actor, parts.join(" · "));
       items.unshift(newItem);
       await persist(newItem);
+      if (borrowerUser) {
+        await createMessage({
+          recipientId: borrowerUser.id,
+          recipientEmail: borrowerUser.email || "",
+          kind: "loan",
+          title: `Ausleihe: ${newItem.name} (${newId})`,
+          body: `${actor} hat dir „${newItem.name}“ (${newId}) ab dem ${payload.loanStart} ausgeliehen.`,
+          itemId: newId
+        });
+      }
       pendingPhotos = []; closeModal("itemModal"); render();
       return;
     }
@@ -2309,6 +2581,8 @@ Viele Grüße`);
     const it = items.find(x => x.id === editId);
     if (!it) return;
     if (supabaseOnline) payload.photos = await uploadPendingPhotosToStorage(editId, payload.photos);
+
+    const loanChanged = payload.status === "Ausgeliehen" && (payload.lentTo !== (it.lentTo || "") || payload.loanStart !== (it.loanStart || ""));
 
     const parts = [];
     if (it.name !== payload.name) parts.push(`Name: "${it.name}" → "${payload.name}"`);
@@ -2329,7 +2603,7 @@ Viele Grüße`);
 
     if (payload.status === "Defekt / Reparatur" && payload.defectDesc !== (it.defectDesc || "")) parts.push(`Defekt: ${payload.defectDesc}`);
     if (payload.status === "Ausgeliehen") {
-      if (payload.lentTo !== (it.lentTo || "") || payload.loanStart !== (it.loanStart || "")) parts.push(`Ausgeliehen an ${payload.lentTo} (ab ${payload.loanStart})`);
+      if (loanChanged) parts.push(`Ausgeliehen an ${payload.lentTo} (ab ${payload.loanStart})`);
       if (payload.returnDate && payload.returnDate !== (it.returnDate || "")) parts.push(`Rückgabe: ${payload.returnDate}`);
     } else if (it.status === "Ausgeliehen" || it.lentTo) {
       parts.push(`Zurückgegeben von ${it.lentTo || "Unbekannt"}`);
@@ -2340,6 +2614,16 @@ Viele Grüße`);
 
     stopCheckoutHeartbeat();
     await persist(it);
+    if (borrowerUser && loanChanged) {
+      await createMessage({
+        recipientId: borrowerUser.id,
+        recipientEmail: borrowerUser.email || "",
+        kind: "loan",
+        title: `Ausleihe: ${it.name} (${it.id})`,
+        body: `${actor} hat dir „${it.name}“ (${it.id}) ab dem ${payload.loanStart} ausgeliehen.`,
+        itemId: it.id
+      });
+    }
     pendingPhotos = [];
     closeModal("itemModal"); render();
   }
@@ -2425,6 +2709,7 @@ Viele Grüße`);
         categories = Array.isArray(saved.categories) ? saved.categories : [...DEFAULT_CATEGORIES];
         seq = Number.isFinite(saved.seq) ? saved.seq : items.length;
         lastExportAt = saved.lastExportAt || "";
+        messages = Array.isArray(saved.messages) ? saved.messages : [];
       }
     } catch {}
     populateCategories();
