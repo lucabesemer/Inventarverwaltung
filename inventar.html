@@ -120,7 +120,6 @@
     .view-section { display: none; }
     .view-section.active { display: block; }
 
-    /* Startseite / Kachel-Menü */
     .hub-hero {
       background: var(--card);
       border: 1px solid var(--mvg-silver);
@@ -210,17 +209,6 @@
       color: var(--mvg-black);
     }
 
-    .module-placeholder {
-      background: var(--card);
-      border: 1px solid var(--mvg-silver);
-      border-radius: 16px;
-      padding: 28px 24px;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
-    }
-    .module-placeholder h2 { margin: 0 0 8px; font-size: 1.3rem; }
-    .module-placeholder p { margin: 0 0 16px; color: var(--mvg-gray); line-height: 1.5; }
-
-    /* Inventar */
     .selection-bar {
       display: none;
       background: var(--mvg-black);
@@ -646,7 +634,7 @@
 </header>
 
 <div class="container">
-<!-- Modul: Inventar -->
+  <!-- Modul: Inventar -->
   <section class="view-section active" id="inventoryView">
     <div class="selection-bar" id="selectionBar">
       <span><b id="selectedCount">0</b> Artikel ausgewählt (Tipp: Karte gedrückt halten oder Haken setzen)</span>
@@ -672,401 +660,315 @@
 
     <div class="grid" id="itemGrid"></div>
   </section>
-<!-- Modal: Ausleihe anfragen (für alle Rollen) -->
-<div class="modal-backdrop" id="loanRequestModal" style="z-index:140;">
-  <div class="modal" style="max-width:480px;">
-    <div class="modal-header">
-      <button type="button" class="btn-outline btn-sm" onclick="closeModal('loanRequestModal')">← Zurück</button>
-      <h2>🙋 Ausleihe anfragen</h2>
-    </div>
-    <form onsubmit="submitLoanRequest(event)">
-      <input type="hidden" id="lrItemId" />
-      <div class="field" style="margin-bottom:10px;">
-        <label>Artikel</label>
-        <input type="text" id="lrItemLabel" disabled />
-      </div>
-      <div class="field" style="margin-bottom:10px;">
-        <label>Anfragende Person</label>
-        <input type="text" id="lrRequesterName" disabled />
-      </div>
-      <div class="form-grid">
-        <div class="field full">
-          <label for="lrStartDate">Beginn Leihe <span class="req">*</span></label>
-          <input type="date" id="lrStartDate" required onchange="syncLoanRequestFromStart()" />
-        </div>
-        <div class="field">
-          <label for="lrDurationDays">Geplante Dauer (Tage) <span class="req">*</span></label>
-          <input type="number" id="lrDurationDays" min="1" max="3650" required value="7" oninput="syncLoanRequestEndDate()" onchange="syncLoanRequestEndDate()" />
-        </div>
-        <div class="field">
-          <label for="lrEndDate">Geplantes Rückgabedatum <span class="req">*</span></label>
-          <input type="date" id="lrEndDate" required oninput="syncLoanRequestDuration()" onchange="syncLoanRequestDuration()" />
-        </div>
-        <div class="field full">
-          <label for="lrNote">Anmerkung / Zweck (optional)</label>
-          <textarea id="lrNote" rows="2" placeholder="z. B. Sommerfest, Auftritt, Transport..."></textarea>
-        </div>
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn-outline" onclick="closeModal('loanRequestModal')">Abbrechen</button>
-        <button type="submit" class="btn-primary">📨 Anfrage senden</button>
-      </div>
-    </form>
-  </div>
-</div>
 
-<!-- Modal: Postfach & Rundmails & Ausleihanfragen -->
-<div class="modal-backdrop" id="inboxModal" style="z-index:135;">
-  <div class="modal" style="max-width:660px;">
-    <div class="modal-header">
-      <button type="button" class="btn-outline btn-sm" onclick="closeModal('inboxModal')">← Zurück</button>
-      <h2>📬 Postfach</h2>
-    </div>
-
-    <div class="broadcast-box" id="broadcastBox" style="display:none;">
-      <div style="font-size:0.88rem; font-weight:700; color:var(--elec-blue-dark); margin-bottom:8px;">📢 Rundmail an alle Benutzer (z. B. Wartung / Export-Termin)</div>
-      <form onsubmit="sendBroadcastMessage(event)" style="display:flex; flex-direction:column; gap:8px;">
-        <input type="text" id="broadcastTitle" required placeholder="Betreff (z. B. Wartung & Backup am Sonntag)" style="padding:8px 10px; border:1px solid #BAE6FD; border-radius:8px; font-size:0.88rem;" />
-        <textarea id="broadcastBody" rows="2" required placeholder="Nachricht an alle registrierten Nutzer..." style="padding:8px 10px; border:1px solid #BAE6FD; border-radius:8px; font-size:0.88rem; font-family:inherit;"></textarea>
-        <div style="display:flex; justify-content:flex-end;">
-          <button type="submit" class="btn-dark btn-sm">📤 An alle senden</button>
+  <!-- Modal: Ausleihe anfragen (für alle Rollen) -->
+  <div class="modal-backdrop" id="loanRequestModal" style="z-index:140;">
+    <div class="modal" style="max-width:480px;">
+      <div class="modal-header">
+        <button type="button" class="btn-outline btn-sm" onclick="closeModal('loanRequestModal')">← Zurück</button>
+        <h2>🙋 Ausleihe anfragen</h2>
+      </div>
+      <form onsubmit="submitLoanRequest(event)">
+        <input type="hidden" id="lrItemId" />
+        <div class="field" style="margin-bottom:10px;">
+          <label>Artikel</label>
+          <input type="text" id="lrItemLabel" disabled />
+        </div>
+        <div class="field" style="margin-bottom:10px;">
+          <label>Anfragende Person</label>
+          <input type="text" id="lrRequesterName" disabled />
+        </div>
+        <div class="form-grid">
+          <div class="field full">
+            <label for="lrStartDate">Beginn Leihe <span class="req">*</span></label>
+            <input type="date" id="lrStartDate" required onchange="syncLoanRequestFromStart()" />
+          </div>
+          <div class="field">
+            <label for="lrDurationDays">Geplante Dauer (Tage) <span class="req">*</span></label>
+            <input type="number" id="lrDurationDays" min="1" max="3650" required value="7" oninput="syncLoanRequestEndDate()" onchange="syncLoanRequestEndDate()" />
+          </div>
+          <div class="field">
+            <label for="lrEndDate">Geplantes Rückgabedatum <span class="req">*</span></label>
+            <input type="date" id="lrEndDate" required oninput="syncLoanRequestDuration()" onchange="syncLoanRequestDuration()" />
+          </div>
+          <div class="field full">
+            <label for="lrNote">Anmerkung / Zweck (optional)</label>
+            <textarea id="lrNote" rows="2" placeholder="z. B. Sommerfest, Auftritt, Transport..."></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-outline" onclick="closeModal('loanRequestModal')">Abbrechen</button>
+          <button type="submit" class="btn-primary">📨 Anfrage senden</button>
         </div>
       </form>
     </div>
+  </div>
 
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:8px; flex-wrap:wrap;">
-      <span style="font-size:0.86rem; color:var(--mvg-gray);" id="inboxSummary">Nachrichten werden geladen …</span>
-      <button type="button" class="btn-outline btn-sm" onclick="markAllMessagesRead()">✓ Alle als gelesen markieren</button>
-    </div>
+  <!-- Modal: Postfach & Rundmails & Ausleihanfragen -->
+  <div class="modal-backdrop" id="inboxModal" style="z-index:135;">
+    <div class="modal" style="max-width:660px;">
+      <div class="modal-header">
+        <button type="button" class="btn-outline btn-sm" onclick="closeModal('inboxModal')">← Zurück</button>
+        <h2>📬 Postfach</h2>
+      </div>
 
-    <div id="inboxList" style="display:flex; flex-direction:column; gap:10px; max-height:380px; overflow-y:auto;"></div>
+      <div class="broadcast-box" id="broadcastBox" style="display:none;">
+        <div style="font-size:0.88rem; font-weight:700; color:var(--elec-blue-dark); margin-bottom:8px;">📢 Rundmail an alle Benutzer (z. B. Wartung / Export-Termin)</div>
+        <form onsubmit="sendBroadcastMessage(event)" style="display:flex; flex-direction:column; gap:8px;">
+          <input type="text" id="broadcastTitle" required placeholder="Betreff (z. B. Wartung & Backup am Sonntag)" style="padding:8px 10px; border:1px solid #BAE6FD; border-radius:8px; font-size:0.88rem;" />
+          <textarea id="broadcastBody" rows="2" required placeholder="Nachricht an alle registrierten Nutzer..." style="padding:8px 10px; border:1px solid #BAE6FD; border-radius:8px; font-size:0.88rem; font-family:inherit;"></textarea>
+          <div style="display:flex; justify-content:flex-end;">
+            <button type="submit" class="btn-dark btn-sm">📤 An alle senden</button>
+          </div>
+        </form>
+      </div>
 
-    <div class="modal-footer">
-      <button type="button" class="btn-outline" onclick="closeModal('inboxModal')">Schließen</button>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:8px; flex-wrap:wrap;">
+        <span style="font-size:0.86rem; color:var(--mvg-gray);" id="inboxSummary">Nachrichten werden geladen …</span>
+        <button type="button" class="btn-outline btn-sm" onclick="markAllMessagesRead()">✓ Alle als gelesen markieren</button>
+      </div>
+
+      <div id="inboxList" style="display:flex; flex-direction:column; gap:10px; max-height:380px; overflow-y:auto;"></div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn-outline" onclick="closeModal('inboxModal')">Schließen</button>
+      </div>
     </div>
   </div>
-</div>
 
-<!-- Modal: Offline QR-Scanner -->
-<div class="modal-backdrop" id="qrModal" style="z-index:130;">
-  <div class="modal" style="max-width:480px;">
-    <div class="modal-header">
-      <button type="button" class="btn-outline btn-sm" onclick="closeQrScannerModal()">← Zurück</button>
-      <h2>📷 QR-Code scannen</h2>
-    </div>
-    <div class="qr-video-wrap" id="qrVideoWrap">
-      <video id="qrVideo" playsinline muted></video>
-      <div id="qrPlaceholder">Kamera wird geprüft …</div>
-    </div>
-    <div class="qr-status" id="qrStatus">Halte den QR-Code vor die Kamera oder nutze den Foto-Scan.</div>
-    <div class="photo-actions" style="margin-top:12px;">
-      <button type="button" class="btn-dark btn-sm" onclick="document.getElementById('qrFileInput').click()">🖼️ QR-Foto scannen</button>
-      <input type="file" id="qrFileInput" accept="image/*" capture="environment" style="display:none;" onchange="handleQrFileScan(event)" />
-    </div>
-    <div class="inline-row" style="margin-top:12px;">
-      <input type="text" id="qrManualInput" placeholder="Oder Nummer eingeben (z. B. MVG-0001)" style="flex:1; padding:9px 11px; border:1px solid #D1D5DB; border-radius:9px;" onkeydown="if(event.key==='Enter'){event.preventDefault();applyScannedQrCode(this.value);}" />
-      <button type="button" class="btn-primary btn-sm" onclick="applyScannedQrCode(document.getElementById('qrManualInput').value)">Öffnen</button>
-    </div>
-    <div class="modal-footer">
-      <button type="button" class="btn-outline" onclick="closeQrScannerModal()">Schließen</button>
-    </div>
-  </div>
-</div>
-
-<!-- Modal: Admin-PIN-Abfrage -->
-<div class="modal-backdrop" id="adminPinModal" style="z-index:260;">
-  <div class="modal" style="max-width:360px;">
-    <div class="modal-header">
-      <button type="button" class="btn-outline btn-sm" onclick="closeModal('adminPinModal')">← Zurück</button>
-      <h2>🔐 Admin-PIN</h2>
-    </div>
-    <p style="font-size:0.86rem; color:var(--mvg-gray); margin-top:0;">
-      Für diese Admin-Aktion wird die Admin-PIN benötigt (gültig für 60 Sekunden).
-    </p>
-    <form onsubmit="submitAdminPin(event)">
-      <div class="field">
-        <label for="adminPinInput">Admin-PIN</label>
-        <input type="password" id="adminPinInput" class="pin-input" inputmode="numeric" pattern="[0-9]*" required placeholder="••••" autocomplete="off" />
+  <!-- Modal: Offline QR-Scanner -->
+  <div class="modal-backdrop" id="qrModal" style="z-index:130;">
+    <div class="modal" style="max-width:480px;">
+      <div class="modal-header">
+        <button type="button" class="btn-outline btn-sm" onclick="closeQrScannerModal()">← Zurück</button>
+        <h2>📷 QR-Code scannen</h2>
+      </div>
+      <div class="qr-video-wrap" id="qrVideoWrap">
+        <video id="qrVideo" playsinline muted></video>
+        <div id="qrPlaceholder">Kamera wird geprüft …</div>
+      </div>
+      <div class="qr-status" id="qrStatus">Halte den QR-Code vor die Kamera oder nutze den Foto-Scan.</div>
+      <div class="photo-actions" style="margin-top:12px;">
+        <button type="button" class="btn-dark btn-sm" onclick="document.getElementById('qrFileInput').click()">🖼️ QR-Foto scannen</button>
+        <input type="file" id="qrFileInput" accept="image/*" capture="environment" style="display:none;" onchange="handleQrFileScan(event)" />
+      </div>
+      <div class="inline-row" style="margin-top:12px;">
+        <input type="text" id="qrManualInput" placeholder="Oder Nummer eingeben (z. B. MVG-0001)" style="flex:1; padding:9px 11px; border:1px solid #D1D5DB; border-radius:9px;" onkeydown="if(event.key==='Enter'){event.preventDefault();applyScannedQrCode(this.value);}" />
+        <button type="button" class="btn-primary btn-sm" onclick="applyScannedQrCode(document.getElementById('qrManualInput').value)">Öffnen</button>
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn-outline" onclick="closeModal('adminPinModal')">Abbrechen</button>
-        <button type="submit" class="btn-primary">Freischalten</button>
+        <button type="button" class="btn-outline" onclick="closeQrScannerModal()">Schließen</button>
       </div>
-    </form>
-  </div>
-</div>
-
-<!-- Modal: Admin-Menü (Admin: alles, Vorsitzender: Benutzer-Freigabe) -->
-<div class="modal-backdrop" id="adminModal">
-  <div class="modal" style="max-width:560px;">
-    <div class="modal-header">
-      <button type="button" class="btn-outline btn-sm" onclick="closeModal('adminModal')">← Zurück</button>
-      <h2>⚙️ Admin-Bereich</h2>
-    </div>
-    <div class="admin-info">
-      <span id="adminStorageInfo">Speicherstatus wird ermittelt …</span>
-      <span class="admin-timer" id="adminTimerBadge">Admin</span>
-    </div>
-
-    <div style="margin-top:14px;">
-      <div style="font-size:0.9rem; font-weight:700; margin-bottom:8px;" id="adminUsersTitle">👥 Benutzer &amp; Rollen verwalten</div>
-      <div id="adminUsersList" style="display:flex; flex-direction:column; gap:8px; max-height:240px; overflow-y:auto;"></div>
-    </div>
-
-    <div class="admin-grid" id="adminSystemActions" style="margin-top:14px;">
-      <button type="button" class="btn-dark" onclick="addCategoryPrompt()">➕ Neue Kategorie anlegen</button>
-      <button type="button" class="btn-outline" onclick="exportBackup()">💾 Voll-Backup exportieren (.json)</button>
-      <button type="button" class="btn-outline" onclick="document.getElementById('importInput').click()">📂 Backup laden (.json)</button>
-      <input type="file" id="importInput" accept="application/json,.json" style="display:none;" onchange="importBackup(event)" />
-      <button type="button" class="btn-ok" onclick="exportExcelTextOnly()">📊 Excel-Export (nur Text, .csv)</button>
-      <button type="button" class="btn-primary" style="margin-top:8px;" onclick="resetAllInventory()">🗑️ Alles löschen &amp; Zähler auf 0001</button>
-    </div>
-    <div class="modal-footer">
-      <button type="button" class="btn-outline" onclick="logoutUser()">🚪 Abmelden</button>
-      <button type="button" class="btn-outline" id="lockPinBtn" onclick="lockAdminSession()">🔒 PIN-Freigabe sperren</button>
-      <button type="button" class="btn-outline" onclick="closeModal('adminModal')">Schließen</button>
     </div>
   </div>
-</div>
 
-<!-- Modal: Artikel anlegen / bearbeiten -->
-<div class="modal-backdrop" id="itemModal">
-  <div class="modal">
-    <div class="modal-header">
-      <button type="button" class="btn-outline btn-sm" onclick="cancelItemModal()">← Zurück</button>
-      <h2 id="modalTitle">Neues Inventar anlegen</h2>
+  <!-- Modal: Admin-PIN-Abfrage -->
+  <div class="modal-backdrop" id="adminPinModal" style="z-index:260;">
+    <div class="modal" style="max-width:360px;">
+      <div class="modal-header">
+        <button type="button" class="btn-outline btn-sm" onclick="closeModal('adminPinModal')">← Zurück</button>
+        <h2>🔐 Admin-PIN</h2>
+      </div>
+      <p style="font-size:0.86rem; color:var(--mvg-gray); margin-top:0;">
+        Für diese Admin-Aktion wird die Admin-PIN benötigt (gültig für 60 Sekunden).
+      </p>
+      <form onsubmit="submitAdminPin(event)">
+        <div class="field">
+          <label for="adminPinInput">Admin-PIN</label>
+          <input type="password" id="adminPinInput" class="pin-input" inputmode="numeric" pattern="[0-9]*" required placeholder="••••" autocomplete="off" />
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-outline" onclick="closeModal('adminPinModal')">Abbrechen</button>
+          <button type="submit" class="btn-primary">Freischalten</button>
+        </div>
+      </form>
     </div>
-    <div class="checkout-banner" id="checkoutBanner"></div>
-    <form id="itemForm" onsubmit="saveItem(event)">
-      <input type="hidden" id="editId" />
-      <div class="form-grid">
-        <div class="field full">
-          <label>Bezeichnung / Name <span class="req">*</span></label>
-          <input type="text" id="fName" required placeholder="z. B. Crêpes-Gerät Doppelplatte" />
-        </div>
-        <div class="field">
-          <label>Kategorie <span class="req">*</span></label>
-          <div class="inline-row">
-            <select id="fCategory" required></select>
-            <button type="button" class="btn-outline btn-sm" title="Neue Kategorie (Admin / PIN)" onclick="addCategoryPrompt()">+</button>
-          </div>
-        </div>
-        <div class="field">
-          <label>Zustand / Status <span class="req">*</span></label>
-          <select id="fStatus" required onchange="onStatusChange()">
-            <option value="Einsatzbereit">Einsatzbereit</option>
-            <option value="Ausgeliehen" id="optStatusLoaned">Ausgeliehen (nur Admin)</option>
-            <option value="Defekt / Reparatur">Defekt / Reparatur</option>
-          </select>
-        </div>
+  </div>
 
-        <div class="loan-box" id="loanFieldsBox">
-          <div class="loan-box-title">🤝 Direkte Ausleihe (nur Admin)</div>
-          <div class="form-grid">
-            <div class="field full">
-              <label for="fLentTo">Ausleiher (Dropdown) <span class="req">*</span></label>
-              <select id="fLentTo" onchange="syncReturnDateLock()">
-                <option value="">– Benutzer auswählen –</option>
-              </select>
-            </div>
-            <div class="field">
-              <label for="fLoanStart">Beginn Ausleihung <span class="req">*</span></label>
-              <input type="date" id="fLoanStart" onchange="syncReturnDateLock()" />
-            </div>
-            <div class="field">
-              <label for="fReturnDate">Rückgabedatum <span class="req">*</span></label>
-              <input type="date" id="fReturnDate" disabled />
-              <div class="loan-hint" id="returnDateHint">Erst nach Zwischen-Speichern der Ausleihe eintragbar.</div>
-            </div>
-          </div>
-        </div>
+  <!-- Modal: Admin-Menü (Admin: alles, Vorsitzender: Benutzer-Freigabe) -->
+  <div class="modal-backdrop" id="adminModal">
+    <div class="modal" style="max-width:560px;">
+      <div class="modal-header">
+        <button type="button" class="btn-outline btn-sm" onclick="closeModal('adminModal')">← Zurück</button>
+        <h2>⚙️ Admin-Bereich</h2>
+      </div>
+      <div class="admin-info">
+        <span id="adminStorageInfo">Speicherstatus wird ermittelt …</span>
+        <span class="admin-timer" id="adminTimerBadge">Admin</span>
+      </div>
 
-        <div class="defect-box" id="defectFieldsBox">
-          <div class="defect-box-title">🛠️ Defekt- / Reparaturbeschreibung (Pflichtfeld)</div>
+      <div style="margin-top:14px;">
+        <div style="font-size:0.9rem; font-weight:700; margin-bottom:8px;" id="adminUsersTitle">👥 Benutzer &amp; Rollen verwalten</div>
+        <div id="adminUsersList" style="display:flex; flex-direction:column; gap:8px; max-height:240px; overflow-y:auto;"></div>
+      </div>
+
+      <div class="admin-grid" id="adminSystemActions" style="margin-top:14px;">
+        <button type="button" class="btn-dark" onclick="addCategoryPrompt()">➕ Neue Kategorie anlegen</button>
+        <button type="button" class="btn-outline" onclick="exportBackup()">💾 Voll-Backup exportieren (.json)</button>
+        <button type="button" class="btn-outline" onclick="document.getElementById('importInput').click()">📂 Backup laden (.json)</button>
+        <input type="file" id="importInput" accept="application/json,.json" style="display:none;" onchange="importBackup(event)" />
+        <button type="button" class="btn-ok" onclick="exportExcelTextOnly()">📊 Excel-Export (nur Text, .csv)</button>
+        <button type="button" class="btn-primary" style="margin-top:8px;" onclick="resetAllInventory()">🗑️ Alles löschen &amp; Zähler auf 0001</button>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-outline" onclick="logoutUser()">🚪 Abmelden</button>
+        <button type="button" class="btn-outline" id="lockPinBtn" onclick="lockAdminSession()">🔒 PIN-Freigabe sperren</button>
+        <button type="button" class="btn-outline" onclick="closeModal('adminModal')">Schließen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Artikel anlegen / bearbeiten -->
+  <div class="modal-backdrop" id="itemModal">
+    <div class="modal">
+      <div class="modal-header">
+        <button type="button" class="btn-outline btn-sm" onclick="cancelItemModal()">← Zurück</button>
+        <h2 id="modalTitle">Neues Inventar anlegen</h2>
+      </div>
+      <div class="checkout-banner" id="checkoutBanner"></div>
+      <form id="itemForm" onsubmit="saveItem(event)">
+        <input type="hidden" id="editId" />
+        <div class="form-grid">
+          <div class="field full">
+            <label>Bezeichnung / Name <span class="req">*</span></label>
+            <input type="text" id="fName" required placeholder="z. B. Crêpes-Gerät Doppelplatte" />
+          </div>
           <div class="field">
-            <label for="fDefectDesc">Was ist defekt oder muss repariert werden? <span class="req">*</span></label>
-            <textarea id="fDefectDesc" rows="2" placeholder="z. B. Heizplatte links ohne Funktion, Kabelbruch am Stecker..."></textarea>
+            <label>Kategorie <span class="req">*</span></label>
+            <div class="inline-row">
+              <select id="fCategory" required></select>
+              <button type="button" class="btn-outline btn-sm" title="Neue Kategorie (Admin / PIN)" onclick="addCategoryPrompt()">+</button>
+            </div>
           </div>
-        </div>
-
-        <div class="field">
-          <label>Elektrische Prüfung nötig? <span class="req">*</span></label>
-          <select id="fElec" onchange="toggleElecDate()">
-            <option value="nein">Nein</option>
-            <option value="ja">Ja (DGUV V3)</option>
-          </select>
-        </div>
-        <div class="field" id="elecDateField" style="display:none;">
-          <label>Letzte E-Prüfung am</label>
-          <input type="date" id="fElecDate" />
-          <label style="display:flex; align-items:center; gap:6px; font-weight:500; margin-top:4px; cursor:pointer;">
-            <input type="checkbox" id="fElecNever" onchange="toggleElecNever()" />
-            Noch nie geprüft
-          </label>
-        </div>
-        <div class="field"><label>Lagerort / Kiste</label><input type="text" id="fLocation" placeholder="z. B. Probelokal Schrank B" /></div>
-        <div class="field"><label>Kaufdatum</label><input type="date" id="fBuyDate" /></div>
-        <div class="field">
-          <label for="fBuyer">Ersteller / Käufer-Name <span class="req">*</span></label>
-          <div class="inline-row">
-            <input type="text" id="fBuyer" required placeholder="Name übernehmen" />
-            <button type="button" class="btn-outline btn-sm" id="btnAdoptBuyer" onclick="adoptCurrentUserAsBuyer()" title="Angemeldeten Namen übernehmen">Übernehmen</button>
+          <div class="field">
+            <label>Zustand / Status <span class="req">*</span></label>
+            <select id="fStatus" required onchange="onStatusChange()">
+              <option value="Einsatzbereit">Einsatzbereit</option>
+              <option value="Ausgeliehen" id="optStatusLoaned">Ausgeliehen (nur Admin)</option>
+              <option value="Defekt / Reparatur">Defekt / Reparatur</option>
+            </select>
           </div>
-        </div>
-        <div class="field"><label>Preis (€)</label><input type="number" step="0.01" id="fPrice" placeholder="0.00" /></div>
 
-        <div class="field full">
-          <label>Fotos (optional, mehrere möglich)</label>
-          <div class="photo-actions">
-            <button type="button" class="btn-dark btn-sm" onclick="document.getElementById('fCamera').click()">📷 Foto aufnehmen</button>
-            <button type="button" class="btn-outline btn-sm" onclick="document.getElementById('fPhoto').click()">🖼️ Aus Galerie wählen</button>
+          <div class="loan-box" id="loanFieldsBox">
+            <div class="loan-box-title">🤝 Direkte Ausleihe (nur Admin)</div>
+            <div class="form-grid">
+              <div class="field full">
+                <label for="fLentTo">Ausleiher (Dropdown) <span class="req">*</span></label>
+                <select id="fLentTo" onchange="syncReturnDateLock()">
+                  <option value="">– Benutzer auswählen –</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="fLoanStart">Beginn Ausleihung <span class="req">*</span></label>
+                <input type="date" id="fLoanStart" onchange="syncReturnDateLock()" />
+              </div>
+              <div class="field">
+                <label for="fReturnDate">Rückgabedatum <span class="req">*</span></label>
+                <input type="date" id="fReturnDate" disabled />
+                <div class="loan-hint" id="returnDateHint">Erst nach Zwischen-Speichern der Ausleihe eintragbar.</div>
+              </div>
+            </div>
           </div>
-          <input type="file" id="fCamera" accept="image/*" capture="environment" style="display:none;" onchange="handlePhotoSelect(event)" />
-          <input type="file" id="fPhoto" accept="image/*" multiple style="display:none;" onchange="handlePhotoSelect(event)" />
-          <div class="photo-gallery" id="photoGallery"></div>
+
+          <div class="defect-box" id="defectFieldsBox">
+            <div class="defect-box-title">🛠️ Defekt- / Reparaturbeschreibung (Pflichtfeld)</div>
+            <div class="field">
+              <label for="fDefectDesc">Was ist defekt oder muss repariert werden? <span class="req">*</span></label>
+              <textarea id="fDefectDesc" rows="2" placeholder="z. B. Heizplatte links ohne Funktion, Kabelbruch am Stecker..."></textarea>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Elektrische Prüfung nötig? <span class="req">*</span></label>
+            <select id="fElec" onchange="toggleElecDate()">
+              <option value="nein">Nein</option>
+              <option value="ja">Ja (DGUV V3)</option>
+            </select>
+          </div>
+          <div class="field" id="elecDateField" style="display:none;">
+            <label>Letzte E-Prüfung am</label>
+            <input type="date" id="fElecDate" />
+            <label style="display:flex; align-items:center; gap:6px; font-weight:500; margin-top:4px; cursor:pointer;">
+              <input type="checkbox" id="fElecNever" onchange="toggleElecNever()" />
+              Noch nie geprüft
+            </label>
+          </div>
+          <div class="field"><label>Lagerort / Kiste</label><input type="text" id="fLocation" placeholder="z. B. Probelokal Schrank B" /></div>
+          <div class="field"><label>Kaufdatum</label><input type="date" id="fBuyDate" /></div>
+          <div class="field">
+            <label for="fBuyer">Ersteller / Käufer-Name <span class="req">*</span></label>
+            <div class="inline-row">
+              <input type="text" id="fBuyer" required placeholder="Name übernehmen" />
+              <button type="button" class="btn-outline btn-sm" id="btnAdoptBuyer" onclick="adoptCurrentUserAsBuyer()" title="Angemeldeten Namen übernehmen">Übernehmen</button>
+            </div>
+          </div>
+          <div class="field"><label>Preis (€)</label><input type="number" step="0.01" id="fPrice" placeholder="0.00" /></div>
+
+          <div class="field full">
+            <label>Fotos (optional, mehrere möglich)</label>
+            <div class="photo-actions">
+              <button type="button" class="btn-dark btn-sm" onclick="document.getElementById('fCamera').click()">📷 Foto aufnehmen</button>
+              <button type="button" class="btn-outline btn-sm" onclick="document.getElementById('fPhoto').click()">🖼️ Aus Galerie wählen</button>
+            </div>
+            <input type="file" id="fCamera" accept="image/*" capture="environment" style="display:none;" onchange="handlePhotoSelect(event)" />
+            <input type="file" id="fPhoto" accept="image/*" multiple style="display:none;" onchange="handlePhotoSelect(event)" />
+            <div class="photo-gallery" id="photoGallery"></div>
+          </div>
+
+          <div class="field full"><label>Kommentar</label><textarea id="fComment" rows="2" placeholder="Zubehör, Besonderheiten, Hinweise..."></textarea></div>
         </div>
 
-        <div class="field full"><label>Kommentar</label><textarea id="fComment" rows="2" placeholder="Zubehör, Besonderheiten, Hinweise..."></textarea></div>
-      </div>
-
-      <div id="historySection" style="display:none; margin-top:16px;">
-        <label style="font-size:0.88rem; font-weight:700; color:var(--mvg-black);">📋 Inventar-Historie (alle Änderungen · Bearbeiten/Löschen nur für Admins)</label>
-        <div class="history-box" id="historyList"></div>
-      </div>
-
-      <div class="modal-footer">
-        <button type="button" class="btn-outline" id="btnRequestLoanInModal" onclick="openLoanRequestFromModal()">🙋 Ausleihe anfragen</button>
-        <button type="button" class="btn-outline" id="btnForceCheckoutRelease" style="display:none; color:var(--warn);" onclick="forceReleaseCurrentCheckout()">🔓 Checkout lösen (Admin)</button>
-        <button type="button" class="btn-outline" onclick="cancelItemModal()">← Zurück</button>
-        <button type="submit" class="btn-primary" id="btnSaveItem">💾 Speichern</button>
-      </div>
-    </form>
-  </div>
-</div>
-
-<!-- Modal: Sperren -->
-<div class="modal-backdrop" id="lockModal">
-  <div class="modal" style="max-width:460px;">
-    <div class="modal-header">
-      <button type="button" class="btn-outline btn-sm" onclick="closeModal('lockModal')">← Zurück</button>
-      <h2>🔒 Inventar sperren</h2>
-    </div>
-    <p style="font-size:0.88rem; color:var(--mvg-gray); margin-top:0;">
-      Gegenstände werden nicht gelöscht, sondern dauerhaft gesperrt. Die Inventarnummer wird niemals doppelt vergeben.
-    </p>
-    <input type="hidden" id="lockId" />
-    <div class="field" style="margin-bottom:10px;"><label>Grund für Sperrung <span class="req">*</span></label><textarea id="lockReason" rows="2" required></textarea></div>
-    <div class="field"><label>Name der 2. autorisierten Person <span class="req">*</span></label><input type="text" id="lockApprover" required /></div>
-    <div class="modal-footer">
-      <button type="button" class="btn-outline" onclick="closeModal('lockModal')">Abbrechen</button>
-      <button type="button" class="btn-primary" onclick="confirmLock()">🔒 Endgültig sperren</button>
-    </div>
-  </div>
-</div>
-
-<!-- Modal: Entsperren -->
-<div class="modal-backdrop" id="unlockModal">
-  <div class="modal" style="max-width:460px;">
-    <div class="modal-header">
-      <button type="button" class="btn-outline btn-sm" onclick="closeModal('unlockModal')">← Zurück</button>
-      <h2>🔓 Sperrung aufheben</h2>
-    </div>
-    <p style="font-size:0.88rem; color:var(--mvg-gray); margin-top:0;">
-      Der Artikel wird wieder in die aktive Inventarliste übernommen. Dieser Vorgang wird in der Historie gespeichert.
-    </p>
-    <input type="hidden" id="unlockId" />
-    <div class="field" style="margin-bottom:10px;"><label>Grund / Bemerkung (optional)</label><textarea id="unlockReason" rows="2" placeholder="z. B. Repariert / wiedergefunden"></textarea></div>
-    <div class="field"><label>Name der autorisierten Person <span class="req">*</span></label><input type="text" id="unlockApprover" required /></div>
-    <div class="modal-footer">
-      <button type="button" class="btn-outline" onclick="closeModal('unlockModal')">Abbrechen</button>
-      <button type="button" class="btn-ok" onclick="confirmUnlock()">🔓 Entsperren</button>
-    </div>
-  </div>
-</div>
-
-<!-- Modal: Supabase Auth -->
-<div class="modal-backdrop" id="authModal" style="z-index:250;">
-  <div class="modal" style="max-width:420px;">
-    <h2 id="authTitle">🔐 MVG Portal – Anmeldung</h2>
-    <p id="authSubtitle" style="font-size:0.86rem; color:var(--mvg-gray); margin-top:0;">
-      Melde dich mit deiner E-Mail-Adresse und deinem Passwort an oder registriere dich neu.
-    </p>
-
-    <form id="authLoginForm" onsubmit="submitAuthLogin(event)">
-      <div class="field" style="margin-bottom:10px;">
-        <label for="authEmail">E-Mail-Adresse</label>
-        <input type="email" id="authEmail" required autocomplete="username" placeholder="name@beispiel.de" />
-      </div>
-      <div class="field">
-        <label for="authPassword">Passwort</label>
-        <input type="password" id="authPassword" required autocomplete="current-password" placeholder="••••••••" />
-      </div>
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-top:12px; flex-wrap:wrap; gap:8px;">
-        <button type="button" class="btn-outline btn-sm" onclick="toggleAuthMode('reset')">Passwort vergessen?</button>
-        <button type="button" class="btn-outline btn-sm" onclick="toggleAuthMode('register')">Neu registrieren</button>
-      </div>
-      <div class="modal-footer">
-        <button type="submit" class="btn-primary">Anmelden</button>
-      </div>
-    </form>
-
-    <form id="authRegisterForm" onsubmit="submitAuthRegister(event)" style="display:none;">
-      <div class="form-grid" style="margin-bottom:10px;">
-        <div class="field">
-          <label for="regFirstName">Vorname <span class="req">*</span></label>
-          <input type="text" id="regFirstName" required placeholder="z. B. Max" />
+        <div id="historySection" style="display:none; margin-top:16px;">
+          <label style="font-size:0.88rem; font-weight:700; color:var(--mvg-black);">📋 Inventar-Historie (alle Änderungen · Bearbeiten/Löschen nur für Admins)</label>
+          <div class="history-box" id="historyList"></div>
         </div>
-        <div class="field">
-          <label for="regLastName">Nachname <span class="req">*</span></label>
-          <input type="text" id="regLastName" required placeholder="z. B. Mustermann" />
+
+        <div class="modal-footer">
+          <button type="button" class="btn-outline" id="btnRequestLoanInModal" onclick="openLoanRequestFromModal()">🙋 Ausleihe anfragen</button>
+          <button type="button" class="btn-outline" id="btnForceCheckoutRelease" style="display:none; color:var(--warn);" onclick="forceReleaseCurrentCheckout()">🔓 Checkout lösen (Admin)</button>
+          <button type="button" class="btn-outline" onclick="cancelItemModal()">← Zurück</button>
+          <button type="submit" class="btn-primary" id="btnSaveItem">💾 Speichern</button>
         </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Sperren -->
+  <div class="modal-backdrop" id="lockModal">
+    <div class="modal" style="max-width:460px;">
+      <div class="modal-header">
+        <button type="button" class="btn-outline btn-sm" onclick="closeModal('lockModal')">← Zurück</button>
+        <h2>🔒 Inventar sperren</h2>
       </div>
-      <div class="field" style="margin-bottom:10px;">
-        <label for="regEmail">E-Mail-Adresse <span class="req">*</span></label>
-        <input type="email" id="regEmail" required autocomplete="email" placeholder="name@beispiel.de" />
-      </div>
-      <div class="field">
-        <label for="regPassword">Passwort (mind. 6 Zeichen) <span class="req">*</span></label>
-        <input type="password" id="regPassword" required minlength="6" autocomplete="new-password" placeholder="••••••••" />
-      </div>
-      <p style="font-size:0.8rem; color:var(--mvg-gray); margin:10px 0 0;">
-        Nach der Registrierung muss dein Zugang noch vom Admin freigegeben werden. Du kannst den Admin auch direkt per E-Mail an <b>admin-@musikverein-gueglingen.de</b> benachrichtigen.
+      <p style="font-size:0.88rem; color:var(--mvg-gray); margin-top:0;">
+        Gegenstände werden nicht gelöscht, sondern dauerhaft gesperrt. Die Inventarnummer wird niemals doppelt vergeben.
       </p>
-      <div class="modal-footer" style="justify-content:space-between;">
-        <button type="button" class="btn-outline btn-sm" onclick="toggleAuthMode('login')">← Zurück</button>
-        <button type="submit" class="btn-primary">Registrieren</button>
-      </div>
-    </form>
-
-    <form id="authResetForm" onsubmit="submitAuthReset(event)" style="display:none;">
-      <div class="field">
-        <label for="resetEmail">E-Mail-Adresse für Reset-Link</label>
-        <input type="email" id="resetEmail" required placeholder="name@beispiel.de" />
-      </div>
-      <div class="modal-footer" style="justify-content:space-between;">
-        <button type="button" class="btn-outline btn-sm" onclick="toggleAuthMode('login')">← Zurück</button>
-        <button type="submit" class="btn-primary">Reset-Link senden</button>
-      </div>
-    </form>
-
-    <form id="authNewPwForm" onsubmit="submitNewPassword(event)" style="display:none;">
-      <div class="field">
-        <label for="newPwInput">Neues Passwort vergeben</label>
-        <input type="password" id="newPwInput" required minlength="6" placeholder="Mindestens 6 Zeichen" />
-      </div>
+      <input type="hidden" id="lockId" />
+      <div class="field" style="margin-bottom:10px;"><label>Grund für Sperrung <span class="req">*</span></label><textarea id="lockReason" rows="2" required></textarea></div>
+      <div class="field"><label>Name der 2. autorisierten Person <span class="req">*</span></label><input type="text" id="lockApprover" required /></div>
       <div class="modal-footer">
-        <button type="submit" class="btn-primary">Passwort speichern</button>
+        <button type="button" class="btn-outline" onclick="closeModal('lockModal')">Abbrechen</button>
+        <button type="button" class="btn-primary" onclick="confirmLock()">🔒 Endgültig sperren</button>
       </div>
-    </form>
+    </div>
+  </div>
 
-    <div id="authPendingBox" style="display:none;">
-      <p style="font-size:0.9rem; color:#92400E; background:#FFFBEB; border:1px solid #FCD34D; padding:12px; border-radius:10px; margin:0 0 12px;">
-        ⏳ Deine Registrierung wurde erstellt, ist aber noch <b>nicht vom Admin freigegeben</b>.<br />
-        Sobald deine Rolle zugewiesen wurde, kannst du dich normal anmelden.
+  <!-- Modal: Entsperren -->
+  <div class="modal-backdrop" id="unlockModal">
+    <div class="modal" style="max-width:460px;">
+      <div class="modal-header">
+        <button type="button" class="btn-outline btn-sm" onclick="closeModal('unlockModal')">← Zurück</button>
+        <h2>🔓 Sperrung aufheben</h2>
+      </div>
+      <p style="font-size:0.88rem; color:var(--mvg-gray); margin-top:0;">
+        Der Artikel wird wieder in die aktive Inventarliste übernommen. Dieser Vorgang wird in der Historie gespeichert.
       </p>
-      <div class="modal-footer" style="justify-content:space-between;">
-        <a id="notifyAdminMailLink" href="mailto:admin-@musikverein-gueglingen.de" class="btn-outline btn-sm" style="text-decoration:none; display:inline-flex; align-items:center; padding:8px 12px; border-radius:8px; border:1px solid #D1D5DB; color:#111827; font-weight:600; font-size:0.84rem;">✉️ Admin erinnern</a>
-        <button type="button" class="btn-outline btn-sm" onclick="logoutUser()">Abmelden</button>
+      <input type="hidden" id="unlockId" />
+      <div class="field" style="margin-bottom:10px;"><label>Grund / Bemerkung (optional)</label><textarea id="unlockReason" rows="2" placeholder="z. B. Repariert / wiedergefunden"></textarea></div>
+      <div class="field"><label>Name der autorisierten Person <span class="req">*</span></label><input type="text" id="unlockApprover" required /></div>
+      <div class="modal-footer">
+        <button type="button" class="btn-outline" onclick="closeModal('unlockModal')">Abbrechen</button>
+        <button type="button" class="btn-ok" onclick="confirmUnlock()">🔓 Entsperren</button>
       </div>
     </div>
   </div>
@@ -1088,14 +990,12 @@
   const SUPABASE_KEY = "sb_publishable_O3CJE6pyM2OHPD6ymQcuCQ_A2WHaKW_";
   const STORAGE_BUCKET = "inventar-fotos";
   const CHECKOUT_MINUTES = 5;
-  const AUTH_REDIRECT_URL = "https://lucabesemer.github.io/Inventarverwaltung/";
+  const HOME_URL = "./";
 
   const ADMIN_PIN = "1966";
-  const ADMIN_NOTIFY_EMAIL = "admin-@musikverein-gueglingen.de";
   const ADMIN_TIMEOUT_MS = 60 * 1000;
   const DEFAULT_CATEGORIES = ["Bewirtung", "Kleidung", "Bühne", "Elektrik/Technik", "Werkzeug", "Instrument", "Noten", "Sonstiges"];
 
-  // Erweiterbares Kachel-Menü für zukünftige Module
   const APP_MODULES = [
     {
       id: "inventory",
@@ -1252,7 +1152,6 @@
     }).join("");
   }
 
-  // Datumsformatierung: TT.MM.JJJJ
   function formatDateDe(value) {
     if (!value) return "";
     const s = String(value).trim();
@@ -1277,7 +1176,6 @@
     return `${dateObj.getFullYear()}-${pad(dateObj.getMonth() + 1)}-${pad(dateObj.getDate())}`;
   }
 
-  // Rollen-Helfer: admin | chairman | manager | viewer (Legacy: editor -> manager)
   function normalizedRole() {
     const r = String(currentUser?.role || "viewer").toLowerCase();
     if (r === "editor") return "manager";
@@ -1602,7 +1500,6 @@
     alert("📢 Rundmail an alle Benutzer gesendet.");
   }
 
-  // Ausleihe anfragen
   function openLoanRequestModal(itemId) {
     const it = items.find(x => x.id === itemId);
     if (!it) return;
@@ -1786,41 +1683,7 @@
     await renderInboxList();
   }
 
-  // Auth & Profile
-  function toggleAuthMode(mode) {
-    const title = document.getElementById("authTitle");
-    const subtitle = document.getElementById("authSubtitle");
-    document.getElementById("authLoginForm").style.display = mode === "login" ? "block" : "none";
-    document.getElementById("authRegisterForm").style.display = mode === "register" ? "block" : "none";
-    document.getElementById("authResetForm").style.display = mode === "reset" ? "block" : "none";
-    document.getElementById("authNewPwForm").style.display = mode === "newpw" ? "block" : "none";
-    document.getElementById("authPendingBox").style.display = mode === "pending" ? "block" : "none";
-
-    if (mode === "register") {
-      title.textContent = "📝 Neu registrieren";
-      subtitle.textContent = "Gib deinen Vor- und Nachnamen sowie deine E-Mail-Adresse ein.";
-    } else if (mode === "reset") {
-      title.textContent = "🔑 Passwort vergessen";
-      subtitle.textContent = "Wir schicken dir einen Reset-Link an deine E-Mail-Adresse.";
-    } else if (mode === "newpw") {
-      title.textContent = "🔐 Neues Passwort";
-      subtitle.textContent = "Vergib jetzt dein persönliches Passwort.";
-    } else if (mode === "pending") {
-      title.textContent = "⏳ Freigabe ausstehend";
-      subtitle.textContent = "Dein Konto wartet auf die Bestätigung durch einen Admin oder Vorsitzenden.";
-    } else {
-      title.textContent = "🔐 MVG Portal – Anmeldung";
-      subtitle.textContent = "Melde dich mit deiner E-Mail-Adresse und deinem Passwort an oder registriere dich neu.";
-    }
-  }
-
-  function setPendingMailLink(prof) {
-    const name = fullNameOf(prof);
-    const mailBody = encodeURIComponent(`Hallo Admin,\n\nich habe mich für das MVG Portal registriert und bitte um Freigabe:\n\nName: ${name}\nE-Mail: ${prof.email || ""}\n\nViele Grüße`);
-    document.getElementById("notifyAdminMailLink").href =
-      `mailto:${ADMIN_NOTIFY_EMAIL}?subject=${encodeURIComponent("MVG Portal: Freigabe für " + name)}&body=${mailBody}`;
-  }
-
+  // Session aus index.html übernehmen (kein Login-/Registrierungsformular in inventar.html)
   async function loadUserProfile() {
     if (!authSession?.user?.id) return null;
     try {
@@ -1870,145 +1733,31 @@
     }
   }
 
-  async function initAuthFromStorageOrUrl() {
-    const hash = window.location.hash || "";
-    if (hash.includes("access_token=")) {
-      const params = new URLSearchParams(hash.slice(1));
-      const token = params.get("access_token");
-      const refreshToken = params.get("refresh_token") || "";
-      const type = params.get("type");
-      if (token) {
-        const res = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
-          headers: { apikey: SUPABASE_KEY, Authorization: "Bearer " + token }
-        });
-        if (res.ok) {
-          const user = await res.json();
-          authSession = { access_token: token, refresh_token: refreshToken, user };
-          localStorage.setItem("mvg_auth_session", JSON.stringify(authSession));
-          history.replaceState(null, "", window.location.pathname + window.location.search);
-          if (type === "recovery" || type === "invite") {
-            toggleAuthMode("newpw");
-            document.getElementById("authModal").classList.add("open");
-            return false;
-          }
-        }
-      }
-    }
-
+  async function initSessionFromStorage() {
     const saved = localStorage.getItem("mvg_auth_session");
-    if (saved) {
-      try {
-        authSession = JSON.parse(saved);
-        const prof = await loadUserProfile();
-        if (prof && !prof.approved) {
-          setPendingMailLink(prof);
-          toggleAuthMode("pending");
-          document.getElementById("authModal").classList.add("open");
-          return false;
-        }
-        return true;
-      } catch {
+    if (!saved) {
+      window.location.replace(HOME_URL);
+      return false;
+    }
+    try {
+      authSession = JSON.parse(saved);
+      if (!authSession?.access_token || !authSession?.user?.id) {
         localStorage.removeItem("mvg_auth_session");
+        window.location.replace(HOME_URL);
+        return false;
       }
+      const prof = await loadUserProfile();
+      if (prof && !prof.approved) {
+        alert("⏳ Dein Zugang wartet noch auf die Freigabe durch einen Admin oder Vorsitzenden.");
+        window.location.replace(HOME_URL);
+        return false;
+      }
+      return true;
+    } catch {
+      localStorage.removeItem("mvg_auth_session");
+      window.location.replace(HOME_URL);
+      return false;
     }
-    toggleAuthMode("login");
-    document.getElementById("authModal").classList.add("open");
-    return false;
-  }
-
-  async function submitAuthLogin(e) {
-    e.preventDefault();
-    const email = document.getElementById("authEmail").value.trim();
-    const password = document.getElementById("authPassword").value;
-    const res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, {
-      method: "POST",
-      headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json" },
-      body: JSON.stringify({ email, password })
-    });
-    const data = await res.json();
-    if (!res.ok) {
-      alert("❌ Anmeldung fehlgeschlagen: " + (data.error_description || data.msg || "Falsche Zugangsdaten"));
-      return;
-    }
-    authSession = { access_token: data.access_token, refresh_token: data.refresh_token || "", user: data.user };
-    localStorage.setItem("mvg_auth_session", JSON.stringify(authSession));
-    const prof = await loadUserProfile();
-    if (prof && !prof.approved) {
-      setPendingMailLink(prof);
-      toggleAuthMode("pending");
-      return;
-    }
-    document.getElementById("authModal").classList.remove("open");
-    navigateTo("inventory");
-    await syncFromSupabase(false);
-  }
-
-  async function submitAuthRegister(e) {
-    e.preventDefault();
-    const firstName = document.getElementById("regFirstName").value.trim();
-    const lastName = document.getElementById("regLastName").value.trim();
-    const email = document.getElementById("regEmail").value.trim();
-    const password = document.getElementById("regPassword").value;
-    if (!firstName || !lastName) return alert("Bitte Vorname und Nachname angeben.");
-
-    const displayName = `${firstName} ${lastName}`.trim();
-    const res = await fetch(`${SUPABASE_URL}/auth/v1/signup`, {
-      method: "POST",
-      headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        email,
-        password,
-        options: { emailRedirectTo: AUTH_REDIRECT_URL },
-        data: { first_name: firstName, last_name: lastName, display_name: displayName }
-      })
-    });
-    const data = await res.json();
-    if (!res.ok) {
-      alert("❌ Registrierung fehlgeschlagen: " + (data.error_description || data.msg || "Fehler"));
-      return;
-    }
-
-    setPendingMailLink({ first_name: firstName, last_name: lastName, email });
-    toggleAuthMode("pending");
-    alert(`✅ Registrierung erfolgreich! Ein Admin (${ADMIN_NOTIFY_EMAIL}) oder Vorsitzender muss deinen Zugang noch freigeben.`);
-  }
-
-  async function submitAuthReset(e) {
-    e.preventDefault();
-    const email = document.getElementById("resetEmail").value.trim();
-    const redirectTo = window.location.hostname.endsWith("github.io")
-      ? AUTH_REDIRECT_URL
-      : (window.location.origin + window.location.pathname);
-    const res = await fetch(`${SUPABASE_URL}/auth/v1/recover`, {
-      method: "POST",
-      headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json" },
-      body: JSON.stringify({ email, redirect_to: redirectTo })
-    });
-    if (!res.ok) {
-      const errData = await res.json().catch(() => ({}));
-      alert("❌ Konnte Reset-Mail nicht senden: " + (errData.error_description || errData.msg || "Fehler"));
-      return;
-    }
-    alert("✅ Falls die E-Mail bekannt ist, wurde ein Link zum Zurücksetzen verschickt.");
-    toggleAuthMode("login");
-  }
-
-  async function submitNewPassword(e) {
-    e.preventDefault();
-    const password = document.getElementById("newPwInput").value;
-    const res = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
-      method: "PUT",
-      headers: sbHeaders(),
-      body: JSON.stringify({ password })
-    });
-    if (!res.ok) {
-      alert("❌ Passwort konnte nicht gespeichert werden.");
-      return;
-    }
-    await loadUserProfile();
-    document.getElementById("authModal").classList.remove("open");
-    navigateTo("inventory");
-    await syncFromSupabase(false);
   }
 
   function logoutUser() {
@@ -2016,9 +1765,7 @@
     localStorage.removeItem("mvg_auth_session");
     authSession = null;
     currentUser = null;
-    applyUserRoleToUi();
-    toggleAuthMode("login");
-    document.getElementById("authModal").classList.add("open");
+    window.location.replace(HOME_URL);
   }
 
   function setSyncBadge(ok, text) {
@@ -2332,7 +2079,6 @@
     item.history.unshift({ date: nowStamp(), user: user || "Unbekannt", text });
   }
 
-  // QR-Scanner
   async function openQrScannerModal() {
     document.getElementById("qrManualInput").value = "";
     document.getElementById("qrFileInput").value = "";
@@ -2424,7 +2170,6 @@
     else alert(`QR-Code gelesen (${trimmed}), aber kein passender Artikel gefunden.`);
   }
 
-  // Fotos
   function compressImageFile(file, maxSide = 1280, quality = 0.72) {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
@@ -2466,7 +2211,6 @@
   }
   function removePendingPhoto(idx) { if (!canCreateOrEditItems()) return; pendingPhotos.splice(idx, 1); renderPhotoGallery(); }
 
-  // Lightbox
   function openLightbox(itemId, idx = 0) { const it = items.find(x => x.id === itemId); if (!it) return; const list = getPhotos(it); if (list.length) openLightboxArray(list, idx); }
   function openLightboxArray(list, idx = 0) { lbPhotos = list; lbIndex = idx; updateLightbox(); document.getElementById("lightbox").classList.add("open"); }
   function updateLightbox() {
@@ -2486,7 +2230,6 @@
     if (e.key === "ArrowRight") shiftLightbox(1);
   });
 
-  // Admin-Session & PIN-Fallback
   function updateAdminButtonLabel() {
     const btn = document.getElementById("adminBtn");
     if (!btn) return;
@@ -2690,7 +2433,6 @@
     }
   }
 
-  // Backup & CSV
   async function exportBackup() {
     if (!(await ensureAdminUnlocked())) return;
     const payload = { version: 22, exportedAt: new Date().toISOString(), seq, categories, items };
@@ -3255,7 +2997,6 @@
     closeModal("itemModal"); renderHub(); render();
   }
 
-  // Sperren & Entsperren
   async function openLockModal(id) {
     if (!canLockOrUnlockItems()) return alert("Nur Admin oder Vorsitzender dürfen Artikel sperren.");
     document.getElementById("lockId").value = id;
@@ -3303,7 +3044,6 @@
     modal.classList.remove("open");
   }
 
-  // Etiketten
   function renderAndPrintLabels(list) {
     if (!canPrintLabels()) return alert("Betrachter dürfen keine Etiketten drucken.");
     if (!list.length) return alert("Keine Etiketten zum Drucken ausgewählt.");
@@ -3344,9 +3084,10 @@
     populateBorrowerSelect("");
     navigateTo("inventory");
     updateAdminButtonLabel();
-    const loggedIn = await initAuthFromStorageOrUrl();
+    const loggedIn = await initSessionFromStorage();
     if (loggedIn) await syncFromSupabase(false);
   })();
 </script>
 </body>
 </html>
+```[cite: 21]

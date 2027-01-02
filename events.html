@@ -262,7 +262,7 @@
     <div class="brand-divider"></div>
     <div class="brand-title">
       <h1>Terminabfragen</h1>
-      <small id="userLabel">MVG Portal · Entwurf</small>
+      <small id="userLabel">Name (Rolle)</small>
     </div>
   </div>
   <div class="header-actions">
@@ -276,9 +276,7 @@
     <div>
       <h2>Proben, Auftritte &amp; Rückmeldungen</h2>
       <p>
-        Eigenes Terminmodul im MVG-Design für Zu-/Absagen, Besetzungshinweise und Fristen.
-        Läuft aktuell mit lokalen Demo-Daten im Browser und kann später direkt auf Supabase-Tabellen
-        (<code>events</code> &amp; <code>event_responses</code>) umgestellt werden.
+        Übersicht über Proben, Auftritte, Sitzungen und Feste inklusive Besetzung, Dauer, Register und Rückmeldungen.
       </p>
     </div>
     <span class="status-pill" id="modePill">🧪 Lokal / Demo-Daten</span>
@@ -336,8 +334,14 @@
           </select>
         </div>
         <div class="field">
-          <label for="evGroup">Gruppe / Besetzung</label>
-          <input type="text" id="evGroup" value="Aktive Kapelle" />
+          <label for="evGroup">Gruppe / Besetzung *</label>
+          <select id="evGroup">
+            <option value="Aktive Kapelle">Aktive Kapelle</option>
+            <option value="Jugendkapelle">Jugendkapelle</option>
+            <option value="Ü50-Gruppe">Ü50-Gruppe</option>
+            <option value="Vorstand">Vorstand</option>
+            <option value="Alle">Alle</option>
+          </select>
         </div>
         <div class="field">
           <label for="evDate">Datum *</label>
@@ -347,9 +351,27 @@
           <label for="evTime">Uhrzeit *</label>
           <input type="time" id="evTime" value="19:30" required />
         </div>
-        <div class="field full">
+        <div class="field">
+          <label for="evDuration">Dauer (Minuten)</label>
+          <input type="number" id="evDuration" min="15" max="1440" step="15" value="120" placeholder="z. B. 120" />
+        </div>
+        <div class="field">
           <label for="evLocation">Ort</label>
           <input type="text" id="evLocation" placeholder="z. B. Probelokal / Herzogskelter" />
+        </div>
+        <div class="field full">
+          <label>Benötigte Register</label>
+          <div id="evRegisters" style="display:flex; flex-wrap:wrap; gap:8px; padding:8px; border:1px solid #D1D5DB; border-radius:9px; background:#F9FAFB;">
+            <label style="display:inline-flex;align-items:center;gap:4px;font-weight:600;font-size:0.85rem;"><input type="checkbox" value="Querflöte" /> Querflöte</label>
+            <label style="display:inline-flex;align-items:center;gap:4px;font-weight:600;font-size:0.85rem;"><input type="checkbox" value="Klarinette" /> Klarinette</label>
+            <label style="display:inline-flex;align-items:center;gap:4px;font-weight:600;font-size:0.85rem;"><input type="checkbox" value="Saxophon" /> Saxophon</label>
+            <label style="display:inline-flex;align-items:center;gap:4px;font-weight:600;font-size:0.85rem;"><input type="checkbox" value="Trompete / Flügelhorn" /> Trompete / Flügelhorn</label>
+            <label style="display:inline-flex;align-items:center;gap:4px;font-weight:600;font-size:0.85rem;"><input type="checkbox" value="Horn" /> Horn</label>
+            <label style="display:inline-flex;align-items:center;gap:4px;font-weight:600;font-size:0.85rem;"><input type="checkbox" value="Posaune" /> Posaune</label>
+            <label style="display:inline-flex;align-items:center;gap:4px;font-weight:600;font-size:0.85rem;"><input type="checkbox" value="Tenorhorn / Bariton" /> Tenorhorn / Bariton</label>
+            <label style="display:inline-flex;align-items:center;gap:4px;font-weight:600;font-size:0.85rem;"><input type="checkbox" value="Tuba" /> Tuba</label>
+            <label style="display:inline-flex;align-items:center;gap:4px;font-weight:600;font-size:0.85rem;"><input type="checkbox" value="Schlagwerk" /> Schlagwerk</label>
+          </div>
         </div>
         <div class="field full">
           <label for="evNotes">Hinweise</label>
@@ -378,6 +400,8 @@
       date: "2027-03-12",
       time: "19:30",
       location: "Probelokal Güglingen",
+      duration_minutes: 120,
+      registers: ["Querflöte", "Klarinette", "Saxophon", "Trompete / Flügelhorn", "Horn", "Posaune", "Tenorhorn / Bariton", "Tuba", "Schlagwerk"],
       notes: "Satz 1 & 2 komplett, bitte Mappe mitbringen.",
       responses: { "ich": "yes", "m1": "yes", "m2": "maybe", "m3": "no" }
     },
@@ -389,6 +413,8 @@
       date: "2027-04-17",
       time: "19:00",
       location: "Herzogskelter Güglingen",
+      duration_minutes: 180,
+      registers: ["Alle"],
       notes: "Einspielen ab 18:00 Uhr, Konzertkleidung.",
       responses: { "ich": "yes", "m1": "yes", "m2": "yes" }
     },
@@ -400,6 +426,8 @@
       date: "2027-02-18",
       time: "19:00",
       location: "Nebenzimmer",
+      duration_minutes: 90,
+      registers: [],
       notes: "Tagesordnung folgt per E-Mail.",
       responses: { "m1": "yes", "m3": "no" }
     }
@@ -433,8 +461,9 @@
     }
     const session = getAuthSession();
     if (userLabel) {
-      const who = session?.user?.user_metadata?.display_name || session?.user?.email;
-      userLabel.textContent = who ? `MVG Portal · ${who}` : (labelText || "MVG Portal · Lokal");
+      const name = session?.user?.user_metadata?.display_name || session?.user?.user_metadata?.full_name || session?.user?.email || "Gast";
+      const role = session?.user?.user_metadata?.role || session?.user?.app_metadata?.role || "Mitglied";
+      userLabel.textContent = `${name} (${role})`;
     }
   }
 
@@ -476,6 +505,8 @@
         date: row.date || "",
         time: (row.time || "19:30").slice(0, 5),
         location: row.location || "",
+        duration_minutes: Number(row.duration_minutes || row.duration || 120),
+        registers: Array.isArray(row.registers) ? row.registers : [],
         notes: row.notes || "",
         responses: byEvent[row.id] || (typeof row.responses === "object" && row.responses ? row.responses : {})
       }));
@@ -496,6 +527,8 @@
         date: ev.date,
         time: ev.time,
         location: ev.location,
+        duration_minutes: ev.duration_minutes || 120,
+        registers: ev.registers || [],
         notes: ev.notes
       };
       const res = await fetch(`${SUPABASE_URL}/rest/v1/events`, {
@@ -620,8 +653,11 @@
 
   function openNewEventModal() {
     document.getElementById("evTitle").value = "";
+    document.getElementById("evGroup").value = "Aktive Kapelle";
+    document.getElementById("evDuration").value = "120";
     document.getElementById("evLocation").value = "";
     document.getElementById("evNotes").value = "";
+    document.querySelectorAll("#evRegisters input[type=checkbox]").forEach(cb => cb.checked = false);
     const d = new Date();
     d.setDate(d.getDate() + 7);
     document.getElementById("evDate").value = d.toISOString().slice(0, 10);
@@ -642,6 +678,8 @@
       date: document.getElementById("evDate").value,
       time: document.getElementById("evTime").value,
       location: document.getElementById("evLocation").value.trim(),
+      duration_minutes: Number(document.getElementById("evDuration").value || 120),
+      registers: Array.from(document.querySelectorAll("#evRegisters input[type=checkbox]:checked")).map(cb => cb.value),
       notes: document.getElementById("evNotes").value.trim(),
       responses: {}
     };
@@ -732,7 +770,9 @@
               <div class="event-meta">
                 <span>📅 ${formatDateDe(ev.date)}</span>
                 <span>🕒 ${escapeHtml(ev.time)} Uhr</span>
+                <span>⏱️ ${escapeHtml(String(ev.duration_minutes || 120))} Min.</span>
                 ${ev.location ? `<span>📍 ${escapeHtml(ev.location)}</span>` : ""}
+                ${Array.isArray(ev.registers) && ev.registers.length ? `<span>🎺 ${escapeHtml(ev.registers.join(", "))}</span>` : ""}
               </div>
             </div>
             <button type="button" class="btn btn-outline btn-sm" onclick="deleteEvent('${ev.id}')">🗑️ Löschen</button>
