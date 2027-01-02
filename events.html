@@ -65,6 +65,7 @@
       text-decoration: none;
       transition: all 0.15s ease;
     }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
     .btn-sm { padding: 6px 10px; font-size: 0.82rem; border-radius: 8px; }
     .btn-primary { background: var(--mvg-red); color: #FFFFFF; }
     .btn-primary:hover { background: var(--mvg-red-dark); }
@@ -156,6 +157,34 @@
       padding: 18px 20px;
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
     }
+    .event-card.cancelled {
+      background: #F9FAFB;
+      border-color: #FCA5A5;
+      opacity: 0.85;
+    }
+    .event-card.cancelled .event-title {
+      text-decoration: line-through;
+      color: var(--mvg-gray);
+    }
+    .event-card.cancelled .event-meta {
+      text-decoration: line-through;
+    }
+    .cancel-banner {
+      margin-top: 10px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: #FEF2F2;
+      border: 1px solid #FECACA;
+      color: var(--mvg-red-dark);
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+    .my-note {
+      margin-top: 8px;
+      font-size: 0.84rem;
+      color: var(--mvg-red-dark);
+      font-weight: 600;
+    }
     .event-top {
       display: flex;
       justify-content: space-between;
@@ -163,6 +192,7 @@
       gap: 12px;
       flex-wrap: wrap;
     }
+    .event-actions { display: flex; gap: 6px; flex-wrap: wrap; }
     .event-type {
       display: inline-block;
       font-size: 0.76rem;
@@ -175,6 +205,7 @@
       margin-bottom: 6px;
     }
     .event-type.rehearsal { background: var(--info-bg); color: #0369A1; border-color: var(--info-border); }
+    .event-type.cancelled-badge { background: var(--mvg-red); color: #FFFFFF; border-color: var(--mvg-red-dark); margin-left: 6px; }
     .event-title { margin: 0; font-size: 1.15rem; font-weight: 800; }
     .event-meta { color: var(--mvg-gray); font-size: 0.88rem; margin-top: 4px; display: flex; gap: 14px; flex-wrap: wrap; }
     .event-notes { margin: 10px 0 0; font-size: 0.9rem; color: #374151; }
@@ -216,7 +247,9 @@
       background: #FFFFFF;
       border-radius: 16px;
       width: 100%;
-      max-width: 540px;
+      max-width: 560px;
+      max-height: 92vh;
+      overflow-y: auto;
       padding: 22px;
       border-top: 5px solid var(--mvg-red);
       box-shadow: 0 24px 48px rgba(0, 0, 0, 0.25);
@@ -234,6 +267,17 @@
       font-size: 0.92rem;
       font-family: inherit;
     }
+    .end-box {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      padding: 12px;
+      border: 1px dashed #CBD5E1;
+      border-radius: 10px;
+      background: #F8FAFC;
+    }
+    @media (max-width: 540px) { .end-box { grid-template-columns: 1fr; } }
     .modal-footer {
       display: flex;
       justify-content: flex-end;
@@ -257,6 +301,7 @@
   </div>
   <div class="header-actions">
     <a class="btn btn-outline" href="./">🏠 Startseite</a>
+    <button type="button" class="btn btn-outline" id="pushPermBtn" onclick="requestPushPermission()">🔔 Push aktivieren</button>
     <button type="button" class="btn btn-outline" onclick="syncFromSupabase(true)">🔄 Sync</button>
     <button type="button" class="btn btn-primary" id="newEventBtn" style="display:none;" onclick="openNewEventModal()">➕ Neuer Termin</button>
   </div>
@@ -266,7 +311,7 @@
   <div class="hero">
     <div>
       <h2>Proben, Auftritte &amp; Rückmeldungen</h2>
-      <p>Übersicht über Proben, Auftritte, Sitzungen und Feste inklusive Besetzung, Dauer, Register und Rückmeldungen.</p>
+      <p>Übersicht über Proben, Auftritte, Sitzungen und Feste inklusive Besetzung, optionalem Endzeitpunkt, Register und Rückmeldungen.</p>
     </div>
     <span class="status-pill" id="modePill">⏳ Verbinde mit Supabase…</span>
   </div>
@@ -296,8 +341,9 @@
 
 <div class="modal-backdrop" id="eventModal">
   <div class="modal">
-    <h2>Neuen Termin anlegen</h2>
+    <h2 id="eventModalTitle">Neuen Termin anlegen</h2>
     <form onsubmit="saveEvent(event)">
+      <input type="hidden" id="evId" value="" />
       <div class="form-grid">
         <div class="field full">
           <label for="evTitle">Titel *</label>
@@ -323,21 +369,37 @@
           </select>
         </div>
         <div class="field">
-          <label for="evDate">Datum *</label>
+          <label for="evDate">Startdatum *</label>
           <input type="date" id="evDate" required />
         </div>
         <div class="field">
-          <label for="evTime">Uhrzeit *</label>
+          <label for="evTime">Startzeit *</label>
           <input type="time" id="evTime" value="19:30" required />
         </div>
-        <div class="field">
-          <label for="evDuration">Dauer (Minuten)</label>
-          <input type="number" id="evDuration" min="15" max="1440" step="15" value="120" placeholder="z. B. 120" />
+
+        <div class="field full">
+          <label style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-weight:700;">
+            <input type="checkbox" id="evHasEnd" onchange="toggleEndFields()" />
+            Endzeit angeben (optional)
+          </label>
         </div>
-        <div class="field">
+
+        <div class="end-box" id="endFieldsWrap" style="display:none;">
+          <div class="field">
+            <label for="evEndDate">Enddatum</label>
+            <input type="date" id="evEndDate" />
+          </div>
+          <div class="field">
+            <label for="evEndTime">Endzeit</label>
+            <input type="time" id="evEndTime" />
+          </div>
+        </div>
+
+        <div class="field full">
           <label for="evLocation">Ort</label>
           <input type="text" id="evLocation" placeholder="z. B. Probelokal / Herzogskelter" />
         </div>
+
         <div class="field full">
           <label>Benötigte Register</label>
           <div id="evRegisters" style="display:flex; flex-wrap:wrap; gap:8px; padding:8px; border:1px solid #D1D5DB; border-radius:9px; background:#F9FAFB;">
@@ -359,7 +421,7 @@
       </div>
       <div class="modal-footer">
         <button type="button" class="btn btn-outline" onclick="closeEventModal()">Abbrechen</button>
-        <button type="submit" class="btn btn-primary">Speichern</button>
+        <button type="submit" class="btn btn-primary" id="eventSubmitBtn">Speichern</button>
       </div>
     </form>
   </div>
@@ -369,7 +431,7 @@
   const SUPABASE_URL = "https://fvbwiwgsjeqbqbcefxdm.supabase.co";
   const SUPABASE_KEY = "sb_publishable_O3CJE6pyM2OHPD6ymQcuCQ_A2WHaKW_";
   const AUTH_STORAGE_KEY = "mvg_auth_session";
-  const CACHE_KEY = "mvg_events_cache_v2";
+  const CACHE_KEY = "mvg_events_cache_v4";
   const HOME_URL = "./";
 
   let authSession = null;
@@ -384,23 +446,60 @@
   }
 
   function normalizedRole() {
-    const r = String(currentUser?.role || "viewer").toLowerCase();
-    return r === "editor" ? "manager" : r;
+    return String(currentUser?.role || "viewer").toLowerCase();
   }
 
+  // Nur Admin & Vorsitzender dürfen Termine anlegen, bearbeiten, absagen, löschen & Erinnerungen senden
   function canManageEvents() {
-    return Boolean(currentUser && currentUser.approved && ["admin", "chairman", "manager"].includes(normalizedRole()));
+    return Boolean(currentUser && currentUser.approved && ["admin", "chairman"].includes(normalizedRole()));
   }
 
   function updateUserUi() {
     const label = document.getElementById("userLabel");
     if (label && currentUser) {
       const name = `${currentUser.first_name || ""} ${currentUser.last_name || ""}`.trim() || currentUser.display_name || currentUser.email || "Mitglied";
-      const roleMap = { admin: "Admin", chairman: "Vorsitzender", manager: "Verwalter", viewer: "Betrachter" };
+      const roleMap = { admin: "Admin", chairman: "Vorsitzender", manager: "Verwalter", editor: "Verwalter", viewer: "Betrachter" };
       label.textContent = `${name} (${roleMap[normalizedRole()] || "Betrachter"})`;
     }
     const newBtn = document.getElementById("newEventBtn");
     if (newBtn) newBtn.style.display = canManageEvents() ? "inline-flex" : "none";
+    updatePushButtonUi();
+  }
+
+  function updatePushButtonUi() {
+    const btn = document.getElementById("pushPermBtn");
+    if (!btn) return;
+    if (!("Notification" in window)) {
+      btn.style.display = "none";
+      return;
+    }
+    if (Notification.permission === "granted") {
+      btn.textContent = "🔔 Push aktiv";
+      btn.disabled = true;
+      btn.style.opacity = "0.7";
+    }
+  }
+
+  async function requestPushPermission() {
+    if (!("Notification" in window)) {
+      return alert("Dieser Browser unterstützt keine Push-Benachrichtigungen.");
+    }
+    const perm = await Notification.requestPermission();
+    updatePushButtonUi();
+    if (perm === "granted") {
+      new Notification("MVG Terminabfragen", {
+        body: "Push-Erinnerungen sind für dieses Gerät aktiviert.",
+        icon: "icon.svg"
+      });
+    }
+  }
+
+  function showLocalNotification(title, body) {
+    if ("Notification" in window && Notification.permission === "granted") {
+      try {
+        new Notification(title, { body, icon: "icon.svg" });
+      } catch {}
+    }
   }
 
   function sbHeaders(extra = {}) {
@@ -507,10 +606,13 @@
       ]);
 
       const byEvent = {};
+      const notesByEvent = {};
       for (const r of (respRows || [])) {
         if (!r.event_id || !r.user_id) continue;
         byEvent[r.event_id] = byEvent[r.event_id] || {};
+        notesByEvent[r.event_id] = notesByEvent[r.event_id] || {};
         byEvent[r.event_id][r.user_id] = r.status;
+        if (r.note) notesByEvent[r.event_id][r.user_id] = r.note;
       }
 
       events = (rows || []).map(row => ({
@@ -520,11 +622,16 @@
         group: row.group_name || "Aktive Kapelle",
         date: row.date || "",
         time: String(row.time || "19:30").slice(0, 5),
+        end_date: row.end_date || "",
+        end_time: row.end_time ? String(row.end_time).slice(0, 5) : "",
         location: row.location || "",
-        duration_minutes: Number(row.duration_minutes || 120),
+        duration_minutes: row.duration_minutes ? Number(row.duration_minutes) : null,
         registers: Array.isArray(row.registers) ? row.registers : [],
         notes: row.notes || "",
-        responses: byEvent[row.id] || {}
+        cancelled: Boolean(row.cancelled),
+        cancel_reason: row.cancel_reason || "",
+        responses: byEvent[row.id] || {},
+        response_notes: notesByEvent[row.id] || {}
       }));
 
       saveCache();
@@ -550,14 +657,39 @@
     return m ? `${m[3]}.${m[2]}.${m[1]}` : iso;
   }
 
+  function formatTimeRange(ev) {
+    const start = `${ev.time} Uhr`;
+    if (ev.end_date || ev.end_time) {
+      const endD = ev.end_date && ev.end_date !== ev.date ? `${formatDateDe(ev.end_date)} ` : "";
+      const endT = ev.end_time ? `${ev.end_time} Uhr` : "";
+      return `🕒 ${start} – ${endD}${endT}`.trim();
+    }
+    if (ev.duration_minutes) {
+      return `🕒 ${start} · ⏱️ ${ev.duration_minutes} Min.`;
+    }
+    return `🕒 ${start}`;
+  }
+
   async function setRsvp(eventId, status) {
     if (!currentUser?.id) return;
     const ev = events.find(e => e.id === eventId);
-    if (!ev) return;
+    if (!ev || ev.cancelled) return;
 
     ev.responses = ev.responses || {};
+    ev.response_notes = ev.response_notes || {};
     const prev = ev.responses[currentUser.id] || null;
     const next = prev === status ? null : status;
+
+    let noteText = "";
+    if (next === "no") {
+      const existing = ev.response_notes[currentUser.id] || "";
+      const input = prompt("Bitte gib eine kurze Begründung für deine Absage an (Pflichtfeld):", existing);
+      if (input === null) return; // Abgebrochen
+      noteText = input.trim();
+      if (!noteText) {
+        return alert("⚠️ Für eine Absage ist eine Begründung erforderlich.");
+      }
+    }
 
     try {
       if (!next) {
@@ -565,6 +697,7 @@
           method: "DELETE"
         });
         delete ev.responses[currentUser.id];
+        delete ev.response_notes[currentUser.id];
       } else {
         await sbRest("event_responses?on_conflict=event_id,user_id", {
           method: "POST",
@@ -573,10 +706,16 @@
             event_id: eventId,
             user_id: currentUser.id,
             status: next,
+            note: next === "no" ? noteText : "",
             updated_at: new Date().toISOString()
           })
         });
         ev.responses[currentUser.id] = next;
+        if (next === "no") {
+          ev.response_notes[currentUser.id] = noteText;
+        } else {
+          delete ev.response_notes[currentUser.id];
+        }
       }
       saveCache();
       renderEvents();
@@ -585,17 +724,70 @@
     }
   }
 
+  function toggleEndFields() {
+    const checked = document.getElementById("evHasEnd").checked;
+    const wrap = document.getElementById("endFieldsWrap");
+    wrap.style.display = checked ? "grid" : "none";
+    if (checked) {
+      const startD = document.getElementById("evDate").value;
+      if (!document.getElementById("evEndDate").value && startD) {
+        document.getElementById("evEndDate").value = startD;
+      }
+      if (!document.getElementById("evEndTime").value) {
+        document.getElementById("evEndTime").value = "21:30";
+      }
+    }
+  }
+
   function openNewEventModal() {
-    if (!canManageEvents()) return alert("Nur Admin, Vorsitzender oder Verwalter dürfen Termine anlegen.");
+    if (!canManageEvents()) return alert("Nur Admin oder Vorsitzender dürfen Termine anlegen.");
+    document.getElementById("eventModalTitle").textContent = "Neuen Termin anlegen";
+    document.getElementById("eventSubmitBtn").textContent = "Speichern";
+    document.getElementById("evId").value = "";
     document.getElementById("evTitle").value = "";
+    document.getElementById("evType").value = "Probe";
     document.getElementById("evGroup").value = "Aktive Kapelle";
-    document.getElementById("evDuration").value = "120";
-    document.getElementById("evLocation").value = "";
-    document.getElementById("evNotes").value = "";
-    document.querySelectorAll("#evRegisters input[type=checkbox]").forEach(cb => cb.checked = false);
     const d = new Date();
     d.setDate(d.getDate() + 7);
     document.getElementById("evDate").value = d.toISOString().slice(0, 10);
+    document.getElementById("evTime").value = "19:30";
+    document.getElementById("evHasEnd").checked = false;
+    document.getElementById("evEndDate").value = "";
+    document.getElementById("evEndTime").value = "";
+    toggleEndFields();
+    document.getElementById("evLocation").value = "";
+    document.getElementById("evNotes").value = "";
+    document.querySelectorAll("#evRegisters input[type=checkbox]").forEach(cb => cb.checked = true);
+    document.getElementById("eventModal").classList.add("open");
+  }
+
+  function openEditEventModal(id) {
+    if (!canManageEvents()) return alert("Nur Admin oder Vorsitzender dürfen Termine bearbeiten.");
+    const ev = events.find(e => e.id === id);
+    if (!ev) return;
+
+    document.getElementById("eventModalTitle").textContent = "Termin bearbeiten";
+    document.getElementById("eventSubmitBtn").textContent = "Änderungen speichern";
+    document.getElementById("evId").value = ev.id;
+    document.getElementById("evTitle").value = ev.title || "";
+    document.getElementById("evType").value = ev.type || "Probe";
+    document.getElementById("evGroup").value = ev.group || "Alle";
+    document.getElementById("evDate").value = ev.date || "";
+    document.getElementById("evTime").value = ev.time || "19:30";
+
+    const hasEnd = Boolean(ev.end_date || ev.end_time);
+    document.getElementById("evHasEnd").checked = hasEnd;
+    document.getElementById("evEndDate").value = ev.end_date || ev.date || "";
+    document.getElementById("evEndTime").value = ev.end_time || "";
+    toggleEndFields();
+
+    document.getElementById("evLocation").value = ev.location || "";
+    document.getElementById("evNotes").value = ev.notes || "";
+
+    const selected = Array.isArray(ev.registers) ? ev.registers : [];
+    document.querySelectorAll("#evRegisters input[type=checkbox]").forEach(cb => {
+      cb.checked = selected.includes(cb.value);
+    });
     document.getElementById("eventModal").classList.add("open");
   }
 
@@ -603,30 +795,58 @@
     document.getElementById("eventModal").classList.remove("open");
   }
 
+  function computeDurationMinutes(dateStr, timeStr, endDateStr, endTimeStr) {
+    if (!dateStr || !timeStr || !endTimeStr) return null;
+    const start = new Date(`${dateStr}T${timeStr}:00`);
+    const end = new Date(`${endDateStr || dateStr}T${endTimeStr}:00`);
+    const diff = Math.round((end - start) / 60000);
+    return diff > 0 ? diff : null;
+  }
+
   async function saveEvent(e) {
     e.preventDefault();
     if (!canManageEvents()) return alert("Keine Berechtigung.");
 
-    const newEv = {
-      id: "ev-" + Date.now(),
+    const editId = document.getElementById("evId").value.trim();
+    const dateVal = document.getElementById("evDate").value;
+    const timeVal = document.getElementById("evTime").value;
+    const hasEnd = document.getElementById("evHasEnd").checked;
+    const endDateVal = hasEnd ? (document.getElementById("evEndDate").value || dateVal) : null;
+    const endTimeVal = hasEnd ? (document.getElementById("evEndTime").value || null) : null;
+    const durationMin = hasEnd ? computeDurationMinutes(dateVal, timeVal, endDateVal, endTimeVal) : null;
+
+    const payload = {
       title: document.getElementById("evTitle").value.trim(),
       type: document.getElementById("evType").value,
       group_name: document.getElementById("evGroup").value.trim() || "Alle",
-      date: document.getElementById("evDate").value,
-      time: document.getElementById("evTime").value,
+      date: dateVal,
+      time: timeVal,
+      end_date: endDateVal,
+      end_time: endTimeVal,
+      duration_minutes: durationMin,
       location: document.getElementById("evLocation").value.trim(),
-      duration_minutes: Number(document.getElementById("evDuration").value || 120),
       registers: Array.from(document.querySelectorAll("#evRegisters input[type=checkbox]:checked")).map(cb => cb.value),
-      notes: document.getElementById("evNotes").value.trim(),
-      created_by: currentUser?.id || null
+      notes: document.getElementById("evNotes").value.trim()
     };
 
     try {
-      await sbRest("events", {
-        method: "POST",
-        headers: { Prefer: "return=minimal" },
-        body: JSON.stringify(newEv)
-      });
+      if (editId) {
+        await sbRest(`events?id=eq.${encodeURIComponent(editId)}`, {
+          method: "PATCH",
+          headers: { Prefer: "return=minimal" },
+          body: JSON.stringify(payload)
+        });
+      } else {
+        await sbRest("events", {
+          method: "POST",
+          headers: { Prefer: "return=minimal" },
+          body: JSON.stringify({
+            id: "ev-" + Date.now(),
+            ...payload,
+            created_by: currentUser?.id || null
+          })
+        });
+      }
       closeEventModal();
       await syncFromSupabase(false);
     } catch (err) {
@@ -645,16 +865,140 @@
     }
   }
 
+  async function toggleCancelEvent(id) {
+    if (!canManageEvents()) return alert("Nur Admin oder Vorsitzender dürfen Termine absagen.");
+    const ev = events.find(e => e.id === id);
+    if (!ev) return;
+
+    const senderName = `${currentUser.first_name || ""} ${currentUser.last_name || ""}`.trim() || currentUser.display_name || currentUser.email || "Vorstand";
+    const whenText = `${formatDateDe(ev.date)} um ${ev.time} Uhr`;
+
+    if (ev.cancelled) {
+      if (!confirm(`Termin „${ev.title}“ wieder aktivieren?`)) return;
+      try {
+        await sbRest(`events?id=eq.${encodeURIComponent(id)}`, {
+          method: "PATCH",
+          headers: { Prefer: "return=minimal" },
+          body: JSON.stringify({ cancelled: false, cancel_reason: "" })
+        });
+        await syncFromSupabase(false);
+      } catch (err) {
+        alert("❌ Termin konnte nicht reaktiviert werden:\n" + err.message);
+      }
+      return;
+    }
+
+    const reasonInput = prompt(`Termin „${ev.title}“ (${whenText}) absagen.\nOptionale Begründung für alle Teilnehmer:`, "");
+    if (reasonInput === null) return; // Abgebrochen
+    const reason = reasonInput.trim();
+
+    try {
+      await sbRest(`events?id=eq.${encodeURIComponent(id)}`, {
+        method: "PATCH",
+        headers: { Prefer: "return=minimal" },
+        body: JSON.stringify({ cancelled: true, cancel_reason: reason })
+      });
+
+      // Nachricht an alle Teilnehmer
+      const profiles = await sbRest("profiles?select=id,email&approved=eq.true&active=eq.true");
+      const ts = Date.now();
+      const bodyText = `Der Termin „${ev.title}“ am ${whenText}${ev.location ? " (" + ev.location + ")" : ""} wurde abgesagt.` +
+        (reason ? `\nBegründung: ${reason}` : "");
+
+      const msgs = (profiles || []).map((p, idx) => ({
+        id: `msg-cancel-${ts}-${idx}`,
+        recipient_id: p.id,
+        recipient_role: null,
+        recipient_email: p.email || "",
+        sender_id: currentUser.id,
+        sender_name: senderName,
+        kind: "cancellation",
+        title: `ABGESAGT: ${ev.title} (${whenText})`,
+        body: bodyText,
+        item_id: ev.id,
+        meta: { event_id: ev.id, group: ev.group, date: ev.date, time: ev.time, cancel_reason: reason },
+        read_by: []
+      }));
+
+      if (msgs.length) {
+        await sbRest("messages", {
+          method: "POST",
+          headers: { Prefer: "return=minimal" },
+          body: JSON.stringify(msgs)
+        });
+      }
+
+      showLocalNotification(`ABGESAGT: ${ev.title}`, bodyText);
+      await syncFromSupabase(false);
+      alert(`✅ Termin wurde abgesagt und ${msgs.length} Teilnehmer benachrichtigt.`);
+    } catch (err) {
+      alert("❌ Termin konnte nicht abgesagt werden:\n" + err.message);
+    }
+  }
+
+  async function sendEventReminder(id) {
+    if (!canManageEvents()) return alert("Nur Admin oder Vorsitzender dürfen Erinnerungen senden.");
+    const ev = events.find(e => e.id === id);
+    if (!ev || ev.cancelled) return;
+
+    const whenText = `${formatDateDe(ev.date)} um ${ev.time} Uhr`;
+    const defaultMsg = `Bitte gib noch deine Rückmeldung für „${ev.title}“ am ${whenText}${ev.location ? " (" + ev.location + ")" : ""} ab.`;
+    const bodyText = prompt(`Erinnerungstext (geht nur an noch Unbeantwortete) für „${ev.title}“:`, defaultMsg);
+    if (!bodyText) return;
+
+    const senderName = `${currentUser.first_name || ""} ${currentUser.last_name || ""}`.trim() || currentUser.display_name || currentUser.email || "Vorstand";
+
+    try {
+      const profiles = await sbRest("profiles?select=id,email&approved=eq.true&active=eq.true");
+      const respondedIds = new Set(Object.keys(ev.responses || {}));
+      const pendingProfiles = (profiles || []).filter(p => !respondedIds.has(p.id));
+
+      if (!pendingProfiles.length) {
+        return alert("✅ Alle freigegebenen Mitglieder haben bereits geantwortet – keine Erinnerung nötig.");
+      }
+
+      const ts = Date.now();
+      const msgs = pendingProfiles.map((p, idx) => ({
+        id: `msg-rem-${ts}-${idx}`,
+        recipient_id: p.id,
+        recipient_role: null,
+        recipient_email: p.email || "",
+        sender_id: currentUser.id,
+        sender_name: senderName,
+        kind: "reminder",
+        title: `Erinnerung: ${ev.title} (${whenText})`,
+        body: bodyText,
+        item_id: ev.id,
+        meta: { event_id: ev.id, group: ev.group, date: ev.date, time: ev.time },
+        read_by: []
+      }));
+
+      await sbRest("messages", {
+        method: "POST",
+        headers: { Prefer: "return=minimal" },
+        body: JSON.stringify(msgs)
+      });
+
+      if (pendingProfiles.some(p => p.id === currentUser.id)) {
+        showLocalNotification(`Erinnerung: ${ev.title}`, bodyText);
+      }
+      alert(`✅ Erinnerung wurde nur an ${pendingProfiles.length} noch unbeantwortete Mitglieder gesendet.`);
+    } catch (err) {
+      alert("❌ Erinnerung konnte nicht gesendet werden:\n" + err.message);
+    }
+  }
+
   function renderEvents() {
     const q = document.getElementById("searchInput").value.trim().toLowerCase();
     const typeF = document.getElementById("typeFilter").value;
     const rsvpF = document.getElementById("myRsvpFilter").value;
 
     const meKey = currentUser?.id || "";
-    const yesTotal = events.filter(e => e.responses?.[meKey] === "yes").length;
-    const maybeTotal = events.filter(e => e.responses?.[meKey] === "maybe").length;
-    const noTotal = events.filter(e => e.responses?.[meKey] === "no").length;
-    const openTotal = events.filter(e => !e.responses?.[meKey]).length;
+    const activeEvents = events.filter(e => !e.cancelled);
+    const yesTotal = activeEvents.filter(e => e.responses?.[meKey] === "yes").length;
+    const maybeTotal = activeEvents.filter(e => e.responses?.[meKey] === "maybe").length;
+    const noTotal = activeEvents.filter(e => e.responses?.[meKey] === "no").length;
+    const openTotal = activeEvents.filter(e => !e.responses?.[meKey]).length;
 
     document.getElementById("statsBar").innerHTML = `
       <div class="stat info"><div class="n">${events.length}</div><div class="l">Termine gesamt</div></div>
@@ -669,7 +1013,7 @@
       if (typeF && ev.type !== typeF) return false;
       if (rsvpF && my !== rsvpF) return false;
       if (q) {
-        const hay = `${ev.title} ${ev.type} ${ev.group} ${ev.location} ${(ev.registers || []).join(" ")} ${ev.notes}`.toLowerCase();
+        const hay = `${ev.title} ${ev.type} ${ev.group} ${ev.location} ${(ev.registers || []).join(" ")} ${ev.notes} ${ev.cancel_reason || ""}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
@@ -685,32 +1029,42 @@
     list.innerHTML = filtered.map(ev => {
       const resp = ev.responses || {};
       const my = resp[meKey] || "";
+      const myNote = (ev.response_notes || {})[meKey] || "";
       const vals = Object.values(resp);
       const cYes = vals.filter(v => v === "yes").length;
       const cMaybe = vals.filter(v => v === "maybe").length;
       const cNo = vals.filter(v => v === "no").length;
 
       return `
-        <div class="event-card">
+        <div class="event-card ${ev.cancelled ? "cancelled" : ""}">
           <div class="event-top">
             <div>
               <span class="event-type ${ev.type === "Probe" ? "rehearsal" : ""}">${escapeHtml(ev.type)} · ${escapeHtml(ev.group)}</span>
+              ${ev.cancelled ? `<span class="event-type cancelled-badge">ABGESAGT</span>` : ""}
               <h3 class="event-title">${escapeHtml(ev.title)}</h3>
               <div class="event-meta">
                 <span>📅 ${formatDateDe(ev.date)}</span>
-                <span>🕒 ${escapeHtml(ev.time)} Uhr</span>
-                <span>⏱️ ${escapeHtml(String(ev.duration_minutes || 120))} Min.</span>
+                <span>${formatTimeRange(ev)}</span>
                 ${ev.location ? `<span>📍 ${escapeHtml(ev.location)}</span>` : ""}
                 ${Array.isArray(ev.registers) && ev.registers.length ? `<span>🎺 ${escapeHtml(ev.registers.join(", "))}</span>` : ""}
               </div>
             </div>
-            ${allowManage ? `<button type="button" class="btn btn-outline btn-sm" onclick="deleteEvent('${escapeHtml(ev.id)}')">🗑️ Löschen</button>` : ""}
+            ${allowManage ? `
+              <div class="event-actions">
+                ${!ev.cancelled ? `<button type="button" class="btn btn-outline btn-sm" onclick="sendEventReminder('${escapeHtml(ev.id)}')">🔔 Erinnerung</button>` : ""}
+                <button type="button" class="btn btn-outline btn-sm" onclick="openEditEventModal('${escapeHtml(ev.id)}')">✏️ Bearbeiten</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="toggleCancelEvent('${escapeHtml(ev.id)}')">${ev.cancelled ? "↩️ Reaktivieren" : "🚫 Absagen"}</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="deleteEvent('${escapeHtml(ev.id)}')">🗑️ Löschen</button>
+              </div>
+            ` : ""}
           </div>
+          ${ev.cancelled ? `<div class="cancel-banner">🚫 Dieser Termin wurde abgesagt.${ev.cancel_reason ? ` Begründung: ${escapeHtml(ev.cancel_reason)}` : ""}</div>` : ""}
           ${ev.notes ? `<p class="event-notes">${escapeHtml(ev.notes)}</p>` : ""}
+          ${my === "no" && myNote ? `<div class="my-note">📝 Deine Absage-Begründung: ${escapeHtml(myNote)}</div>` : ""}
           <div class="rsvp-bar">
-            <button type="button" class="btn btn-sm ${my === "yes" ? "btn-ok" : "btn-outline"}" onclick="setRsvp('${escapeHtml(ev.id)}','yes')">✅ Zusage</button>
-            <button type="button" class="btn btn-sm ${my === "maybe" ? "btn-warn" : "btn-outline"}" onclick="setRsvp('${escapeHtml(ev.id)}','maybe')">🤔 Vielleicht</button>
-            <button type="button" class="btn btn-sm ${my === "no" ? "btn-primary" : "btn-outline"}" onclick="setRsvp('${escapeHtml(ev.id)}','no')">❌ Absage</button>
+            <button type="button" class="btn btn-sm ${my === "yes" ? "btn-ok" : "btn-outline"}" ${ev.cancelled ? "disabled" : ""} onclick="setRsvp('${escapeHtml(ev.id)}','yes')">✅ Zusage</button>
+            <button type="button" class="btn btn-sm ${my === "maybe" ? "btn-warn" : "btn-outline"}" ${ev.cancelled ? "disabled" : ""} onclick="setRsvp('${escapeHtml(ev.id)}','maybe')">🤔 Vielleicht</button>
+            <button type="button" class="btn btn-sm ${my === "no" ? "btn-primary" : "btn-outline"}" ${ev.cancelled ? "disabled" : ""} onclick="setRsvp('${escapeHtml(ev.id)}','no')">❌ Absage</button>
             <div class="rsvp-summary">
               <span class="chip-yes">✅ ${cYes}</span>
               <span class="chip-maybe">🤔 ${cMaybe}</span>
