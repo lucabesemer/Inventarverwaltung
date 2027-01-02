@@ -356,7 +356,7 @@
     .msg-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 0.8rem; color: var(--mvg-gray); margin-bottom: 4px; }
     .msg-title { font-weight: 700; font-size: 0.96rem; margin-bottom: 4px; }
     .msg-body { font-size: 0.88rem; color: #374151; white-space: pre-wrap; }
-    .msg-actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+    .msg-actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; align-items: center; }
     .broadcast-box {
       background: #F0F9FF;
       border: 1px solid #BAE6FD;
@@ -525,7 +525,7 @@
     <div class="brand-divider"></div>
     <div class="brand-title">
       <h1>Inventarliste <span class="sync-dot" id="syncBadge">Sync…</span></h1>
-      <small id="headerSub">Musikverein Güglingen e.V.</small>
+      <small id="headerSub" style="display:none;"></small>
     </div>
   </div>
   <div class="header-actions">
@@ -583,17 +583,17 @@
         <input type="text" id="lrRequesterName" disabled />
       </div>
       <div class="form-grid">
-        <div class="field">
+        <div class="field full">
           <label for="lrStartDate">Beginn Leihe <span class="req">*</span></label>
-          <input type="date" id="lrStartDate" required onchange="syncLoanRequestEndMin()" />
+          <input type="date" id="lrStartDate" required onchange="syncLoanRequestFromStart()" />
         </div>
         <div class="field">
           <label for="lrDurationDays">Geplante Dauer (Tage) <span class="req">*</span></label>
-          <input type="number" id="lrDurationDays" min="1" max="365" required value="7" onchange="syncLoanRequestEndDate()" />
+          <input type="number" id="lrDurationDays" min="1" max="3650" required value="7" oninput="syncLoanRequestEndDate()" onchange="syncLoanRequestEndDate()" />
         </div>
-        <div class="field full">
-          <label for="lrEndDate">Geplantes Rückgabedatum</label>
-          <input type="date" id="lrEndDate" readonly />
+        <div class="field">
+          <label for="lrEndDate">Geplantes Rückgabedatum <span class="req">*</span></label>
+          <input type="date" id="lrEndDate" required oninput="syncLoanRequestDuration()" onchange="syncLoanRequestDuration()" />
         </div>
         <div class="field full">
           <label for="lrNote">Anmerkung / Zweck (optional)</label>
@@ -1034,6 +1034,31 @@
   let qrDetector = null;
   let qrCanvas = null;
 
+  // Datumsformatierung: TT.MM.JJJJ
+  function formatDateDe(value) {
+    if (!value) return "";
+    const s = String(value).trim();
+    const m = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (m) return `${m[3]}.${m[2]}.${m[1]}`;
+    const d = new Date(s);
+    if (Number.isNaN(d.getTime())) return s;
+    const pad = n => String(n).padStart(2, "0");
+    return `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()}`;
+  }
+
+  function formatDateTimeDe(value) {
+    if (!value) return "";
+    const d = new Date(value);
+    if (Number.isNaN(d.getTime())) return String(value);
+    const pad = n => String(n).padStart(2, "0");
+    return `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()}, ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  }
+
+  function isoFromDate(dateObj) {
+    const pad = n => String(n).padStart(2, "0");
+    return `${dateObj.getFullYear()}-${pad(dateObj.getMonth() + 1)}-${pad(dateObj.getDate())}`;
+  }
+
   // Rollen-Helfer: admin | chairman | manager | viewer (Legacy: editor -> manager)
   function normalizedRole() {
     const r = String(currentUser?.role || "viewer").toLowerCase();
@@ -1109,6 +1134,7 @@
     document.getElementById("fBuyer").value = fullNameOf(currentUser);
   }
 
+  // Datenschutz: Nur Namen im Dropdown anzeigen
   function populateBorrowerSelect(selectedValue = "") {
     const sel = document.getElementById("fLentTo");
     if (!sel) return;
@@ -1116,7 +1142,7 @@
     const options = [`<option value="">– Benutzer auswählen –</option>`];
     for (const u of approvedUsers) {
       const name = fullNameOf(u);
-      options.push(`<option value="${escapeHtml(name)}">${escapeHtml(name)}${u.email ? ` (${escapeHtml(u.email)})` : ""}</option>`);
+      options.push(`<option value="${escapeHtml(name)}">${escapeHtml(name)}</option>`);
     }
     if (selectedValue && !approvedUsers.some(u => fullNameOf(u) === selectedValue)) {
       options.push(`<option value="${escapeHtml(selectedValue)}">${escapeHtml(selectedValue)} (extern)</option>`);
@@ -1128,9 +1154,13 @@
   function applyUserRoleToUi() {
     const sub = document.getElementById("headerSub");
     if (sub) {
-      sub.textContent = currentUser
-        ? `Musikverein Güglingen e.V. · ${fullNameOf(currentUser)} (${roleLabelText()})`
-        : "Musikverein Güglingen e.V.";
+      if (currentUser) {
+        sub.textContent = `${fullNameOf(currentUser)} (${roleLabelText()})`;
+        sub.style.display = "inline";
+      } else {
+        sub.textContent = "";
+        sub.style.display = "none";
+      }
     }
     const newBtn = document.getElementById("newItemBtn");
     if (newBtn) newBtn.style.display = canCreateOrEditItems() ? "inline-flex" : "none";
@@ -1210,22 +1240,23 @@
       const isBroadcast = !m.recipient_id && !m.recipient_role;
       const isLoanReq = m.kind === "loan_request";
       const meta = m.meta || {};
-      const dateTxt = m.created_at ? new Date(m.created_at).toLocaleString("de-DE", { dateStyle: "short", timeStyle: "short" }) : "";
+      const dateTxt = formatDateTimeDe(m.created_at);
       const tag = isBroadcast ? "📢 Rundmail" : isLoanReq ? "🙋 Ausleihanfrage" : "🤝 Ausleihe";
 
       let actionHtml = "";
       if (isLoanReq && canApproveLoanRequests()) {
         const status = meta.status || "pending";
         if (status === "pending") {
-          actionHtml = `
-            <div class="msg-actions" onclick="event.stopPropagation()">
-              <button type="button" class="btn-ok btn-sm" onclick="approveLoanRequest('${escapeHtml(m.id)}')">✓ Genehmigen &amp; ausleihen</button>
-              <button type="button" class="btn-danger-outline btn-sm" onclick="rejectLoanRequest('${escapeHtml(m.id)}')">✕ Ablehnen</button>
-            </div>`;
+          actionHtml += `
+            <button type="button" class="btn-ok btn-sm" onclick="approveLoanRequest('${escapeHtml(m.id)}')">✓ Genehmigen &amp; ausleihen</button>
+            <button type="button" class="btn-danger-outline btn-sm" onclick="rejectLoanRequest('${escapeHtml(m.id)}')">✕ Ablehnen</button>`;
         } else {
-          actionHtml = `<div class="msg-actions"><span class="role-badge">Status: ${escapeHtml(status === "approved" ? "Genehmigt" : "Abgelehnt")}</span></div>`;
+          const who = meta.approvedBy || meta.rejectedBy || "";
+          const lbl = status === "approved" ? "Genehmigt" : "Abgelehnt";
+          actionHtml += `<span class="role-badge">Status: ${escapeHtml(lbl)}${who ? ` von ${escapeHtml(who)}` : ""}</span>`;
         }
       }
+      actionHtml += `<button type="button" class="btn-danger-outline btn-sm" style="margin-left:auto;" onclick="deleteMessage('${escapeHtml(m.id)}')">🗑️ Löschen</button>`;
 
       return `
         <div class="msg-card ${unread ? 'unread' : ''} ${isBroadcast ? 'broadcast' : ''} ${isLoanReq ? 'loan-req' : ''}" onclick="markMessageRead('${escapeHtml(m.id)}')">
@@ -1235,9 +1266,23 @@
           </div>
           <div class="msg-title">${escapeHtml(m.title)}</div>
           <div class="msg-body">${escapeHtml(m.body)}</div>
-          ${actionHtml}
+          <div class="msg-actions" onclick="event.stopPropagation()">${actionHtml}</div>
         </div>`;
     }).join("");
+  }
+
+  async function deleteMessage(msgId) {
+    if (!currentUser?.id) return;
+    if (!confirm("Nachricht aus dem Postfach löschen?")) return;
+    messages = messages.filter(m => m.id !== msgId);
+    updateInboxBadge();
+    await renderInboxList();
+    await saveStateToDb({ items, categories, seq, lastExportAt, messages });
+    if (supabaseOnline && messagesTableAvailable) {
+      try {
+        await sbRest(`messages?id=eq.${encodeURIComponent(msgId)}`, { method: "DELETE" });
+      } catch {}
+    }
   }
 
   async function markMessageRead(msgId) {
@@ -1334,7 +1379,7 @@
     alert("📢 Rundmail an alle Benutzer gesendet.");
   }
 
-  // Ausleihe anfragen (für alle Benutzer)
+  // Ausleihe anfragen (für alle Benutzer, Tage <-> Rückgabedatum bidirektional)
   function openLoanRequestModal(itemId) {
     const it = items.find(x => x.id === itemId);
     if (!it) return;
@@ -1346,8 +1391,7 @@
     document.getElementById("lrStartDate").value = start;
     document.getElementById("lrDurationDays").value = "7";
     document.getElementById("lrNote").value = "";
-    syncLoanRequestEndMin();
-    syncLoanRequestEndDate();
+    syncLoanRequestFromStart();
     document.getElementById("loanRequestModal").classList.add("open");
   }
 
@@ -1357,9 +1401,10 @@
     openLoanRequestModal(id);
   }
 
-  function syncLoanRequestEndMin() {
+  function syncLoanRequestFromStart() {
     const start = document.getElementById("lrStartDate").value;
-    if (start) document.getElementById("lrEndDate").min = start;
+    const endInp = document.getElementById("lrEndDate");
+    if (start) endInp.min = start;
     syncLoanRequestEndDate();
   }
 
@@ -1367,10 +1412,28 @@
     const start = document.getElementById("lrStartDate").value;
     const days = parseInt(document.getElementById("lrDurationDays").value || "0", 10);
     const endInp = document.getElementById("lrEndDate");
-    if (!start || !days || days < 1) { endInp.value = ""; return; }
+    if (!start || !Number.isFinite(days) || days < 1) return;
     const d = new Date(start + "T00:00:00");
     d.setDate(d.getDate() + days);
-    endInp.value = d.toISOString().slice(0, 10);
+    endInp.value = isoFromDate(d);
+  }
+
+  function syncLoanRequestDuration() {
+    const start = document.getElementById("lrStartDate").value;
+    const end = document.getElementById("lrEndDate").value;
+    const daysInp = document.getElementById("lrDurationDays");
+    if (!start || !end) return;
+    const s = new Date(start + "T00:00:00");
+    const e = new Date(end + "T00:00:00");
+    const diffDays = Math.round((e - s) / (1000 * 60 * 60 * 24));
+    if (diffDays < 1) {
+      daysInp.value = "1";
+      const fixed = new Date(s);
+      fixed.setDate(fixed.getDate() + 1);
+      document.getElementById("lrEndDate").value = isoFromDate(fixed);
+      return;
+    }
+    daysInp.value = String(diffDays);
   }
 
   async function submitLoanRequest(e) {
@@ -1380,16 +1443,16 @@
     if (!it) return;
     const requesterName = fullNameOf(currentUser) || "Unbekannt";
     const startDate = document.getElementById("lrStartDate").value;
-    const durationDays = parseInt(document.getElementById("lrDurationDays").value || "0", 10);
     const endDate = document.getElementById("lrEndDate").value;
+    const durationDays = parseInt(document.getElementById("lrDurationDays").value || "0", 10);
     const note = document.getElementById("lrNote").value.trim();
-    if (!startDate || !durationDays || durationDays < 1) return alert("Bitte Beginn und geplante Dauer angeben.");
+    if (!startDate || !endDate || !durationDays || durationDays < 1) return alert("Bitte Beginn, Dauer oder Rückgabedatum angeben.");
 
     const bodyLines = [
       `Artikel: ${it.name} (${it.id})`,
       `Anfragender: ${requesterName}`,
-      `Beginn Leihe: ${startDate}`,
-      `Geplante Dauer: ${durationDays} Tag(e) (bis ca. ${endDate || "?"})`
+      `Beginn Leihe: ${formatDateDe(startDate)}`,
+      `Geplante Dauer: ${durationDays} Tag(e) (bis ca. ${formatDateDe(endDate)})`
     ];
     if (note) bodyLines.push(`Anmerkung: ${note}`);
 
@@ -1431,7 +1494,7 @@
     it.loanStart = meta.startDate || todayIso();
     it.returnDate = meta.endDate || "";
     it.loanPersisted = true;
-    addLog(it, approver, `Ausleihanfrage genehmigt: Ausgeliehen an ${it.lentTo} (ab ${it.loanStart}, ca. ${meta.durationDays || "?"} Tage)`);
+    addLog(it, approver, `Ausleihanfrage genehmigt: Ausgeliehen an ${it.lentTo} (ab ${formatDateDe(it.loanStart)}, ca. ${meta.durationDays || "?"} Tage)`);
 
     meta.status = "approved";
     meta.approvedBy = approver;
@@ -1455,7 +1518,7 @@
         recipientEmail: meta.requesterEmail || "",
         kind: "loan",
         title: `Genehmigt: ${it.name} (${it.id})`,
-        body: `${approver} hat deine Ausleihanfrage für „${it.name}“ (${it.id}) ab ${it.loanStart} (bis ca. ${it.returnDate || "offen"}) genehmigt.`,
+        body: `${approver} hat deine Ausleihanfrage für „${it.name}“ (${it.id}) ab ${formatDateDe(it.loanStart)} (bis ca. ${it.returnDate ? formatDateDe(it.returnDate) : "offen"}) genehmigt.`,
         itemId: it.id
       });
     }
@@ -2001,11 +2064,11 @@
     return true;
   }
 
-  function todayIso() { return new Date().toISOString().slice(0, 10); }
+  function todayIso() { return isoFromDate(new Date()); }
   function nowStamp() {
     const d = new Date();
     const pad = n => String(n).padStart(2, "0");
-    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    return `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
   }
   function addLog(item, user, text) {
     if (!Array.isArray(item.history)) item.history = [];
@@ -2372,7 +2435,7 @@
   // Backup & CSV
   async function exportBackup() {
     if (!(await ensureAdminUnlocked())) return;
-    const payload = { version: 20, exportedAt: new Date().toISOString(), seq, categories, items };
+    const payload = { version: 21, exportedAt: new Date().toISOString(), seq, categories, items };
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
@@ -2422,11 +2485,11 @@
     const esc = (v) => `"${String(v ?? "").replace(/"/g, '""').replace(/[\r\n]+/g, " ")}"`;
     const rows = items.map(it => {
       const lastHist = Array.isArray(it.history) && it.history.length ? `${it.history[0].date} (${it.history[0].user || "-"}): ${it.history[0].text}` : "";
-      const elecDate = it.elec !== "ja" ? "-" : (it.elecNever ? "Noch nie geprueft" : (it.elecDate || "-"));
+      const elecDate = it.elec !== "ja" ? "-" : (it.elecNever ? "Noch nie geprueft" : (formatDateDe(it.elecDate) || "-"));
       return [
         it.id, it.name, it.category, it.status, it.defectDesc, it.location,
-        it.elec, elecDate, it.buyDate, it.buyer, Number(it.price || 0).toFixed(2).replace(".", ","),
-        it.lentTo, it.loanStart, it.returnDate, it.locked ? "Ja" : "Nein", it.lockReason, it.comment, lastHist
+        it.elec, elecDate, formatDateDe(it.buyDate), it.buyer, Number(it.price || 0).toFixed(2).replace(".", ","),
+        it.lentTo, formatDateDe(it.loanStart), formatDateDe(it.returnDate), it.locked ? "Ja" : "Nein", it.lockReason, it.comment, lastHist
       ].map(esc).join(";");
     });
     const csv = "\uFEFF" + [headers.map(esc).join(";"), ...rows].join("\r\n");
@@ -2575,12 +2638,12 @@
       let elecHtml = "";
       if (i.elec === "ja") {
         const due = isItemElecDue(i);
-        const labelText = i.elecNever ? "Noch nie geprüft" : (i.elecDate || "unbekannt");
+        const labelText = i.elecNever ? "Noch nie geprüft" : (formatDateDe(i.elecDate) || "unbekannt");
         elecHtml = `<div class="elec-pill ${due ? 'elec-due' : 'elec-ok'}">⚡ E-Prüfung: ${labelText} ${due ? '(FÄLLIG!)' : '(OK)'}</div>`;
       }
       const photoHtml = photos.length ? `<img src="${photos[0]}" alt="${escapeHtml(i.name)}" onclick="event.stopPropagation(); openLightbox('${i.id}', 0)" />` : `<span>📦</span>`;
       const countHtml = photos.length > 1 ? `<div class="photo-count-badge">📷 ${photos.length}</div>` : "";
-      const loanSpan = (i.loanStart || i.returnDate) ? ` (${i.loanStart || "?"} → ${i.returnDate || "offen"})` : "";
+      const loanSpan = (i.loanStart || i.returnDate) ? ` (${i.loanStart ? formatDateDe(i.loanStart) : "?"} → ${i.returnDate ? formatDateDe(i.returnDate) : "offen"})` : "";
 
       const printBtn = allowPrint ? `<button class="btn-outline btn-sm" onclick="printSingleLabel('${i.id}')">🏷️ Etikett</button>` : "";
       const reqBtn = !i.locked ? `<button class="btn-outline btn-sm" onclick="openLoanRequestModal('${i.id}')">🙋 Anfragen</button>` : "";
@@ -2864,7 +2927,7 @@
       if (supabaseOnline) payload.photos = await uploadPendingPhotosToStorage(newId, payload.photos);
       const newItem = { id: newId, ...payload, locked: false, lockReason: "", lockBy: "", checkedOutBy: "", checkedOutUntil: "", history: [] };
       const parts = [`Artikel angelegt (${newId}, Kategorie: ${payload.category})`];
-      if (payload.status === "Ausgeliehen") parts.push(`Ausgeliehen an ${payload.lentTo} (ab ${payload.loanStart}, Rückgabe noch offen)`);
+      if (payload.status === "Ausgeliehen") parts.push(`Ausgeliehen an ${payload.lentTo} (ab ${formatDateDe(payload.loanStart)}, Rückgabe noch offen)`);
       else if (payload.status === "Defekt / Reparatur") parts.push(`Defekt: ${payload.defectDesc}`);
       addLog(newItem, actor, parts.join(" · "));
       items.unshift(newItem);
@@ -2875,7 +2938,7 @@
           recipientEmail: borrowerUser.email || "",
           kind: "loan",
           title: `Ausleihe: ${newItem.name} (${newId})`,
-          body: `${actor} hat dir „${newItem.name}“ (${newId}) ab dem ${payload.loanStart} ausgeliehen.`,
+          body: `${actor} hat dir „${newItem.name}“ (${newId}) ab dem ${formatDateDe(payload.loanStart)} ausgeliehen.`,
           itemId: newId
         });
       }
@@ -2896,9 +2959,9 @@
     if (it.location !== payload.location) parts.push(`Lagerort: "${it.location || '-'}" → "${payload.location || '-'}"`);
     if (it.elec !== payload.elec) parts.push(`E-Prüfung: ${it.elec} → ${payload.elec}`);
     if (it.elecNever !== payload.elecNever || it.elecDate !== payload.elecDate) {
-      parts.push(`E-Datum: ${it.elecNever ? "noch nie" : (it.elecDate || "-")} → ${payload.elecNever ? "noch nie" : (payload.elecDate || "-")}`);
+      parts.push(`E-Datum: ${it.elecNever ? "noch nie" : (formatDateDe(it.elecDate) || "-")} → ${payload.elecNever ? "noch nie" : (formatDateDe(payload.elecDate) || "-")}`);
     }
-    if (it.buyDate !== payload.buyDate) parts.push(`Kaufdatum: ${it.buyDate || '-'} → ${payload.buyDate || '-'}`);
+    if (it.buyDate !== payload.buyDate) parts.push(`Kaufdatum: ${formatDateDe(it.buyDate) || '-'} → ${formatDateDe(payload.buyDate) || '-'}`);
     if (it.buyer !== payload.buyer) parts.push(`Käufer: "${it.buyer || '-'}" → "${payload.buyer || '-'}"`);
     if (Number(it.price || 0) !== Number(payload.price || 0)) parts.push(`Preis: ${Number(it.price || 0).toFixed(2)} € → ${Number(payload.price || 0).toFixed(2)} €`);
     if (it.comment !== payload.comment) parts.push("Kommentar geändert");
@@ -2908,8 +2971,8 @@
 
     if (payload.status === "Defekt / Reparatur" && payload.defectDesc !== (it.defectDesc || "")) parts.push(`Defekt: ${payload.defectDesc}`);
     if (payload.status === "Ausgeliehen") {
-      if (loanChanged) parts.push(`Ausgeliehen an ${payload.lentTo} (ab ${payload.loanStart})`);
-      if (payload.returnDate && payload.returnDate !== (it.returnDate || "")) parts.push(`Rückgabe: ${payload.returnDate}`);
+      if (loanChanged) parts.push(`Ausgeliehen an ${payload.lentTo} (ab ${formatDateDe(payload.loanStart)})`);
+      if (payload.returnDate && payload.returnDate !== (it.returnDate || "")) parts.push(`Rückgabe: ${formatDateDe(payload.returnDate)}`);
     } else if (it.status === "Ausgeliehen" || it.lentTo) {
       parts.push(`Zurückgegeben von ${it.lentTo || "Unbekannt"}`);
     }
@@ -2925,7 +2988,7 @@
         recipientEmail: borrowerUser.email || "",
         kind: "loan",
         title: `Ausleihe: ${it.name} (${it.id})`,
-        body: `${actor} hat dir „${it.name}“ (${it.id}) ab dem ${payload.loanStart} ausgeliehen.`,
+        body: `${actor} hat dir „${it.name}“ (${it.id}) ab dem ${formatDateDe(payload.loanStart)} ausgeliehen.`,
         itemId: it.id
       });
     }
