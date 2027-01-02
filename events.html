@@ -4,667 +4,559 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Terminabfragen – MVG Portal</title>
+  <link rel="manifest" href="manifest.json" />
   <link rel="icon" href="icon.svg" type="image/svg+xml" />
   <meta name="theme-color" content="#D90000" />
   <style>
-    :root { --mvg-red:#D90000; --mvg-red-dark:#B00000; --mvg-black:#111827; --mvg-gray:#6B7280; --mvg-silver:#E5E7EB; --bg:#F3F4F6; --card:#FFFFFF; --ok:#16A34A; --warn:#D97706; --blue:#0284C7; }
-    * { box-sizing:border-box; }
-    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--mvg-black); }
-    header { background:#FFF; border-bottom:4px solid var(--mvg-red); padding:12px 24px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; position:sticky; top:0; z-index:40; }
-    .brand { display:flex; align-items:center; gap:12px; }
-    .brand img { height:46px; width:auto; }
-    .brand h1 { margin:0; font-size:1.15rem; font-weight:800; }
-    .actions { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
-    a.btn, button { border:none; border-radius:10px; padding:8px 13px; font-size:.88rem; font-weight:600; cursor:pointer; text-decoration:none; display:inline-flex; align-items:center; gap:6px; }
-    .btn-primary { background:var(--mvg-red); color:#FFF; }
-    .btn-dark { background:var(--mvg-black); color:#FFF; }
-    .btn-ok { background:var(--ok); color:#FFF; }
-    .btn-outline { background:#FFF; border:1px solid #D1D5DB; color:var(--mvg-black); }
-    .btn-danger { background:#FEF2F2; border:1px solid #FCA5A5; color:var(--mvg-red-dark); }
-    .btn-sm { padding:6px 10px; font-size:.82rem; border-radius:8px; }
-    .container { max-width:1240px; margin:20px auto; padding:0 18px 48px; }
-    .toolbar { background:var(--card); border:1px solid var(--mvg-silver); border-radius:14px; padding:12px 14px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px; margin-bottom:16px; align-items:center; }
-    .toolbar input, .toolbar select { padding:8px 11px; border:1px solid #D1D5DB; border-radius:9px; font-size:.9rem; background:#FFF; }
-    .layout { display:grid; grid-template-columns:1.1fr 1fr; gap:16px; align-items:start; }
-    @media (max-width:940px) { .layout { grid-template-columns:1fr; } }
-    .list { display:flex; flex-direction:column; gap:10px; }
-    .card { background:var(--card); border:2px solid var(--mvg-silver); border-radius:12px; padding:12px 14px; cursor:pointer; }
-    .card.active { border-color:var(--mvg-red); background:#FEF2F2; }
-    .date-box { min-width:64px; text-align:center; background:var(--mvg-black); color:#FFF; border-radius:8px; padding:6px 8px; font-weight:800; line-height:1.15; }
-    .date-box small { display:block; font-size:.7rem; opacity:.85; }
-    .bar { display:flex; height:9px; border-radius:999px; overflow:hidden; background:#E5E7EB; margin-top:8px; }
-    .bar-yes { background:var(--ok); } .bar-maybe { background:var(--warn); } .bar-no { background:var(--mvg-red); }
-    .detail { background:var(--card); border:1px solid var(--mvg-silver); border-radius:14px; padding:16px; position:sticky; top:84px; }
-    .tabs { display:flex; gap:6px; border-bottom:1px solid var(--mvg-silver); padding-bottom:10px; margin:12px 0; flex-wrap:wrap; }
-    .box { border:1px solid var(--mvg-silver); border-radius:10px; padding:10px 12px; margin-bottom:8px; background:#FAFAFA; }
-    .notice { background:#FFFBEB; border:1px solid #FCD34D; color:#92400E; border-radius:10px; padding:9px 12px; font-size:.84rem; margin-bottom:10px; }
-    .info-banner { background:#F0F9FF; border:1px solid #BAE6FD; color:#0369A1; border-radius:10px; padding:9px 12px; font-size:.84rem; margin-bottom:10px; }
-    .reg-chips { display:flex; flex-wrap:wrap; gap:6px; margin-top:4px; }
-    .reg-chip { display:inline-flex; align-items:center; gap:5px; padding:5px 9px; border:1px solid #D1D5DB; border-radius:999px; font-size:.8rem; background:#FFF; cursor:pointer; }
-    .reg-chip input { margin:0; }
-    .pill { display:inline-block; font-size:.75rem; font-weight:700; padding:2px 8px; border-radius:999px; background:#F3F4F6; color:#374151; margin-right:4px; }
-    .modal-backdrop { position:fixed; inset:0; background:rgba(17,24,39,.58); display:none; align-items:center; justify-content:center; padding:16px; z-index:100; }
-    .modal-backdrop.open { display:flex; }
-    .modal { background:#FFF; border-radius:16px; width:100%; max-width:650px; max-height:92vh; overflow-y:auto; padding:22px; border-top:5px solid var(--mvg-red); }
-    .grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
-    @media (max-width:560px) { .grid-2 { grid-template-columns:1fr; } }
-    .field { display:flex; flex-direction:column; gap:4px; }
-    .field.full { grid-column:1/-1; }
-    .field label { font-size:.82rem; font-weight:600; }
-    .field input, .field select, .field textarea { padding:8px 10px; border:1px solid #D1D5DB; border-radius:8px; font-size:.9rem; font-family:inherit; }
-    .footer { display:flex; justify-content:flex-end; gap:8px; margin-top:16px; flex-wrap:wrap; }
+    :root {
+      --mvg-red: #D90000;
+      --mvg-red-dark: #B00000;
+      --mvg-black: #111827;
+      --mvg-gray: #6B7280;
+      --mvg-silver: #E5E7EB;
+      --bg: #F3F4F6;
+      --card: #FFFFFF;
+      --ok: #16A34A;
+      --warn: #D97706;
+      --info: #0284C7;
+      --info-bg: #F0F9FF;
+      --info-border: #BAE6FD;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--mvg-black);
+    }
+
+    header {
+      background: #FFFFFF;
+      border-bottom: 4px solid var(--mvg-red);
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+    .brand { display: flex; align-items: center; gap: 14px; }
+    .brand img { height: 52px; width: auto; display: block; }
+    .brand-divider { width: 2px; height: 36px; background: var(--mvg-silver); }
+    .brand-title h1 { margin: 0; font-size: 1.15rem; font-weight: 800; color: var(--mvg-black); }
+    .brand-title small { color: var(--mvg-gray); font-size: 0.82rem; font-weight: 600; }
+
+    .header-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      transition: all 0.15s ease;
+    }
+    .btn-sm { padding: 6px 10px; font-size: 0.82rem; border-radius: 8px; }
+    .btn-primary { background: var(--mvg-red); color: #FFFFFF; }
+    .btn-primary:hover { background: var(--mvg-red-dark); }
+    .btn-dark { background: var(--mvg-black); color: #FFFFFF; }
+    .btn-ok { background: var(--ok); color: #FFFFFF; }
+    .btn-warn { background: var(--warn); color: #FFFFFF; }
+    .btn-outline { background: #FFFFFF; border: 1px solid #D1D5DB; color: var(--mvg-black); }
+    .btn-outline:hover { background: #F9FAFB; }
+    .btn-outline.active { border-color: var(--mvg-red); background: #FEF2F2; color: var(--mvg-red-dark); }
+
+    .container { max-width: 1180px; margin: 22px auto; padding: 0 18px 52px; }
+
+    .hero {
+      background: var(--card);
+      border: 1px solid var(--mvg-silver);
+      border-left: 6px solid var(--mvg-red);
+      border-radius: 16px;
+      padding: 20px 22px;
+      margin-bottom: 18px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+    .hero h2 { margin: 0 0 6px; font-size: 1.35rem; font-weight: 800; }
+    .hero p { margin: 0; color: var(--mvg-gray); font-size: 0.92rem; max-width: 720px; line-height: 1.45; }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: #FEF3C7;
+      color: #92400E;
+      border: 1px solid #FCD34D;
+    }
+    .status-pill.live { background: #DCFCE7; color: #166534; border-color: #86EFAC; }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .stat {
+      background: var(--card);
+      border: 1px solid var(--mvg-silver);
+      border-left: 5px solid var(--mvg-black);
+      border-radius: 14px;
+      padding: 13px 16px;
+    }
+    .stat.ok { border-left-color: var(--ok); }
+    .stat.warn { border-left-color: var(--warn); }
+    .stat.red { border-left-color: var(--mvg-red); }
+    .stat.info { border-left-color: var(--info); }
+    .stat .n { font-size: 1.55rem; font-weight: 800; line-height: 1.1; }
+    .stat .l { font-size: 0.82rem; color: var(--mvg-gray); font-weight: 600; margin-top: 3px; }
+
+    .toolbar {
+      background: var(--card);
+      border: 1px solid var(--mvg-silver);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+    .toolbar input, .toolbar select {
+      padding: 9px 12px;
+      border: 1px solid #D1D5DB;
+      border-radius: 9px;
+      font-size: 0.9rem;
+      background: #FFFFFF;
+    }
+    .toolbar input[type="search"] { flex: 1; min-width: 220px; }
+
+    .events-list { display: flex; flex-direction: column; gap: 14px; }
+    .event-card {
+      background: var(--card);
+      border: 1px solid var(--mvg-silver);
+      border-radius: 16px;
+      padding: 18px 20px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+    }
+    .event-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .event-type {
+      display: inline-block;
+      font-size: 0.76rem;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #FEF2F2;
+      color: var(--mvg-red-dark);
+      border: 1px solid #FECACA;
+      margin-bottom: 6px;
+    }
+    .event-type.rehearsal { background: var(--info-bg); color: #0369A1; border-color: var(--info-border); }
+    .event-title { margin: 0; font-size: 1.15rem; font-weight: 800; }
+    .event-meta { color: var(--mvg-gray); font-size: 0.88rem; margin-top: 4px; display: flex; gap: 14px; flex-wrap: wrap; }
+    .event-notes { margin: 10px 0 0; font-size: 0.9rem; color: #374151; }
+
+    .rsvp-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--mvg-silver);
+    }
+    .rsvp-summary {
+      margin-left: auto;
+      font-size: 0.84rem;
+      color: var(--mvg-gray);
+      font-weight: 600;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .chip-yes { color: #166534; }
+    .chip-maybe { color: #92400E; }
+    .chip-no { color: var(--mvg-red-dark); }
+
+    .concept-box {
+      margin-top: 26px;
+      background: var(--info-bg);
+      border: 1px solid var(--info-border);
+      border-radius: 16px;
+      padding: 18px 20px;
+    }
+    .concept-box h3 { margin: 0 0 8px; font-size: 1.05rem; color: #0369A1; }
+    .concept-box ul { margin: 6px 0 0 18px; color: #1F2937; font-size: 0.9rem; line-height: 1.5; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(17, 24, 39, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #FFFFFF;
+      border-radius: 16px;
+      width: 100%;
+      max-width: 540px;
+      padding: 22px;
+      border-top: 5px solid var(--mvg-red);
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.25);
+    }
+    .modal h2 { margin: 0 0 14px; font-size: 1.2rem; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 540px) { .form-grid { grid-template-columns: 1fr; } }
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field.full { grid-column: 1 / -1; }
+    .field label { font-size: 0.84rem; font-weight: 700; color: #374151; }
+    .field input, .field select, .field textarea {
+      padding: 9px 11px;
+      border: 1px solid #D1D5DB;
+      border-radius: 9px;
+      font-size: 0.92rem;
+      font-family: inherit;
+    }
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 18px;
+      padding-top: 12px;
+      border-top: 1px solid var(--mvg-silver);
+    }
   </style>
 </head>
 <body>
+
 <header>
   <div class="brand">
-    <img src="logo.jpg" alt="MV Güglingen" onerror="this.style.display='none';" />
-    <div>
+    <img src="logo.jpg" alt="Musikverein Güglingen e.V." onerror="this.style.display='none';" />
+    <div class="brand-divider"></div>
+    <div class="brand-title">
       <h1>Terminabfragen</h1>
-      <small id="actorLabel" style="color:var(--mvg-gray);">Lokal / Cache</small>
+      <small id="userLabel">MVG Portal · Entwurf</small>
     </div>
   </div>
-  <div class="actions">
-    <a class="btn btn-outline" href="index.html">🏠 Portal</a>
-    <button type="button" class="btn btn-outline" onclick="goToInventory()">📦 Inventar</button>
-    <button type="button" class="btn btn-outline" onclick="exportAllIcs()">📆 Alle (.ics)</button>
-    <button type="button" class="btn btn-outline" onclick="openGuardians()">👨‍👩‍👧 Vormunde</button>
-    <button type="button" class="btn-primary" id="newEventBtn" onclick="openNewEvent()">➕ Neuer Termin</button>
+  <div class="header-actions">
+    <a class="btn btn-outline" href="index.html">🏠 Startseite</a>
+    <button type="button" class="btn btn-primary" onclick="openNewEventModal()">➕ Neuer Termin</button>
   </div>
 </header>
 
-<main class="container">
-  <div class="toolbar">
-    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-      <select id="timeFilter" onchange="render()" style="display:none;">
-        <option value="upcoming">Kommende Termine</option>
-        <option value="past">Vergangene Termine</option>
-        <option value="all">Alle Termine</option>
-      </select>
-      <select id="groupFilter" onchange="render()">
-        <option value="">Alle Gruppen</option>
-        <option>Aktive Kapelle</option>
-        <option>Jugendkapelle</option>
-        <option>Ü50</option>
-        <option>Vorstand</option>
-      </select>
-      <input type="search" id="searchInput" placeholder="Termin, Ort oder Veranstalter..." oninput="render()" />
+<div class="container">
+  <div class="hero">
+    <div>
+      <h2>Proben, Auftritte &amp; Rückmeldungen</h2>
+      <p>
+        Eigenes Terminmodul im MVG-Design für Zu-/Absagen, Besetzungshinweise und Fristen.
+        Läuft aktuell mit lokalen Demo-Daten im Browser und kann später direkt auf Supabase-Tabellen
+        (<code>events</code> &amp; <code>event_responses</code>) umgestellt werden.
+      </p>
     </div>
-    <span id="reminderLog" style="font-size:.84rem;color:var(--mvg-gray);"></span>
+    <span class="status-pill" id="modePill">🧪 Lokal / Demo-Daten</span>
   </div>
 
-  <div class="layout">
-    <div class="list" id="eventList"></div>
-    <div class="detail" id="eventDetail"></div>
-  </div>
-</main>
+  <div class="stats" id="statsBar"></div>
 
-<!-- Termin anlegen / bearbeiten / kopieren -->
+  <div class="toolbar">
+    <input type="search" id="searchInput" placeholder="🔎 Termin, Ort oder Register suchen…" oninput="renderEvents()" />
+    <select id="typeFilter" onchange="renderEvents()">
+      <option value="">Alle Typen</option>
+      <option value="Probe">Probe</option>
+      <option value="Auftritt">Auftritt</option>
+      <option value="Sitzung">Sitzung</option>
+      <option value="Fest">Fest</option>
+    </select>
+    <select id="myRsvpFilter" onchange="renderEvents()">
+      <option value="">Alle Rückmeldungen</option>
+      <option value="yes">Nur Zugesagt</option>
+      <option value="maybe">Nur Vielleicht</option>
+      <option value="no">Nur Abgesagt</option>
+      <option value="open">Noch offen</option>
+    </select>
+    <button type="button" class="btn btn-outline btn-sm" onclick="resetDemoData()">↺ Demo zurücksetzen</button>
+  </div>
+
+  <div class="events-list" id="eventsList"></div>
+
+  <div class="concept-box">
+    <h3>Geplante Anbindung (Spond / Konzertmeister / Supabase)</h3>
+    <ul>
+      <li><b>Datenbank:</b> Tabellen <code>events</code> (Titel, Typ, Datum, Uhrzeit, Ort, Frist, Register) und <code>event_responses</code> (event_id, user_id, status, note).</li>
+      <li><b>Import / Sync:</b> CSV- oder iCal-Import für bestehende Probenpläne; optionaler Export als <code>.ics</code> für Kalender-Apps.</li>
+      <li><b>Rollen:</b> Dirigent / Vorstand legt Termine &amp; Fristen an; Mitglieder melden Zu-/Absage inkl. Kommentar (z. B. „15 Min. später“).</li>
+    </ul>
+  </div>
+</div>
+
 <div class="modal-backdrop" id="eventModal">
   <div class="modal">
-    <h2 id="eventModalTitle" style="margin:0 0 12px;">Neuer Termin</h2>
+    <h2>Neuen Termin anlegen</h2>
     <form onsubmit="saveEvent(event)">
-      <input type="hidden" id="evEditId" />
-      <div class="grid-2">
-        <div class="field full"><label>Titel *</label><input id="evTitle" required placeholder="z. B. Registerprobe Trompeten" /></div>
-        <div class="field"><label>Typ</label><select id="evType"><option>Probe</option><option>Registerprobe</option><option>Auftritt</option><option>Sitzung</option></select></div>
-        <div class="field"><label>Gruppe</label><select id="evGroup"><option>Aktive Kapelle</option><option>Jugendkapelle</option><option>Ü50</option><option>Vorstand</option></select></div>
-        <div class="field"><label>Datum (Beginn) *</label><input type="date" id="evDate" required /></div>
-        <div class="field"><label>Enddatum (optional)</label><input type="date" id="evEndDate" /></div>
-        <div class="field"><label>Treffen / Beginn</label><div style="display:flex;gap:6px;"><input type="time" id="evMeetup" value="19:15" /><input type="time" id="evStart" value="19:30" /></div></div>
-        <div class="field"><label>Ort</label><input id="evLocation" placeholder="Herzogskelter Güglingen" /></div>
-        <div class="field"><label>Veranstalter (auch Platzhalter)</label><input id="evOrganizer" placeholder="Trompeten-Register: Max Mustermann" /></div>
-        <div class="field"><label>Sichtbarkeit</label><select id="evVisibility"><option value="all">Alle Mitglieder</option><option value="invited">Nur Eingeladene</option></select></div>
+      <div class="form-grid">
         <div class="field full">
-          <label>Betroffene Register (leer = alle Register)</label>
-          <div class="reg-chips" id="evRegisterChips"></div>
+          <label for="evTitle">Titel *</label>
+          <input type="text" id="evTitle" required placeholder="z. B. Gesamtprobe Frühjahrskonzert" />
+        </div>
+        <div class="field">
+          <label for="evType">Typ *</label>
+          <select id="evType">
+            <option value="Probe">Probe</option>
+            <option value="Auftritt">Auftritt</option>
+            <option value="Sitzung">Sitzung</option>
+            <option value="Fest">Fest</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="evGroup">Gruppe / Besetzung</label>
+          <input type="text" id="evGroup" value="Aktive Kapelle" />
+        </div>
+        <div class="field">
+          <label for="evDate">Datum *</label>
+          <input type="date" id="evDate" required />
+        </div>
+        <div class="field">
+          <label for="evTime">Uhrzeit *</label>
+          <input type="time" id="evTime" value="19:30" required />
         </div>
         <div class="field full">
-          <label class="reg-chip" style="width:fit-content;">
-            <input type="checkbox" id="evNeedsTrailer" />
-            <span>🚚 MV-Anhänger benötigt (in diesem Zeitraum für Ausleihen blockiert)</span>
-          </label>
+          <label for="evLocation">Ort</label>
+          <input type="text" id="evLocation" placeholder="z. B. Probelokal / Herzogskelter" />
         </div>
-        <div class="field full"><label>Hinweis</label><textarea id="evDesc" rows="2"></textarea></div>
+        <div class="field full">
+          <label for="evNotes">Hinweise</label>
+          <textarea id="evNotes" rows="2" placeholder="Kleiderordnung, Notenmappe, Treffpunkt…"></textarea>
+        </div>
       </div>
-      <div class="footer">
-        <button type="button" class="btn-outline" onclick="closeModal('eventModal')">Abbrechen</button>
-        <button type="submit" class="btn-primary">Speichern</button>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" onclick="closeEventModal()">Abbrechen</button>
+        <button type="submit" class="btn btn-primary">Speichern</button>
       </div>
     </form>
-  </div>
-</div>
-
-<!-- Abfrage bei Datums-/Uhrzeitänderung -->
-<div class="modal-backdrop" id="revoteModal" style="z-index:120;">
-  <div class="modal" style="max-width:440px;">
-    <h2 style="margin:0 0 8px;">Datum oder Uhrzeit geändert</h2>
-    <p style="font-size:.9rem;color:var(--mvg-gray);margin:0 0 14px;">
-      Sollen die Eingeladenen <b>neu abstimmen</b> (bisherige Rückmeldungen werden zurückgesetzt) oder nur <b>informiert</b> werden?
-    </p>
-    <div class="footer" style="justify-content:flex-end;">
-      <button type="button" class="btn-outline" onclick="resolveRevoteChoice('notify')">Nur informieren</button>
-      <button type="button" class="btn-primary" onclick="resolveRevoteChoice('reset')">Neu abstimmen lassen</button>
-    </div>
-  </div>
-</div>
-
-<!-- Vormunde -->
-<div class="modal-backdrop" id="guardianModal">
-  <div class="modal" style="max-width:500px;">
-    <h2 style="margin:0 0 12px;">Vormunde &amp; Kinder</h2>
-    <form onsubmit="addGuardian(event)" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
-      <input id="gdGuardian" required placeholder="Vormund" style="flex:1;min-width:130px;padding:7px 9px;border:1px solid #D1D5DB;border-radius:8px;" />
-      <input id="gdChild" required placeholder="Kind" style="flex:1;min-width:130px;padding:7px 9px;border:1px solid #D1D5DB;border-radius:8px;" />
-      <select id="gdReg" style="padding:7px 9px;border:1px solid #D1D5DB;border-radius:8px;">
-        <option>Flöten</option><option>Klarinetten</option><option>Saxofone</option><option>Horn</option>
-        <option>Trompeten/Flügelhorn</option><option>Posaunen</option><option>Euphonium/Tenorhorn</option>
-        <option>Bässe/Kontrabass</option><option>Schlagwerk</option>
-      </select>
-      <button class="btn-primary btn-sm" type="submit">+</button>
-    </form>
-    <div id="guardianList"></div>
-    <div class="footer"><button type="button" class="btn-outline" onclick="closeModal('guardianModal')">Schließen</button></div>
   </div>
 </div>
 
 <script>
-  const SUPABASE_URL = "https://fvbwiwgsjeqbqbcefxdm.supabase.co";
-  const SUPABASE_KEY = "sb_publishable_O3CJE6pyM2OHPD6ymQcuCQ_A2WHaKW_";
-  const REGISTERS = ["Flöten","Klarinetten","Saxofone","Horn","Trompeten/Flügelhorn","Posaunen","Euphonium/Tenorhorn","Bässe/Kontrabass","Schlagwerk"];
-  const DB_NAME = "mvg_inventar_db", DB_STORE = "state";
+  const STORAGE_KEY = "mvg_events_demo_v1";
+  const DEFAULT_EVENTS = [
+    {
+      id: "ev-1",
+      title: "Gesamtprobe Frühjahrskonzert",
+      type: "Probe",
+      group: "Aktive Kapelle",
+      date: "2027-03-12",
+      time: "19:30",
+      location: "Probelokal Güglingen",
+      notes: "Satz 1 & 2 komplett, bitte Mappe mitbringen.",
+      responses: { "ich": "yes", "m1": "yes", "m2": "maybe", "m3": "no" }
+    },
+    {
+      id: "ev-2",
+      title: "Frühjahrskonzert Herzogskelter",
+      type: "Auftritt",
+      group: "Aktive Kapelle",
+      date: "2027-04-17",
+      time: "19:00",
+      location: "Herzogskelter Güglingen",
+      notes: "Einspielen ab 18:00 Uhr, Konzertkleidung.",
+      responses: { "ich": "yes", "m1": "yes", "m2": "yes" }
+    },
+    {
+      id: "ev-3",
+      title: "Vorstandssitzung & Helferplan",
+      type: "Sitzung",
+      group: "Vorstand / Ausschuss",
+      date: "2027-02-18",
+      time: "19:00",
+      location: "Nebenzimmer",
+      notes: "Tagesordnung folgt per E-Mail.",
+      responses: { "m1": "yes", "m3": "no" }
+    }
+  ];
 
-  let activeId = "ev-1";
-  let tab = "answer";
-  let revoteResolver = null;
-  let currentRole = "viewer";
+  let events = loadEvents();
 
-  let state = {
-    events: [
-      {
-        id: "ev-1", title: "Neujahrsempfang Stadt Güglingen", type: "Auftritt", group: "Aktive Kapelle",
-        date: "2027-01-17", endDate: "", meetup: "10:30", start: "11:00", location: "Herzogskelter Güglingen",
-        organizer: "Vorstand / Musikleitung", visibility: "all", registers: [], needsTrailer: false,
-        desc: "4 Stücke", sequence: 0, lastUpdateNote: "",
-        seenBy: [], guests: [], responses: {}, tasks: [{ id: "t1", title: "Notenmappen & Lyren", done: false }]
-      },
-      {
-        id: "ev-past-1", title: "Weihnachtsfeier 2025", type: "Sitzung", group: "Aktive Kapelle",
-        date: "2025-12-20", endDate: "", meetup: "19:00", start: "19:30", location: "Vereinsheim Güglingen",
-        organizer: "Vorstand", visibility: "all", registers: [], needsTrailer: false,
-        desc: "Jahresrückblick & Ehrungen", sequence: 0, lastUpdateNote: "",
-        seenBy: [], guests: [], responses: {}, tasks: []
-      }
-    ],
-    guardianships: [{ guardian: "Birgit Kamay", child: "Enya Kamay", register: "Euphonium/Tenorhorn" }]
-  };
-
-  const esc = s => String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
-  const fmtDate = iso => { const m = String(iso||"").match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? `${m[3]}.${m[2]}.${m[1]}` : iso || ""; };
-  const hasReason = v => typeof v === "string" && v.trim().length > 0;
-  const todayIso = () => new Date().toISOString().slice(0, 10);
-
-  function currentActor() {
+  function loadEvents() {
     try {
-      const raw = localStorage.getItem("mvg_auth_session");
-      if (!raw) return "Birgit Kamay";
-      const u = JSON.parse(raw)?.user;
-      return u?.user_metadata?.display_name || u?.email || "Mitglied";
-    } catch { return "Mitglied"; }
-  }
-
-  function isAdminOrChairman() {
-    return ["admin", "chairman"].includes(String(currentRole || "").toLowerCase());
-  }
-
-  function goToInventory() {
-    // Direkter Sprung ohne blockierenden Sync-Loop; inventar.html nutzt seinen Cache & Sync selbst
-    location.href = "inventar.html";
-  }
-
-  function openDb() {
-    return new Promise((res, rej) => {
-      const r = indexedDB.open(DB_NAME, 1);
-      r.onupgradeneeded = () => r.result.createObjectStore(DB_STORE);
-      r.onsuccess = () => res(r.result);
-      r.onerror = () => rej(r.error);
-    });
-  }
-
-  async function loadDb() {
-    try {
-      const db = await openDb();
-      const tx = db.transaction(DB_STORE, "readonly");
-      const saved = await new Promise(r => { const q = tx.objectStore(DB_STORE).get("main"); q.onsuccess = () => r(q.result); });
-      if (saved?.eventsData?.length) state.events = saved.eventsData;
-      if (saved?.guardianships) state.guardianships = saved.guardianships;
-    } catch {}
-
-    // Rolle optional & zeitbegrenzt aus Supabase laden (kein Hängen beim Seitenwechsel)
-    try {
-      const raw = localStorage.getItem("mvg_auth_session");
-      const sess = raw ? JSON.parse(raw) : null;
-      if (sess?.user?.id && sess?.access_token) {
-        const ctrl = new AbortController();
-        const tid = setTimeout(() => ctrl.abort(), 2500);
-        const res = await fetch(`${SUPABASE_URL}/rest/v1/profiles?id=eq.${encodeURIComponent(sess.user.id)}&select=role`, {
-          headers: { apikey: SUPABASE_KEY, Authorization: "Bearer " + sess.access_token },
-          signal: ctrl.signal
-        });
-        clearTimeout(tid);
-        if (res.ok) {
-          const rows = await res.json();
-          if (rows?.[0]?.role) currentRole = rows[0].role;
-        }
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) return parsed;
       }
     } catch {}
+    return structuredClone(DEFAULT_EVENTS);
   }
 
-  async function saveDb() {
-    try {
-      const db = await openDb();
-      const tx = db.transaction(DB_STORE, "readwrite");
-      const cur = await new Promise(r => { const q = tx.objectStore(DB_STORE).get("main"); q.onsuccess = () => r(q.result || {}); });
-      cur.eventsData = state.events;
-      cur.guardianships = state.guardianships;
-      // Anhänger-Sperrzeitfenster für Inventar-Logik bereitstellen (ohne MVG-Nummer)
-      cur.trailerBlocks = state.events
-        .filter(ev => ev.needsTrailer && ev.date)
-        .map(ev => ({ eventId: ev.id, title: ev.title, startDate: ev.date, endDate: ev.endDate || ev.date }));
-      tx.objectStore(DB_STORE).put(cur, "main");
-    } catch {}
+  function saveEvents() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(events));
   }
 
-  function renderRegisterChips(selected = []) {
-    document.getElementById("evRegisterChips").innerHTML = REGISTERS.map(reg => `
-      <label class="reg-chip">
-        <input type="checkbox" class="ev-reg-cb" value="${esc(reg)}" ${selected.includes(reg) ? "checked" : ""} />
-        <span>${esc(reg)}</span>
-      </label>
-    `).join("");
+  function resetDemoData() {
+    events = structuredClone(DEFAULT_EVENTS);
+    saveEvents();
+    renderEvents();
   }
 
-  function getSelectedRegisters() {
-    return Array.from(document.querySelectorAll(".ev-reg-cb:checked")).map(cb => cb.value);
+  function escapeHtml(s) {
+    return String(s ?? "").replace(/[&<>"']/g, c => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[c]));
   }
 
-  function openNewEvent(prefill = null) {
-    document.getElementById("evEditId").value = "";
-    document.getElementById("eventModalTitle").textContent = prefill ? "Termin kopieren" : "Neuer Termin";
-    document.getElementById("evTitle").value = prefill?.title || "";
-    document.getElementById("evType").value = prefill?.type || "Probe";
-    document.getElementById("evGroup").value = prefill?.group || "Aktive Kapelle";
-    document.getElementById("evDate").value = prefill?.date || todayIso();
-    document.getElementById("evEndDate").value = prefill?.endDate || "";
-    document.getElementById("evMeetup").value = prefill?.meetup || "19:15";
-    document.getElementById("evStart").value = prefill?.start || "19:30";
-    document.getElementById("evLocation").value = prefill?.location || "";
-    document.getElementById("evOrganizer").value = prefill?.organizer || "";
-    document.getElementById("evVisibility").value = prefill?.visibility || "all";
-    document.getElementById("evNeedsTrailer").checked = Boolean(prefill?.needsTrailer);
-    document.getElementById("evDesc").value = prefill?.desc || "";
-    renderRegisterChips(prefill?.registers || []);
+  function formatDateDe(iso) {
+    const m = String(iso || "").match(/^(\d{4})-(\d{2})-(\d{2})/);
+    return m ? `${m[3]}.${m[2]}.${m[1]}` : iso;
+  }
+
+  function setRsvp(eventId, status) {
+    const ev = events.find(e => e.id === eventId);
+    if (!ev) return;
+    ev.responses = ev.responses || {};
+    if (ev.responses["ich"] === status) delete ev.responses["ich"];
+    else ev.responses["ich"] = status;
+    saveEvents();
+    renderEvents();
+  }
+
+  function openNewEventModal() {
+    document.getElementById("evTitle").value = "";
+    document.getElementById("evLocation").value = "";
+    document.getElementById("evNotes").value = "";
+    const d = new Date();
+    d.setDate(d.getDate() + 7);
+    document.getElementById("evDate").value = d.toISOString().slice(0, 10);
     document.getElementById("eventModal").classList.add("open");
   }
 
-  function openEditEvent(evId) {
-    const ev = state.events.find(x => x.id === evId);
-    if (!ev) return;
-    document.getElementById("evEditId").value = ev.id;
-    document.getElementById("eventModalTitle").textContent = "Termin bearbeiten";
-    document.getElementById("evTitle").value = ev.title || "";
-    document.getElementById("evType").value = ev.type || "Probe";
-    document.getElementById("evGroup").value = ev.group || "Aktive Kapelle";
-    document.getElementById("evDate").value = ev.date || "";
-    document.getElementById("evEndDate").value = ev.endDate || "";
-    document.getElementById("evMeetup").value = ev.meetup || "";
-    document.getElementById("evStart").value = ev.start || "";
-    document.getElementById("evLocation").value = ev.location || "";
-    document.getElementById("evOrganizer").value = ev.organizer || "";
-    document.getElementById("evVisibility").value = ev.visibility || "all";
-    document.getElementById("evNeedsTrailer").checked = Boolean(ev.needsTrailer);
-    document.getElementById("evDesc").value = ev.desc || "";
-    renderRegisterChips(ev.registers || []);
-    document.getElementById("eventModal").classList.add("open");
+  function closeEventModal() {
+    document.getElementById("eventModal").classList.remove("open");
   }
 
-  function copyEvent(evId) {
-    if (!isAdminOrChairman()) return alert("Nur Admins und Vorsitzende dürfen Termine kopieren.");
-    const ev = state.events.find(x => x.id === evId);
-    if (!ev) return;
-    openNewEvent({ ...ev, title: ev.title + " (Kopie)" });
-  }
-
-  function askRevoteChoice() {
-    return new Promise(resolve => {
-      revoteResolver = resolve;
-      document.getElementById("revoteModal").classList.add("open");
-    });
-  }
-
-  function resolveRevoteChoice(choice) {
-    document.getElementById("revoteModal").classList.remove("open");
-    if (revoteResolver) { revoteResolver(choice); revoteResolver = null; }
-  }
-
-  function closeModal(id) { document.getElementById(id).classList.remove("open"); }
-
-  async function saveEvent(e) {
+  function saveEvent(e) {
     e.preventDefault();
-    const editId = document.getElementById("evEditId").value;
-    const payload = {
+    events.unshift({
+      id: "ev-" + Date.now(),
       title: document.getElementById("evTitle").value.trim(),
       type: document.getElementById("evType").value,
-      group: document.getElementById("evGroup").value,
+      group: document.getElementById("evGroup").value.trim() || "Alle",
       date: document.getElementById("evDate").value,
-      endDate: document.getElementById("evEndDate").value,
-      meetup: document.getElementById("evMeetup").value,
-      start: document.getElementById("evStart").value,
+      time: document.getElementById("evTime").value,
       location: document.getElementById("evLocation").value.trim(),
-      organizer: document.getElementById("evOrganizer").value.trim() || "Unbenannt",
-      visibility: document.getElementById("evVisibility").value,
-      registers: getSelectedRegisters(),
-      needsTrailer: document.getElementById("evNeedsTrailer").checked,
-      desc: document.getElementById("evDesc").value.trim()
-    };
-    if (payload.endDate && payload.endDate < payload.date) {
-      return alert("Das Enddatum darf nicht vor dem Beginndatum liegen.");
-    }
-
-    if (!editId) {
-      const ev = {
-        id: "ev-" + Date.now(),
-        ...payload,
-        sequence: 0,
-        lastUpdateNote: "",
-        seenBy: [],
-        guests: [],
-        responses: {},
-        tasks: []
-      };
-      state.events.unshift(ev);
-      activeId = ev.id;
-    } else {
-      const ev = state.events.find(x => x.id === editId);
-      if (!ev) return;
-      const timeOrDateChanged =
-        (ev.date || "") !== (payload.date || "") ||
-        (ev.endDate || "") !== (payload.endDate || "") ||
-        (ev.meetup || "") !== (payload.meetup || "") ||
-        (ev.start || "") !== (payload.start || "");
-
-      if (timeOrDateChanged) {
-        const choice = await askRevoteChoice();
-        ev.sequence = (ev.sequence || 0) + 1;
-        if (choice === "reset") {
-          ev.responses = {};
-          ev.seenBy = [];
-          ev.lastUpdateNote = "Datum/Uhrzeit geändert – bitte neu abstimmen.";
-        } else {
-          ev.lastUpdateNote = "Datum/Uhrzeit aktualisiert (Eingeladene wurden informiert).";
-        }
-      }
-      Object.assign(ev, payload);
-      activeId = ev.id;
-    }
-
-    await saveDb();
-    closeModal("eventModal");
-    render();
-  }
-
-  // Kalender-Export (.ics & Google Kalender Link)
-  function toIcsDate(iso, hm = "00:00") {
-    const [y, m, d] = String(iso || "").split("-");
-    const [hh, mm] = String(hm || "00:00").split(":");
-    return `${y}${m}${d}T${(hh||"00").padStart(2,"0")}${(mm||"00").padStart(2,"0")}00`;
-  }
-
-  function buildIcs(evList) {
-    const lines = [
-      "BEGIN:VCALENDAR",
-      "VERSION:2.0",
-      "PRODID:-//MVG Portal//Terminabfragen//DE",
-      "CALSCALE:GREGORIAN"
-    ];
-    for (const ev of evList) {
-      const startDt = toIcsDate(ev.date, ev.start || ev.meetup || "19:30");
-      const endBase = ev.endDate || ev.date;
-      const endHour = ev.start ? String(Math.min(23, parseInt(ev.start.split(":")[0], 10) + 2)).padStart(2, "0") : "21";
-      const endMin = ev.start ? ev.start.split(":")[1] : "30";
-      const endDt = toIcsDate(endBase, `${endHour}:${endMin}`);
-      lines.push(
-        "BEGIN:VEVENT",
-        `UID:${ev.id}@mvg-gueglingen.de`,
-        `SEQUENCE:${ev.sequence || 0}`,
-        `DTSTART:${startDt}`,
-        `DTEND:${endDt}`,
-        `SUMMARY:${(ev.title || "").replace(/[,;\\n]/g, " ")}`,
-        `LOCATION:${(ev.location || "").replace(/[,;\\n]/g, " ")}`,
-        `DESCRIPTION:${(ev.desc || "").replace(/[,;\\n]/g, " ")}`,
-        "END:VEVENT"
-      );
-    }
-    lines.push("END:VCALENDAR");
-    return lines.join("\r\n");
-  }
-
-  function downloadIcs(filename, content) {
-    const blob = new Blob([content], { type: "text/calendar;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url; a.download = filename; a.click();
-    URL.revokeObjectURL(url);
-  }
-
-  function exportEventIcs(evId) {
-    const ev = state.events.find(x => x.id === evId);
-    if (!ev) return;
-    downloadIcs(`${ev.id}.ics`, buildIcs([ev]));
-  }
-
-  function exportAllIcs() {
-    downloadIcs(`mvg-termine-${todayIso()}.ics`, buildIcs(state.events));
-  }
-
-  function openGoogleCalendar(evId) {
-    const ev = state.events.find(x => x.id === evId);
-    if (!ev) return;
-    const startDt = toIcsDate(ev.date, ev.start || ev.meetup || "19:30");
-    const endBase = ev.endDate || ev.date;
-    const endHour = ev.start ? String(Math.min(23, parseInt(ev.start.split(":")[0], 10) + 2)).padStart(2, "0") : "21";
-    const endMin = ev.start ? ev.start.split(":")[1] : "30";
-    const endDt = toIcsDate(endBase, `${endHour}:${endMin}`);
-    const params = new URLSearchParams({
-      action: "TEMPLATE",
-      text: ev.title || "MVG Termin",
-      dates: `${startDt}/${endDt}`,
-      location: ev.location || "",
-      details: `${ev.desc || ""}\nVeranstalter: ${ev.organizer || ""}`
+      notes: document.getElementById("evNotes").value.trim(),
+      responses: {}
     });
-    window.open(`https://calendar.google.com/calendar/render?${params.toString()}`, "_blank", "noopener");
+    saveEvents();
+    closeEventModal();
+    renderEvents();
   }
 
-  function vote(evId, key, name, reg, status, inputId = null) {
-    const ev = state.events.find(x => x.id === evId);
-    if (!ev) return;
-    let reason = "";
-    if (status === "no") {
-      reason = document.getElementById(inputId)?.value || "";
-      if (!hasReason(reason)) return alert("Bitte eine echte Begründung für die Absage eingeben (Leerzeichen reichen nicht).");
-      reason = reason.trim();
-    }
-    ev.responses[key] = { name, register: reg, status, reason };
-    const actor = currentActor();
-    if (!ev.seenBy.includes(actor)) ev.seenBy.push(actor);
-    saveDb(); render();
+  function deleteEvent(id) {
+    events = events.filter(e => e.id !== id);
+    saveEvents();
+    renderEvents();
   }
 
-  function addGuest(evId) {
-    const ev = state.events.find(x => x.id === evId);
-    const name = document.getElementById("guestName").value.trim();
-    const reg = document.getElementById("guestReg").value;
-    if (!ev || !name) return;
-    const key = "guest:" + Date.now();
-    ev.guests.push({ key, name, register: reg });
-    ev.responses[key] = { name, register: reg, status: "yes", reason: "" };
-    saveDb(); render();
-  }
-
-  function addTask(evId) {
-    const ev = state.events.find(x => x.id === evId);
-    const title = document.getElementById("taskInp").value.trim();
-    if (!ev || !title) return;
-    ev.tasks.push({ id: "t-" + Date.now(), title, done: false });
-    saveDb(); render();
-  }
-
-  function remindOpen(evId) {
-    const ev = state.events.find(x => x.id === evId);
-    if (!ev) return;
-    const openChildren = state.guardianships.filter(g => !ev.responses["child:" + g.child]).map(g => g.child);
-    document.getElementById("reminderLog").textContent = `Erinnerung vorgemerkt (${openChildren.length} offene Kinder-Rückmeldungen).`;
-  }
-
-  function openGuardians() { renderGuardians(); document.getElementById("guardianModal").classList.add("open"); }
-  function addGuardian(e) {
-    e.preventDefault();
-    state.guardianships.push({ guardian: gdGuardian.value.trim(), child: gdChild.value.trim(), register: gdReg.value });
-    gdGuardian.value = ""; gdChild.value = "";
-    saveDb(); renderGuardians(); render();
-  }
-  function renderGuardians() {
-    document.getElementById("guardianList").innerHTML = state.guardianships.map((g, i) => `
-      <div class="box" style="display:flex;justify-content:space-between;align-items:center;">
-        <span><b>${esc(g.guardian)}</b> → ${esc(g.child)} (${esc(g.register)})</span>
-        <button class="btn-danger btn-sm" onclick="state.guardianships.splice(${i},1);saveDb();renderGuardians();render();">✕</button>
-      </div>
-    `).join("");
-  }
-
-  function render() {
-    const actor = currentActor();
-    const priv = isAdminOrChairman();
-    document.getElementById("actorLabel").textContent = `Angemeldet als: ${actor}${priv ? " · Vorstand/Admin" : ""}`;
-
-    const timeSel = document.getElementById("timeFilter");
-    timeSel.style.display = priv ? "inline-block" : "none";
-    const timeMode = priv ? timeSel.value : "upcoming";
-
-    const gf = document.getElementById("groupFilter").value;
+  function renderEvents() {
     const q = document.getElementById("searchInput").value.trim().toLowerCase();
-    const today = todayIso();
+    const typeF = document.getElementById("typeFilter").value;
+    const rsvpF = document.getElementById("myRsvpFilter").value;
 
-    const list = state.events.filter(ev => {
-      const endRef = ev.endDate || ev.date || "";
-      if (timeMode === "upcoming" && endRef && endRef < today) return false;
-      if (timeMode === "past" && endRef && endRef >= today) return false;
-      if (gf && ev.group !== gf) return false;
-      if (q && !`${ev.title} ${ev.location} ${ev.organizer} ${(ev.registers||[]).join(" ")}`.toLowerCase().includes(q)) return false;
+    const yesTotal = events.filter(e => e.responses?.["ich"] === "yes").length;
+    const maybeTotal = events.filter(e => e.responses?.["ich"] === "maybe").length;
+    const noTotal = events.filter(e => e.responses?.["ich"] === "no").length;
+    const openTotal = events.filter(e => !e.responses?.["ich"]).length;
+
+    document.getElementById("statsBar").innerHTML = `
+      <div class="stat info"><div class="n">${events.length}</div><div class="l">Termine gesamt</div></div>
+      <div class="stat ok"><div class="n">${yesTotal}</div><div class="l">Meine Zusagen</div></div>
+      <div class="stat warn"><div class="n">${maybeTotal}</div><div class="l">Vielleicht</div></div>
+      <div class="stat red"><div class="n">${noTotal}</div><div class="l">Absagen</div></div>
+      <div class="stat"><div class="n">${openTotal}</div><div class="l">Noch offen</div></div>
+    `;
+
+    const filtered = events.filter(ev => {
+      const my = ev.responses?.["ich"] || "open";
+      if (typeF && ev.type !== typeF) return false;
+      if (rsvpF && my !== rsvpF) return false;
+      if (q) {
+        const hay = `${ev.title} ${ev.type} ${ev.group} ${ev.location} ${ev.notes}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
       return true;
     });
 
-    if (!list.some(x => x.id === activeId) && list[0]) activeId = list[0].id;
-
-    document.getElementById("eventList").innerHTML = list.map(ev => {
-      const vals = Object.values(ev.responses || {});
-      const y = vals.filter(r => r.status === "yes").length, m = vals.filter(r => r.status === "maybe").length, n = vals.filter(r => r.status === "no").length;
-      const tot = Math.max(y + m + n, 1);
-      const regText = (ev.registers && ev.registers.length) ? ` · Register: ${ev.registers.join(", ")}` : "";
-      const spanText = ev.endDate && ev.endDate !== ev.date ? `${fmtDate(ev.date)}–${fmtDate(ev.endDate)}` : fmtDate(ev.date);
-      return `
-        <div class="card ${ev.id === activeId ? "active" : ""}" onclick="activeId='${ev.id}';render();">
-          <div style="display:flex;gap:12px;align-items:center;">
-            <div class="date-box">${esc(fmtDate(ev.date).slice(0,5))}<small>${esc(ev.type)}</small></div>
-            <div>
-              <b>${esc(ev.title)}</b><br/>
-              <small style="color:var(--mvg-gray);">${esc(spanText)} · ${esc(ev.group)}${esc(regText)} · ${esc(ev.location || "-")}</small>
-            </div>
-          </div>
-          <div class="bar"><div class="bar-yes" style="width:${y/tot*100}%"></div><div class="bar-maybe" style="width:${m/tot*100}%"></div><div class="bar-no" style="width:${n/tot*100}%"></div></div>
-          <div style="font-size:.78rem;font-weight:700;margin-top:5px;">✓ ${y} · ? ${m} · ✕ ${n}</div>
-        </div>`;
-    }).join("") || `<div class="card">Keine Termine in dieser Ansicht.</div>`;
-
-    const ev = state.events.find(x => x.id === activeId);
-    if (!ev) { document.getElementById("eventDetail").innerHTML = ""; return; }
-    const kids = state.guardianships.filter(g => g.guardian.toLowerCase() === actor.toLowerCase());
-    const spanText = ev.endDate && ev.endDate !== ev.date ? `${fmtDate(ev.date)} bis ${fmtDate(ev.endDate)}` : fmtDate(ev.date);
-    const activeRegs = (ev.registers && ev.registers.length) ? ev.registers : REGISTERS;
-
-    let body = "";
-    if (tab === "answer") {
-      const voters = [{ key: "self:" + actor, name: actor + " (Ich)", reg: activeRegs[0] || "Aktive Kapelle" }, ...kids.map(k => ({ key: "child:" + k.child, name: k.child + " (Kind)", reg: k.register }))];
-      body = voters.map((v, i) => {
-        const cur = ev.responses[v.key];
-        const rId = `r-${ev.id}-${i}`;
-        return `<div class="box">
-          <b>${esc(v.name)}</b> <small style="color:var(--mvg-gray);">(${esc(v.reg)})</small>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
-            <button class="btn-ok btn-sm" onclick="vote('${ev.id}','${esc(v.key)}','${esc(v.name)}','${esc(v.reg)}','yes')">✓ Zusage</button>
-            <button class="btn-outline btn-sm" onclick="vote('${ev.id}','${esc(v.key)}','${esc(v.name)}','${esc(v.reg)}','maybe')">? Unsicher</button>
-            <input id="${rId}" value="${esc(cur?.status === "no" ? cur.reason : "")}" placeholder="Absagegrund (Pflicht)..." style="flex:1;min-width:140px;padding:5px 8px;border:1px solid #D1D5DB;border-radius:7px;" />
-            <button class="btn-danger btn-sm" onclick="vote('${ev.id}','${esc(v.key)}','${esc(v.name)}','${esc(v.reg)}','no','${rId}')">✕ Absage</button>
-          </div>
-          ${cur ? `<div style="font-size:.78rem;color:var(--mvg-gray);margin-top:5px;">Aktuell: <b>${cur.status}</b>${cur.reason ? ` – ${esc(cur.reason)}` : ""}</div>` : ""}
-        </div>`;
-      }).join("");
-    } else if (tab === "registers") {
-      const all = Object.values(ev.responses || {});
-      body = activeRegs.map(reg => {
-        const rList = all.filter(x => x.register === reg);
-        return `<div class="box"><b>${esc(reg)}</b> · ✓${rList.filter(x=>x.status==="yes").length} ?${rList.filter(x=>x.status==="maybe").length} ✕${rList.filter(x=>x.status==="no").length}
-          ${rList.filter(x=>x.status==="no").map(x=>`<div style="font-size:.78rem;color:var(--mvg-red-dark);">✕ ${esc(x.name)}: ${esc(x.reason)}</div>`).join("")}
-        </div>`;
-      }).join("") + `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
-        <input id="guestName" placeholder="Aushilfe Name..." style="flex:1;min-width:140px;padding:7px 9px;border:1px solid #D1D5DB;border-radius:8px;" />
-        <select id="guestReg" style="padding:7px 9px;border:1px solid #D1D5DB;border-radius:8px;">${activeRegs.map(r=>`<option>${esc(r)}</option>`).join("")}</select>
-        <button class="btn-dark btn-sm" onclick="addGuest('${ev.id}')">+ Aushilfe</button>
-      </div>`;
-    } else {
-      body = (ev.tasks || []).map(t => `<label class="box" style="display:flex;gap:8px;align-items:center;"><input type="checkbox" ${t.done?"checked":""} onchange="t.done=!t.done;saveDb();render();" /><span style="${t.done?"text-decoration:line-through;":""}">${esc(t.title)}</span></label>`).join("")
-        + `<div style="display:flex;gap:6px;margin-top:8px;"><input id="taskInp" placeholder="Neue Aufgabe..." style="flex:1;padding:7px 9px;border:1px solid #D1D5DB;border-radius:8px;" /><button class="btn-dark btn-sm" onclick="addTask('${ev.id}')">+</button></div>`;
+    const list = document.getElementById("eventsList");
+    if (!filtered.length) {
+      list.innerHTML = `<div class="event-card" style="color:var(--mvg-gray);">Keine passenden Termine gefunden.</div>`;
+      return;
     }
 
-    document.getElementById("eventDetail").innerHTML = `
-      <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:flex-start;">
-        <h2 style="margin:0 0 6px;">${esc(ev.title)}</h2>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;">
-          <button type="button" class="btn-outline btn-sm" onclick="openEditEvent('${ev.id}')">✏️ Bearbeiten</button>
-          ${priv ? `<button type="button" class="btn-outline btn-sm" onclick="copyEvent('${ev.id}')">📋 Kopieren</button>` : ""}
-        </div>
-      </div>
-      ${ev.lastUpdateNote ? `<div class="notice">ℹ️ ${esc(ev.lastUpdateNote)}</div>` : ""}
-      <div style="font-size:.86rem;color:var(--mvg-gray);">
-        ${esc(spanText)} · Treffen ${esc(ev.meetup||"-")} / Beginn ${esc(ev.start||"-")}<br/>
-        Ort: <b>${esc(ev.location||"-")}</b> · Veranstalter: <b>${esc(ev.organizer)}</b><br/>
-        Sichtbarkeit: ${ev.visibility === "invited" ? "Nur Eingeladene" : "Alle Mitglieder"} · Gesehen: ${(ev.seenBy||[]).length}
-        ${ev.needsTrailer ? `<br/>🚚 <b>MV-Anhänger blockiert</b> (für Ausleihen im Zeitraum gesperrt)` : ""}
-      </div>
-      <div style="margin-top:8px;">
-        ${(ev.registers && ev.registers.length)
-          ? ev.registers.map(r => `<span class="pill">${esc(r)}</span>`).join("")
-          : `<span class="pill">Alle Register</span>`}
-      </div>
-      ${ev.desc ? `<p style="font-size:.88rem;">${esc(ev.desc)}</p>` : ""}
-      <div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0;">
-        <button type="button" class="btn-outline btn-sm" onclick="openGoogleCalendar('${ev.id}')">📅 Google Kalender</button>
-        <button type="button" class="btn-outline btn-sm" onclick="exportEventIcs('${ev.id}')">⬇️ .ics Export</button>
-      </div>
-      <div class="tabs">
-        <button class="btn-sm ${tab==="answer"?"btn-primary":"btn-outline"}" onclick="tab='answer';render();">Antwort</button>
-        <button class="btn-sm ${tab==="registers"?"btn-primary":"btn-outline"}" onclick="tab='registers';render();">Register &amp; Aushilfen</button>
-        <button class="btn-sm ${tab==="tasks"?"btn-primary":"btn-outline"}" onclick="tab='tasks';render();">Aufgaben</button>
-        <button class="btn-outline btn-sm" style="margin-left:auto;" onclick="remindOpen('${ev.id}')">🔔 Erinnern</button>
-      </div>
-      ${body}
-      <div class="info-banner" style="margin-top:12px;">
-        <b>Kalender-Sync:</b> Automatische Zwei-Wege-Synchronisation mit Google Kalender im Hintergrund braucht ein Backend/OAuth. Über <i>Google Kalender</i> und <i>.ics</i> (inkl. Versionszähler) kannst du Termine jederzeit übernehmen.
-      </div>
-    `;
+    list.innerHTML = filtered.map(ev => {
+      const resp = ev.responses || {};
+      const my = resp["ich"] || "";
+      const vals = Object.values(resp);
+      const cYes = vals.filter(v => v === "yes").length;
+      const cMaybe = vals.filter(v => v === "maybe").length;
+      const cNo = vals.filter(v => v === "no").length;
+
+      return `
+        <div class="event-card">
+          <div class="event-top">
+            <div>
+              <span class="event-type ${ev.type === "Probe" ? "rehearsal" : ""}">${escapeHtml(ev.type)} · ${escapeHtml(ev.group)}</span>
+              <h3 class="event-title">${escapeHtml(ev.title)}</h3>
+              <div class="event-meta">
+                <span>📅 ${formatDateDe(ev.date)}</span>
+                <span>🕒 ${escapeHtml(ev.time)} Uhr</span>
+                ${ev.location ? `<span>📍 ${escapeHtml(ev.location)}</span>` : ""}
+              </div>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm" onclick="deleteEvent('${ev.id}')">🗑️ Löschen</button>
+          </div>
+          ${ev.notes ? `<p class="event-notes">${escapeHtml(ev.notes)}</p>` : ""}
+          <div class="rsvp-bar">
+            <button type="button" class="btn btn-sm ${my === "yes" ? "btn-ok" : "btn-outline"}" onclick="setRsvp('${ev.id}','yes')">✅ Zusage</button>
+            <button type="button" class="btn btn-sm ${my === "maybe" ? "btn-warn" : "btn-outline"}" onclick="setRsvp('${ev.id}','maybe')">🤔 Vielleicht</button>
+            <button type="button" class="btn btn-sm ${my === "no" ? "btn-primary" : "btn-outline"}" onclick="setRsvp('${ev.id}','no')">❌ Absage</button>
+            <div class="rsvp-summary">
+              <span class="chip-yes">✅ ${cYes}</span>
+              <span class="chip-maybe">🤔 ${cMaybe}</span>
+              <span class="chip-no">❌ ${cNo}</span>
+            </div>
+          </div>
+        </div>`;
+    }).join("");
   }
 
-  (async function init() { await loadDb(); render(); })();
+  renderEvents();
 </script>
 </body>
 </html>
