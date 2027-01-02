@@ -1195,16 +1195,20 @@
     const mod = APP_MODULES.find(m => m.id === viewId);
     if (viewId !== "home" && (!mod || !mod.enabled)) return;
     currentView = viewId;
-    document.getElementById("homeView").classList.toggle("active", viewId === "home");
-    document.getElementById("inventoryView").classList.toggle("active", viewId === "inventory");
-    document.getElementById("eventsView").classList.toggle("active", viewId === "events");
+    const homeView = document.getElementById("homeView");
+    if (homeView) homeView.classList.toggle("active", viewId === "home");
+    const inventoryView = document.getElementById("inventoryView");
+    if (inventoryView) inventoryView.classList.toggle("active", viewId === "inventory");
+    const eventsView = document.getElementById("eventsView");
+    if (eventsView) eventsView.classList.toggle("active", viewId === "events");
 
     const titleEl = document.getElementById("headerModuleTitle");
     if (viewId === "home") titleEl.textContent = "Startseite";
     else if (viewId === "inventory") titleEl.textContent = "Inventarliste";
     else if (viewId === "events") titleEl.textContent = "Terminabfragen";
 
-    document.getElementById("homeBtn").style.display = viewId === "home" ? "none" : "inline-flex";
+    const homeBtn = document.getElementById("homeBtn");
+    if (homeBtn) homeBtn.style.display = viewId === "home" ? "none" : "inline-flex";
     document.querySelectorAll(".inventory-only").forEach(el => {
       if (viewId !== "inventory") {
         el.style.display = "none";
