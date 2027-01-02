@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Terminabfragen – MVG Portal</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <meta name="theme-color" content="#D90000" />
+  <style>
+    :root { --mvg-red:#D90000; --mvg-red-dark:#B00000; --mvg-black:#111827; --mvg-gray:#6B7280; --mvg-silver:#E5E7EB; --bg:#F3F4F6; --card:#FFFFFF; --ok:#16A34A; --warn:#D97706; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--mvg-black); }
+    header { background:#FFF; border-bottom:4px solid var(--mvg-red); padding:12px 24px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; position:sticky; top:0; z-index:40; }
+    .brand { display:flex; align-items:center; gap:12px; }
+    .brand img { height:46px; width:auto; }
+    .brand h1 { margin:0; font-size:1.15rem; font-weight:800; }
+    .actions { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+    a.btn, button { border:none; border-radius:10px; padding:8px 13px; font-size:.88rem; font-weight:600; cursor:pointer; text-decoration:none; display:inline-flex; align-items:center; gap:6px; }
+    .btn-primary { background:var(--mvg-red); color:#FFF; }
+    .btn-dark { background:var(--mvg-black); color:#FFF; }
+    .btn-ok { background:var(--ok); color:#FFF; }
+    .btn-outline { background:#FFF; border:1px solid #D1D5DB; color:var(--mvg-black); }
+    .btn-danger { background:#FEF2F2; border:1px solid #FCA5A5; color:var(--mvg-red-dark); }
+    .btn-sm { padding:6px 10px; font-size:.82rem; border-radius:8px; }
+    .container { max-width:1200px; margin:20px auto; padding:0 18px 48px; }
+    .toolbar { background:var(--card); border:1px solid var(--mvg-silver); border-radius:14px; padding:12px 14px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px; margin-bottom:16px; }
+    .toolbar input, .toolbar select { padding:8px 11px; border:1px solid #D1D5DB; border-radius:9px; font-size:.9rem; background:#FFF; }
+    .layout { display:grid; grid-template-columns:1.1fr 1fr; gap:16px; align-items:start; }
+    @media (max-width:940px) { .layout { grid-template-columns:1fr; } }
+    .list { display:flex; flex-direction:column; gap:10px; }
+    .card { background:var(--card); border:2px solid var(--mvg-silver); border-radius:12px; padding:12px 14px; cursor:pointer; }
+    .card.active { border-color:var(--mvg-red); background:#FEF2F2; }
+    .date-box { min-width:62px; text-align:center; background:var(--mvg-black); color:#FFF; border-radius:8px; padding:6px 8px; font-weight:800; line-height:1.15; }
+    .date-box small { display:block; font-size:.7rem; opacity:.85; }
+    .bar { display:flex; height:9px; border-radius:999px; overflow:hidden; background:#E5E7EB; margin-top:8px; }
+    .bar-yes { background:var(--ok); } .bar-maybe { background:var(--warn); } .bar-no { background:var(--mvg-red); }
+    .detail { background:var(--card); border:1px solid var(--mvg-silver); border-radius:14px; padding:16px; position:sticky; top:84px; }
+    .tabs { display:flex; gap:6px; border-bottom:1px solid var(--mvg-silver); padding-bottom:10px; margin:12px 0; flex-wrap:wrap; }
+    .box { border:1px solid var(--mvg-silver); border-radius:10px; padding:10px 12px; margin-bottom:8px; background:#FAFAFA; }
+    .modal-backdrop { position:fixed; inset:0; background:rgba(17,24,39,.58); display:none; align-items:center; justify-content:center; padding:16px; z-index:100; }
+    .modal-backdrop.open { display:flex; }
+    .modal { background:#FFF; border-radius:16px; width:100%; max-width:620px; max-height:92vh; overflow-y:auto; padding:22px; border-top:5px solid var(--mvg-red); }
+    .grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+    @media (max-width:560px) { .grid-2 { grid-template-columns:1fr; } }
+    .field { display:flex; flex-direction:column; gap:4px; }
+    .field.full { grid-column:1/-1; }
+    .field label { font-size:.82rem; font-weight:600; }
+    .field input, .field select, .field textarea { padding:8px 10px; border:1px solid #D1D5DB; border-radius:8px; font-size:.9rem; font-family:inherit; }
+    .footer { display:flex; justify-content:flex-end; gap:8px; margin-top:16px; }
+  </style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <img src="logo.jpg" alt="MV Güglingen" onerror="this.style.display='none';" />
+    <div>
+      <h1>Terminabfragen</h1>
+      <small id="actorLabel" style="color:var(--mvg-gray);">Lokal / Cache</small>
+    </div>
+  </div>
+  <div class="actions">
+    <a class="btn btn-outline" href="index.html">🏠 Portal</a>
+    <a class="btn btn-outline" href="inventar.html">📦 Inventar</a>
+    <button class="btn-outline" onclick="openGuardians()">👨‍👩‍👧 Vormunde</button>
+    <button class="btn-primary" onclick="openNewEvent()">➕ Neuer Termin</button>
+  </div>
+</header>
+
+<main class="container">
+  <div class="toolbar">
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <select id="groupFilter" onchange="render()">
+        <option value="">Alle Gruppen</option>
+        <option>Aktive Kapelle</option>
+        <option>Jugendkapelle</option>
+        <option>Ü50</option>
+        <option>Vorstand</option>
+      </select>
+      <input type="search" id="searchInput" placeholder="Termin, Ort oder Veranstalter..." oninput="render()" />
+    </div>
+    <span id="reminderLog" style="font-size:.84rem;color:var(--mvg-gray);"></span>
+  </div>
+
+  <div class="layout">
+    <div class="list" id="eventList"></div>
+    <div class="detail" id="eventDetail"></div>
+  </div>
+</main>
+
+<div class="modal-backdrop" id="eventModal">
+  <div class="modal">
+    <h2 style="margin:0 0 12px;">Neuer Termin</h2>
+    <form onsubmit="saveEvent(event)">
+      <div class="grid-2">
+        <div class="field full"><label>Titel *</label><input id="evTitle" required placeholder="z. B. Frühjahrskonzert Probe" /></div>
+        <div class="field"><label>Typ</label><select id="evType"><option>Probe</option><option>Auftritt</option><option>Sitzung</option></select></div>
+        <div class="field"><label>Gruppe</label><select id="evGroup"><option>Aktive Kapelle</option><option>Jugendkapelle</option><option>Ü50</option><option>Vorstand</option></select></div>
+        <div class="field"><label>Datum *</label><input type="date" id="evDate" required /></div>
+        <div class="field"><label>Treffen / Beginn</label><div style="display:flex;gap:6px;"><input type="time" id="evMeetup" value="19:15" /><input type="time" id="evStart" value="19:30" /></div></div>
+        <div class="field"><label>Ort</label><input id="evLocation" placeholder="Herzogskelter Güglingen" /></div>
+        <div class="field"><label>Veranstalter (auch Platzhalter)</label><input id="evOrganizer" placeholder="Trompeten-Register: Max Mustermann" /></div>
+        <div class="field"><label>Sichtbarkeit</label><select id="evVisibility"><option value="all">Alle Mitglieder</option><option value="invited">Nur Eingeladene</option></select></div>
+        <div class="field"><label>MV-Anhänger</label><select id="evTrailer"></select></div>
+        <div class="field full"><label>Hinweis</label><textarea id="evDesc" rows="2"></textarea></div>
+      </div>
+      <div class="footer">
+        <button type="button" class="btn-outline" onclick="closeModal('eventModal')">Abbrechen</button>
+        <button type="submit" class="btn-primary">Speichern</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="guardianModal">
+  <div class="modal" style="max-width:500px;">
+    <h2 style="margin:0 0 12px;">Vormunde &amp; Kinder</h2>
+    <form onsubmit="addGuardian(event)" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
+      <input id="gdGuardian" required placeholder="Vormund" style="flex:1;min-width:130px;padding:7px 9px;border:1px solid #D1D5DB;border-radius:8px;" />
+      <input id="gdChild" required placeholder="Kind" style="flex:1;min-width:130px;padding:7px 9px;border:1px solid #D1D5DB;border-radius:8px;" />
+      <select id="gdReg" style="padding:7px 9px;border:1px solid #D1D5DB;border-radius:8px;">
+        <option>Flöten</option><option>Klarinetten</option><option>Saxofone</option><option>Horn</option>
+        <option>Trompeten/Flügelhorn</option><option>Posaunen</option><option>Euphonium/Tenorhorn</option>
+        <option>Bässe/Kontrabass</option><option>Schlagwerk</option>
+      </select>
+      <button class="btn-primary btn-sm" type="submit">+</button>
+    </form>
+    <div id="guardianList"></div>
+    <div class="footer"><button class="btn-outline" onclick="closeModal('guardianModal')">Schließen</button></div>
+  </div>
+</div>
+
+<script>
+  const SUPABASE_URL = "https://fvbwiwgsjeqbqbcefxdm.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_O3CJE6pyM2OHPD6ymQcuCQ_A2WHaKW_";
+  const REGISTERS = ["Flöten","Klarinetten","Saxofone","Horn","Trompeten/Flügelhorn","Posaunen","Euphonium/Tenorhorn","Bässe/Kontrabass","Schlagwerk"];
+  const DB_NAME = "mvg_inventar_db", DB_STORE = "state";
+
+  let inventoryItems = [];
+  let activeId = "ev-1";
+  let tab = "answer";
+  let state = {
+    events: [{
+      id: "ev-1", title: "Neujahrsempfang Stadt Güglingen", type: "Auftritt", group: "Aktive Kapelle",
+      date: "2027-01-17", meetup: "10:30", start: "11:00", location: "Herzogskelter Güglingen",
+      organizer: "Vorstand / Musikleitung", visibility: "all", trailerId: "", desc: "4 Stücke",
+      seenBy: [], guests: [], responses: {}, tasks: [{ id: "t1", title: "Notenmappen & Lyren", done: false }]
+    }],
+    guardianships: [{ guardian: "Birgit Kamay", child: "Enya Kamay", register: "Euphonium/Tenorhorn" }]
+  };
+
+  const esc = s => String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+  const fmtDate = iso => { const m = String(iso||"").match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? `${m[3]}.${m[2]}.${m[1]}` : iso || ""; };
+  const hasReason = v => typeof v === "string" && v.trim().length > 0;
+
+  function currentActor() {
+    try {
+      const raw = localStorage.getItem("mvg_auth_session");
+      if (!raw) return "Birgit Kamay";
+      const u = JSON.parse(raw)?.user;
+      return u?.user_metadata?.display_name || u?.email || "Mitglied";
+    } catch { return "Mitglied"; }
+  }
+
+  function openDb() {
+    return new Promise((res, rej) => {
+      const r = indexedDB.open(DB_NAME, 1);
+      r.onupgradeneeded = () => r.result.createObjectStore(DB_STORE);
+      r.onsuccess = () => res(r.result);
+      r.onerror = () => rej(r.error);
+    });
+  }
+
+  async function loadDb() {
+    try {
+      const db = await openDb();
+      const tx = db.transaction(DB_STORE, "readonly");
+      const saved = await new Promise(r => { const q = tx.objectStore(DB_STORE).get("main"); q.onsuccess = () => r(q.result); });
+      if (saved?.items) inventoryItems = saved.items;
+      if (saved?.eventsData?.length) state.events = saved.eventsData;
+      if (saved?.guardianships) state.guardianships = saved.guardianships;
+    } catch {}
+    try {
+      const raw = localStorage.getItem("mvg_auth_session");
+      const token = raw ? JSON.parse(raw).access_token : SUPABASE_KEY;
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/items?select=id,name,category,locked`, {
+        headers: { apikey: SUPABASE_KEY, Authorization: "Bearer " + token }
+      });
+      if (res.ok) inventoryItems = await res.json();
+    } catch {}
+  }
+
+  async function saveDb() {
+    try {
+      const db = await openDb();
+      const tx = db.transaction(DB_STORE, "readwrite");
+      const cur = await new Promise(r => { const q = tx.objectStore(DB_STORE).get("main"); q.onsuccess = () => r(q.result || {}); });
+      cur.eventsData = state.events;
+      cur.guardianships = state.guardianships;
+      tx.objectStore(DB_STORE).put(cur, "main");
+    } catch {}
+  }
+
+  function populateTrailers() {
+    const sel = document.getElementById("evTrailer");
+    const trailers = inventoryItems.filter(i => !i.locked && /anhänger|trailer/i.test(`${i.category} ${i.name}`));
+    const pool = trailers.length ? trailers : inventoryItems.filter(i => !i.locked);
+    sel.innerHTML = `<option value="">Kein Anhänger nötig</option>` + pool.map(i => `<option value="${esc(i.id)}">${esc(i.id)} – ${esc(i.name)}</option>`).join("");
+  }
+
+  function openNewEvent() { populateTrailers(); document.getElementById("eventModal").classList.add("open"); }
+  function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+
+  function saveEvent(e) {
+    e.preventDefault();
+    const ev = {
+      id: "ev-" + Date.now(),
+      title: document.getElementById("evTitle").value.trim(),
+      type: document.getElementById("evType").value,
+      group: document.getElementById("evGroup").value,
+      date: document.getElementById("evDate").value,
+      meetup: document.getElementById("evMeetup").value,
+      start: document.getElementById("evStart").value,
+      location: document.getElementById("evLocation").value.trim(),
+      organizer: document.getElementById("evOrganizer").value.trim() || "Unbenannt",
+      visibility: document.getElementById("evVisibility").value,
+      trailerId: document.getElementById("evTrailer").value,
+      desc: document.getElementById("evDesc").value.trim(),
+      seenBy: [], guests: [], responses: {}, tasks: []
+    };
+    state.events.unshift(ev);
+    activeId = ev.id;
+    saveDb(); closeModal("eventModal"); render();
+  }
+
+  function vote(evId, key, name, reg, status, inputId = null) {
+    const ev = state.events.find(x => x.id === evId);
+    if (!ev) return;
+    let reason = "";
+    if (status === "no") {
+      reason = document.getElementById(inputId)?.value || "";
+      if (!hasReason(reason)) return alert("Bitte eine echte Begründung für die Absage eingeben (Leerzeichen reichen nicht).");
+      reason = reason.trim();
+    }
+    ev.responses[key] = { name, register: reg, status, reason };
+    const actor = currentActor();
+    if (!ev.seenBy.includes(actor)) ev.seenBy.push(actor);
+    saveDb(); render();
+  }
+
+  function addGuest(evId) {
+    const ev = state.events.find(x => x.id === evId);
+    const name = document.getElementById("guestName").value.trim();
+    const reg = document.getElementById("guestReg").value;
+    if (!ev || !name) return;
+    const key = "guest:" + Date.now();
+    ev.guests.push({ key, name, register: reg });
+    ev.responses[key] = { name, register: reg, status: "yes", reason: "" };
+    saveDb(); render();
+  }
+
+  function addTask(evId) {
+    const ev = state.events.find(x => x.id === evId);
+    const title = document.getElementById("taskInp").value.trim();
+    if (!ev || !title) return;
+    ev.tasks.push({ id: "t-" + Date.now(), title, done: false });
+    saveDb(); render();
+  }
+
+  function remindOpen(evId) {
+    const ev = state.events.find(x => x.id === evId);
+    if (!ev) return;
+    const openChildren = state.guardianships.filter(g => !ev.responses["child:" + g.child]).map(g => g.child);
+    document.getElementById("reminderLog").textContent = `Erinnerung vorgemerkt (${openChildren.length} offene Kinder-Rückmeldungen).`;
+  }
+
+  function openGuardians() { renderGuardians(); document.getElementById("guardianModal").classList.add("open"); }
+  function addGuardian(e) {
+    e.preventDefault();
+    state.guardianships.push({ guardian: gdGuardian.value.trim(), child: gdChild.value.trim(), register: gdReg.value });
+    gdGuardian.value = ""; gdChild.value = "";
+    saveDb(); renderGuardians(); render();
+  }
+  function renderGuardians() {
+    document.getElementById("guardianList").innerHTML = state.guardianships.map((g, i) => `
+      <div class="box" style="display:flex;justify-content:space-between;align-items:center;">
+        <span><b>${esc(g.guardian)}</b> → ${esc(g.child)} (${esc(g.register)})</span>
+        <button class="btn-danger btn-sm" onclick="state.guardianships.splice(${i},1);saveDb();renderGuardians();render();">✕</button>
+      </div>
+    `).join("");
+  }
+
+  function render() {
+    const actor = currentActor();
+    document.getElementById("actorLabel").textContent = `Angemeldet als: ${actor}`;
+    const gf = document.getElementById("groupFilter").value;
+    const q = document.getElementById("searchInput").value.trim().toLowerCase();
+    const list = state.events.filter(ev => (!gf || ev.group === gf) && (!q || `${ev.title} ${ev.location} ${ev.organizer}`.toLowerCase().includes(q)));
+    if (!list.some(x => x.id === activeId) && list[0]) activeId = list[0].id;
+
+    document.getElementById("eventList").innerHTML = list.map(ev => {
+      const vals = Object.values(ev.responses || {});
+      const y = vals.filter(r => r.status === "yes").length, m = vals.filter(r => r.status === "maybe").length, n = vals.filter(r => r.status === "no").length;
+      const tot = Math.max(y + m + n, 1);
+      return `
+        <div class="card ${ev.id === activeId ? "active" : ""}" onclick="activeId='${ev.id}';render();">
+          <div style="display:flex;gap:12px;align-items:center;">
+            <div class="date-box">${esc(fmtDate(ev.date).slice(0,5))}<small>${esc(ev.type)}</small></div>
+            <div><b>${esc(ev.title)}</b><br/><small style="color:var(--mvg-gray);">${esc(ev.group)} · ${esc(ev.location || "-")} · Veranstalter: ${esc(ev.organizer)}</small></div>
+          </div>
+          <div class="bar"><div class="bar-yes" style="width:${y/tot*100}%"></div><div class="bar-maybe" style="width:${m/tot*100}%"></div><div class="bar-no" style="width:${n/tot*100}%"></div></div>
+          <div style="font-size:.78rem;font-weight:700;margin-top:5px;">✓ ${y} · ? ${m} · ✕ ${n}</div>
+        </div>`;
+    }).join("") || `<div class="card">Keine Termine.</div>`;
+
+    const ev = state.events.find(x => x.id === activeId);
+    if (!ev) { document.getElementById("eventDetail").innerHTML = ""; return; }
+    const trailer = ev.trailerId ? inventoryItems.find(i => i.id === ev.trailerId) : null;
+    const kids = state.guardianships.filter(g => g.guardian.toLowerCase() === actor.toLowerCase());
+
+    let body = "";
+    if (tab === "answer") {
+      const voters = [{ key: "self:" + actor, name: actor + " (Ich)", reg: "Aktive Kapelle" }, ...kids.map(k => ({ key: "child:" + k.child, name: k.child + " (Kind)", reg: k.register }))];
+      body = voters.map((v, i) => {
+        const cur = ev.responses[v.key];
+        const rId = `r-${ev.id}-${i}`;
+        return `<div class="box">
+          <b>${esc(v.name)}</b> <small style="color:var(--mvg-gray);">(${esc(v.reg)})</small>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
+            <button class="btn-ok btn-sm" onclick="vote('${ev.id}','${esc(v.key)}','${esc(v.name)}','${esc(v.reg)}','yes')">✓ Zusage</button>
+            <button class="btn-outline btn-sm" onclick="vote('${ev.id}','${esc(v.key)}','${esc(v.name)}','${esc(v.reg)}','maybe')">? Unsicher</button>
+            <input id="${rId}" value="${esc(cur?.status === "no" ? cur.reason : "")}" placeholder="Absagegrund (Pflicht)..." style="flex:1;min-width:140px;padding:5px 8px;border:1px solid #D1D5DB;border-radius:7px;" />
+            <button class="btn-danger btn-sm" onclick="vote('${ev.id}','${esc(v.key)}','${esc(v.name)}','${esc(v.reg)}','no','${rId}')">✕ Absage</button>
+          </div>
+          ${cur ? `<div style="font-size:.78rem;color:var(--mvg-gray);margin-top:5px;">Aktuell: <b>${cur.status}</b>${cur.reason ? ` – ${esc(cur.reason)}` : ""}</div>` : ""}
+        </div>`;
+      }).join("");
+    } else if (tab === "registers") {
+      const all = Object.values(ev.responses || {});
+      body = REGISTERS.map(reg => {
+        const rList = all.filter(x => x.register === reg);
+        return `<div class="box"><b>${esc(reg)}</b> · ✓${rList.filter(x=>x.status==="yes").length} ?${rList.filter(x=>x.status==="maybe").length} ✕${rList.filter(x=>x.status==="no").length}
+          ${rList.filter(x=>x.status==="no").map(x=>`<div style="font-size:.78rem;color:var(--mvg-red-dark);">✕ ${esc(x.name)}: ${esc(x.reason)}</div>`).join("")}
+        </div>`;
+      }).join("") + `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
+        <input id="guestName" placeholder="Aushilfe Name..." style="flex:1;min-width:140px;padding:7px 9px;border:1px solid #D1D5DB;border-radius:8px;" />
+        <select id="guestReg" style="padding:7px 9px;border:1px solid #D1D5DB;border-radius:8px;">${REGISTERS.map(r=>`<option>${r}</option>`).join("")}</select>
+        <button class="btn-dark btn-sm" onclick="addGuest('${ev.id}')">+ Aushilfe</button>
+      </div>`;
+    } else {
+      body = (ev.tasks || []).map(t => `<label class="box" style="display:flex;gap:8px;align-items:center;"><input type="checkbox" ${t.done?"checked":""} onchange="t.done=!t.done;saveDb();render();" /><span style="${t.done?"text-decoration:line-through;":""}">${esc(t.title)}</span></label>`).join("")
+        + `<div style="display:flex;gap:6px;margin-top:8px;"><input id="taskInp" placeholder="Neue Aufgabe..." style="flex:1;padding:7px 9px;border:1px solid #D1D5DB;border-radius:8px;" /><button class="btn-dark btn-sm" onclick="addTask('${ev.id}')">+</button></div>`;
+    }
+
+    document.getElementById("eventDetail").innerHTML = `
+      <h2 style="margin:0 0 6px;">${esc(ev.title)}</h2>
+      <div style="font-size:.86rem;color:var(--mvg-gray);">
+        ${esc(fmtDate(ev.date))} · Treffen ${esc(ev.meetup||"-")} / Beginn ${esc(ev.start||"-")}<br/>
+        Ort: <b>${esc(ev.location||"-")}</b> · Veranstalter: <b>${esc(ev.organizer)}</b><br/>
+        Sichtbarkeit: ${ev.visibility === "invited" ? "Nur Eingeladene" : "Alle Mitglieder"} · Gesehen: ${(ev.seenBy||[]).length}
+        ${trailer ? `<br/>🚚 MV-Anhänger: <b>${esc(trailer.id)} – ${esc(trailer.name)}</b>` : ""}
+      </div>
+      ${ev.desc ? `<p style="font-size:.88rem;">${esc(ev.desc)}</p>` : ""}
+      <div class="tabs">
+        <button class="btn-sm ${tab==="answer"?"btn-primary":"btn-outline"}" onclick="tab='answer';render();">Antwort</button>
+        <button class="btn-sm ${tab==="registers"?"btn-primary":"btn-outline"}" onclick="tab='registers';render();">Register &amp; Aushilfen</button>
+        <button class="btn-sm ${tab==="tasks"?"btn-primary":"btn-outline"}" onclick="tab='tasks';render();">Aufgaben</button>
+        <button class="btn-outline btn-sm" style="margin-left:auto;" onclick="remindOpen('${ev.id}')">🔔 Erinnern</button>
+      </div>
+      ${body}
+    `;
+  }
+
+  (async function init() { await loadDb(); render(); })();
+</script>
+</body>
+</html>
